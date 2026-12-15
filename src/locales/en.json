@@ -1,0 +1,291 @@
+{
+  "metadata": {
+    "title": "Ovenote Admin",
+    "titleTemplate": "%s | Ovenote Admin",
+    "description": "Run tours and events: check-in, participants, notifications and staff."
+  },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "back": "Back",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "noMatchingOptions": "No matching options",
+    "clear": "Clear filters",
+    "actions": "Actions",
+    "required": "Required"
+  },
+  "nav": {
+    "overview": "Overview",
+    "events": "Events",
+    "checkIn": "Check-in",
+    "notifications": "Notifications",
+    "stats": "Statistics",
+    "hr": "People",
+    "staff": "Staff",
+    "attendance": "Timesheets",
+    "schedule": "Assignments",
+    "organizationProfile": "Organisation profile",
+    "organizationSettings": "Organisation settings",
+    "eventCreate": "Create event",
+    "adminOverview": "System overview",
+    "organizations": "Organisations",
+    "accounts": "Accounts",
+    "adminEvents": "Events",
+    "auditLog": "Activity log",
+    "adminSettings": "System settings"
+  },
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "homeLabel": "Ovenote, go to the overview",
+    "navigation": "Main navigation",
+    "menuTitle": "Menu",
+    "openMenu": "Open menu",
+    "collapseMenu": "Collapse menu (Ctrl+B)",
+    "expandMenu": "Expand menu (Ctrl+B)",
+    "systemArea": "System administration",
+    "search": "Search",
+    "searchPlaceholder": "Search events, tour codes, participants…",
+    "activities": "Recent activity",
+    "noActivities": "No activity yet.",
+    "badge_notifications": "{count, plural, one {# notification scheduled today} other {# notifications scheduled today}}",
+    "badge_attendance": "{count, plural, one {# timesheet request to approve} other {# timesheet requests to approve}}",
+    "badge_organizations": "{count, plural, one {# organisation to approve} other {# organisations to approve}}",
+    "live": "Checking in",
+    "livePresent": "{present}/{expected} present",
+    "account": "Account: {name}",
+    "accountType_admin": "System administrator",
+    "accountType_org": "Organisation",
+    "accountType_personal": "Personal",
+    "role_owner": "Account owner",
+    "role_manager": "Manager",
+    "role_operator": "Operator",
+    "role_guide": "Guide",
+    "accountProfile": "Account details",
+    "organizationProfile": "Organisation profile",
+    "changePassword": "Change password",
+    "language": "Language",
+    "logout": "Sign out"
+  },
+  "pages": {
+    "overview": {
+      "title": "Overview",
+      "description": "Running events, things to do and today's numbers."
+    },
+    "events": {
+      "title": "Events",
+      "description": "Tours and events, with the details of each one."
+    },
+    "eventCreate": {
+      "title": "Create event",
+      "description": "Set up the details, itinerary, participants and staff."
+    },
+    "checkIn": {
+      "title": "Check-in",
+      "description": "Scan QR codes and mark attendance at every stop."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Write, schedule and track messages to participants."
+    },
+    "stats": {
+      "title": "Statistics",
+      "description": "Figures on events, participants and attendance rates."
+    },
+    "search": {
+      "title": "Search",
+      "description": "Find events, tour codes and participants."
+    },
+    "staff": {
+      "title": "Staff",
+      "description": "Staff, guides, roles and accounts."
+    },
+    "attendance": {
+      "title": "Timesheets",
+      "description": "Monthly timesheet and requests waiting for approval."
+    },
+    "schedule": {
+      "title": "Assignments",
+      "description": "Who is in charge of which event, by day."
+    },
+    "organizationProfile": {
+      "title": "Organisation profile",
+      "description": "Details, logo and licences of the organisation."
+    },
+    "organizationSettings": {
+      "title": "Organisation settings",
+      "description": "Catalogues and defaults shared by all events."
+    },
+    "accountProfile": {
+      "title": "Account details",
+      "description": "Name, contact details and current plan."
+    },
+    "adminOverview": {
+      "title": "System overview",
+      "description": "Organisations, accounts and events across the system."
+    },
+    "organizations": {
+      "title": "Organisations",
+      "description": "Approve, lock and follow up organisations."
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "Every account in the system and its status."
+    },
+    "adminEvents": {
+      "title": "All events",
+      "description": "Events of every organisation and individual."
+    },
+    "auditLog": {
+      "title": "Activity log",
+      "description": "Who did what, and when."
+    },
+    "adminSettings": {
+      "title": "System settings",
+      "description": "Limits, plans and global settings."
+    }
+  },
+  "hr": {
+    "title": "People",
+    "description": "Staff, timesheets and assignments of your organisation."
+  },
+  "placeholder": {
+    "title": "This screen is not built yet",
+    "description": "Its layout, menu item and permissions are ready. The content will follow the specification."
+  },
+  "auth": {
+    "art": {
+      "artTitle": "Is everyone in your group here?",
+      "artText": "Ovenote helps you run tours and events: QR check-in at every stop, a live participant list and automatic reminders for the whole group.",
+      "artRoute": "Example of a one-day itinerary",
+      "stop1": "Meeting point",
+      "stop2": "Mausoleum",
+      "stop3": "Temple of Literature",
+      "stop4": "Museum",
+      "stop5": "Back to school"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Use the account you were given to open the admin site.",
+      "metaTitle": "Sign in",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot password?",
+      "invalid": "Wrong username or password.",
+      "unavailable": "Sign-in is unavailable right now. Please try again later.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "mockHint": "Demo: sign in as {usernames}. Shared password: {password}"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "metaTitle": "Forgot password",
+      "subtitle": "Enter the email you registered with and we will send a reset link.",
+      "email": "Email",
+      "submit": "Send link",
+      "sent": "If this email is registered, a reset link will arrive in a few minutes.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Reset password",
+      "metaTitle": "Reset password",
+      "subtitle": "Choose a new password for your account.",
+      "password": "New password",
+      "confirmPassword": "Repeat new password",
+      "submit": "Reset password",
+      "success": "Your password has been reset. Please sign in with the new password.",
+      "missingToken": "This link is not valid. Please open the link from the email again.",
+      "invalidToken": "The reset link is invalid or has expired."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "metaTitle": "Change password",
+      "subtitle": "Use the new password the next time you sign in.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "submit": "Change password",
+      "success": "Your password has been changed.",
+      "wrongCurrent": "The current password is incorrect."
+    }
+  },
+  "errors": {
+    "http": {
+      "0": "Cannot reach the server. Check your connection and try again.",
+      "400": "The request is not valid.",
+      "401": "Your session has expired. Please sign in again.",
+      "403": "You are not allowed to do this.",
+      "404": "Not found.",
+      "409": "The data has changed. Please reload the page.",
+      "422": "Some fields are not valid.",
+      "429": "Too many requests. Please try again in a few minutes.",
+      "500": "The server ran into a problem. Please try again later.",
+      "502": "The server is not responding. Please try again later.",
+      "503": "The system is under maintenance. Please try again later.",
+      "default": "Something went wrong. Please try again."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has moved.",
+      "backHome": "Back to the overview"
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "Your account is not allowed to see this page.",
+      "backHome": "Back to the overview"
+    },
+    "server": {
+      "title": "Something went wrong",
+      "description": "We could not load this page. Try again or go back to the overview.",
+      "retry": "Try again",
+      "backHome": "Back to the overview"
+    }
+  },
+  "table": {
+    "loadError": "Could not load data",
+    "retry": "Try again",
+    "pagination": "Pagination",
+    "range": "{from}–{to} of {total}",
+    "pageSize": "Rows",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "{page} / {totalPages}"
+  },
+  "form": {
+    "unsavedConfirm": "You have unsaved changes. Leave this page and discard them?"
+  },
+  "validation": {
+    "required": "Please fill in this field.",
+    "requiredSelect": "Please choose a value.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number (10 digits starting with 0).",
+    "integer": "Enter a whole number.",
+    "min": "The minimum is {min}.",
+    "max": "The maximum is {max}.",
+    "maxLength": "At most {max} characters.",
+    "passwordStrength": "Use at least 8 characters with upper case, lower case and a digit.",
+    "passwordMismatch": "The passwords do not match."
+  },
+  "ui": {
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
+    "route_past": "visited",
+    "route_now": "here now",
+    "route_todo": "not yet",
+    "step_done": "done",
+    "step_current": "current step",
+    "step_todo": "not yet",
+    "shownOf": "Showing {shown} of {total}",
+    "loadMore": "Show more",
+    "call": "Call {name}",
+    "fileWrongType": "“{name}” is not an allowed file type.",
+    "fileTooLarge": "“{name}” is larger than {max} MB."
+  },
+  "uiKit": {
+    "title": "Shared components"
+  }
+}

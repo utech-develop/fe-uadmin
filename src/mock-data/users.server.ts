@@ -1,0 +1,137 @@
+import "server-only";
+
+/**
+ * Accounts that can sign in while there is no backend. Server only: the
+ * passwords must never reach the browser bundle.
+ */
+export type MockUser = {
+  id: string;
+  username: string;
+  password: string;
+  name: string;
+  email: string;
+  accountType: "admin" | "org" | "personal";
+  organization: { id: string; name: string } | null;
+  orgRole: "owner" | "manager" | "operator" | "guide" | null;
+  permissions: string[];
+};
+
+/** Shared by every demo account. Never a real credential. */
+export const MOCK_PASSWORD = "Demo@12345";
+
+/** The only reset token the forgot-password flow issues (there is no email). */
+export const MOCK_RESET_TOKEN = "mock-reset-token";
+
+/** What each role may do, as described in the prototype. The backend will own this table. */
+const GUIDE = [
+  "overview:read",
+  "event:read",
+  "checkin:update",
+  "notification:read",
+  "staff:read",
+  "attendance:read",
+  "schedule:read",
+  "organization:read",
+];
+const OPERATOR = [...GUIDE, "event:create", "event:update", "notification:send", "stats:read"];
+const MANAGER = [...OPERATOR, "staff:manage", "attendance:manage", "organization:manage"];
+const PERSONAL = [
+  "overview:read",
+  "event:read",
+  "event:create",
+  "event:update",
+  "checkin:update",
+  "notification:read",
+  "notification:send",
+];
+const SYSTEM_ADMIN = [
+  "system.overview:read",
+  "system.organization:read",
+  "system.organization:manage",
+  "system.account:read",
+  "system.account:manage",
+  "system.event:read",
+  "system.audit:read",
+  "system.setting:manage",
+];
+
+const XANH_TRAVEL = { id: "o1", name: "Công ty Du lịch Xanh Travel" };
+
+type UserStore = {
+  users: MockUser[];
+  /** reset token → user id */
+  resetTokens: Map<string, string>;
+};
+
+function createStore(): UserStore {
+  const org = { accountType: "org", organization: XANH_TRAVEL, password: MOCK_PASSWORD } as const;
+  const single = { organization: null, orgRole: null, password: MOCK_PASSWORD } as const;
+  return {
+    users: [
+      {
+        ...single,
+        id: "u1",
+        username: "admin",
+        name: "Nghiêm Hải Đăng",
+        email: "admin@example.com",
+        accountType: "admin",
+        permissions: SYSTEM_ADMIN,
+      },
+      {
+        ...org,
+        id: "u2",
+        username: "owner",
+        name: "Lê Minh Châu",
+        email: "owner@example.com",
+        orgRole: "owner",
+        permissions: MANAGER,
+      },
+      {
+        ...org,
+        id: "u30",
+        username: "manager",
+        name: "Phan Thị Ngọc",
+        email: "manager@example.com",
+        orgRole: "manager",
+        permissions: MANAGER,
+      },
+      {
+        ...org,
+        id: "u31",
+        username: "operator",
+        name: "Nguyễn Minh Tuấn",
+        email: "operator@example.com",
+        orgRole: "operator",
+        permissions: OPERATOR,
+      },
+      {
+        ...org,
+        id: "u32",
+        username: "guide",
+        name: "Trần Thu Hà",
+        email: "guide@example.com",
+        orgRole: "guide",
+        permissions: GUIDE,
+      },
+      {
+        ...single,
+        id: "u4",
+        username: "personal",
+        name: "Đỗ Quang Huy",
+        email: "personal@example.com",
+        accountType: "personal",
+        permissions: PERSONAL,
+      },
+    ],
+    resetTokens: new Map(),
+  };
+}
+
+// On globalThis so the auth route and server actions share one copy, and a
+// changed password survives hot reload. It resets when the server restarts.
+const globalForUsers = globalThis as unknown as { __mockUsers?: UserStore };
+
+export const mockUserStore: UserStore = (globalForUsers.__mockUsers ??= createStore());
+
+/** Usernames for the hint on the login page. */
+export const MOCK_USERNAMES = mockUserStore.users.map((user) => user.username);

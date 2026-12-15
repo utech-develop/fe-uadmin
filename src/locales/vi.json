@@ -1,0 +1,291 @@
+{
+  "metadata": {
+    "title": "Ovenote Quản trị",
+    "titleTemplate": "%s | Ovenote Quản trị",
+    "description": "Điều hành tour và sự kiện: điểm danh, người tham gia, thông báo và nhân sự."
+  },
+  "common": {
+    "loading": "Đang tải…",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "cancel": "Huỷ",
+    "back": "Quay lại",
+    "edit": "Sửa",
+    "create": "Tạo mới",
+    "search": "Tìm kiếm",
+    "noMatchingOptions": "Không có lựa chọn phù hợp",
+    "clear": "Xoá bộ lọc",
+    "actions": "Thao tác",
+    "required": "Bắt buộc"
+  },
+  "nav": {
+    "overview": "Tổng quan",
+    "events": "Sự kiện",
+    "checkIn": "Điểm danh",
+    "notifications": "Thông báo",
+    "stats": "Thống kê",
+    "hr": "Quản lý nhân sự",
+    "staff": "Nhân viên",
+    "attendance": "Chấm công",
+    "schedule": "Lịch phân công",
+    "organizationProfile": "Hồ sơ doanh nghiệp",
+    "organizationSettings": "Cấu hình doanh nghiệp",
+    "eventCreate": "Tạo sự kiện",
+    "adminOverview": "Tổng quan hệ thống",
+    "organizations": "Tổ chức",
+    "accounts": "Tài khoản",
+    "adminEvents": "Sự kiện",
+    "auditLog": "Nhật ký hoạt động",
+    "adminSettings": "Cài đặt hệ thống"
+  },
+  "shell": {
+    "skipToContent": "Bỏ qua, tới nội dung chính",
+    "homeLabel": "Ovenote, về trang tổng quan",
+    "navigation": "Điều hướng chính",
+    "menuTitle": "Menu",
+    "openMenu": "Mở menu",
+    "collapseMenu": "Thu gọn menu (Ctrl+B)",
+    "expandMenu": "Mở rộng menu (Ctrl+B)",
+    "systemArea": "Quản trị hệ thống",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm sự kiện, mã tour, người tham gia…",
+    "activities": "Hoạt động gần đây",
+    "noActivities": "Chưa có hoạt động nào.",
+    "badge_notifications": "{count} thông báo hẹn gửi hôm nay",
+    "badge_attendance": "{count} yêu cầu chấm công chờ duyệt",
+    "badge_organizations": "{count} tổ chức chờ duyệt",
+    "live": "Đang điểm danh",
+    "livePresent": "{present}/{expected} người có mặt",
+    "account": "Tài khoản: {name}",
+    "accountType_admin": "Quản trị hệ thống",
+    "accountType_org": "Doanh nghiệp",
+    "accountType_personal": "Cá nhân",
+    "role_owner": "Chủ tài khoản",
+    "role_manager": "Quản lý",
+    "role_operator": "Điều hành",
+    "role_guide": "Hướng dẫn viên",
+    "accountProfile": "Thông tin tài khoản",
+    "organizationProfile": "Hồ sơ doanh nghiệp",
+    "changePassword": "Đổi mật khẩu",
+    "language": "Ngôn ngữ",
+    "logout": "Đăng xuất"
+  },
+  "pages": {
+    "overview": {
+      "title": "Tổng quan",
+      "description": "Sự kiện đang chạy, việc cần làm và số liệu trong ngày."
+    },
+    "events": {
+      "title": "Sự kiện",
+      "description": "Danh sách tour và sự kiện, kèm chi tiết từng sự kiện."
+    },
+    "eventCreate": {
+      "title": "Tạo sự kiện",
+      "description": "Khai báo thông tin, lịch trình, người tham gia và phụ trách."
+    },
+    "checkIn": {
+      "title": "Điểm danh",
+      "description": "Quét mã QR và đánh dấu có mặt tại từng điểm dừng."
+    },
+    "notifications": {
+      "title": "Thông báo",
+      "description": "Soạn, hẹn giờ và theo dõi thông báo gửi tới người tham gia."
+    },
+    "stats": {
+      "title": "Thống kê",
+      "description": "Số liệu sự kiện, người tham gia và tỉ lệ điểm danh."
+    },
+    "search": {
+      "title": "Tìm kiếm",
+      "description": "Tìm sự kiện, mã tour và người tham gia."
+    },
+    "staff": {
+      "title": "Nhân viên",
+      "description": "Nhân viên, hướng dẫn viên, vai trò và tài khoản."
+    },
+    "attendance": {
+      "title": "Chấm công",
+      "description": "Bảng công theo tháng và yêu cầu chờ duyệt."
+    },
+    "schedule": {
+      "title": "Lịch phân công",
+      "description": "Ai phụ trách sự kiện nào, theo ngày."
+    },
+    "organizationProfile": {
+      "title": "Hồ sơ doanh nghiệp",
+      "description": "Thông tin, logo và giấy phép của doanh nghiệp."
+    },
+    "organizationSettings": {
+      "title": "Cấu hình doanh nghiệp",
+      "description": "Danh mục và thiết lập dùng chung cho mọi sự kiện."
+    },
+    "accountProfile": {
+      "title": "Thông tin tài khoản",
+      "description": "Họ tên, liên hệ và gói đang dùng."
+    },
+    "adminOverview": {
+      "title": "Tổng quan hệ thống",
+      "description": "Tình hình tổ chức, tài khoản và sự kiện trên toàn hệ thống."
+    },
+    "organizations": {
+      "title": "Tổ chức",
+      "description": "Duyệt, khoá và theo dõi doanh nghiệp, tổ chức."
+    },
+    "accounts": {
+      "title": "Tài khoản",
+      "description": "Tài khoản trong toàn hệ thống và trạng thái của chúng."
+    },
+    "adminEvents": {
+      "title": "Sự kiện toàn hệ thống",
+      "description": "Sự kiện của mọi tổ chức và cá nhân."
+    },
+    "auditLog": {
+      "title": "Nhật ký hoạt động",
+      "description": "Ai đã làm gì, lúc nào."
+    },
+    "adminSettings": {
+      "title": "Cài đặt hệ thống",
+      "description": "Hạn mức, gói dịch vụ và thiết lập chung."
+    }
+  },
+  "hr": {
+    "title": "Quản lý nhân sự",
+    "description": "Nhân viên, bảng công và lịch phân công của doanh nghiệp."
+  },
+  "placeholder": {
+    "title": "Màn hình đang chờ dựng",
+    "description": "Layout, menu và phân quyền của trang này đã sẵn sàng. Nội dung sẽ được bổ sung theo đặc tả."
+  },
+  "auth": {
+    "art": {
+      "artTitle": "Đoàn của bạn đã đủ người chưa?",
+      "artText": "Ovenote giúp điều hành tour và sự kiện: điểm danh bằng mã QR ở từng điểm dừng, nắm danh sách người tham gia và tự nhắc lịch cho cả đoàn.",
+      "artRoute": "Ví dụ lịch trình một ngày",
+      "stop1": "Tập trung",
+      "stop2": "Lăng Bác",
+      "stop3": "Văn Miếu",
+      "stop4": "Bảo tàng",
+      "stop5": "Về trường"
+    },
+    "login": {
+      "title": "Đăng nhập",
+      "subtitle": "Dùng tài khoản được cấp để vào trang quản trị.",
+      "metaTitle": "Đăng nhập",
+      "username": "Tên đăng nhập",
+      "password": "Mật khẩu",
+      "submit": "Đăng nhập",
+      "submitting": "Đang đăng nhập…",
+      "forgot": "Quên mật khẩu?",
+      "invalid": "Sai tên đăng nhập hoặc mật khẩu.",
+      "unavailable": "Hệ thống đăng nhập đang gián đoạn. Vui lòng thử lại sau.",
+      "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "mockHint": "Bản demo: đăng nhập bằng {usernames}. Mật khẩu chung: {password}"
+    },
+    "forgot": {
+      "title": "Quên mật khẩu",
+      "metaTitle": "Quên mật khẩu",
+      "subtitle": "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
+      "email": "Email",
+      "submit": "Gửi liên kết",
+      "sent": "Nếu email này đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.",
+      "backToLogin": "Quay lại đăng nhập"
+    },
+    "reset": {
+      "title": "Đặt lại mật khẩu",
+      "metaTitle": "Đặt lại mật khẩu",
+      "subtitle": "Nhập mật khẩu mới cho tài khoản của bạn.",
+      "password": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu mới",
+      "submit": "Đặt lại mật khẩu",
+      "success": "Đã đặt lại mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới.",
+      "missingToken": "Liên kết không hợp lệ. Vui lòng mở lại liên kết trong email.",
+      "invalidToken": "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
+    },
+    "changePassword": {
+      "title": "Đổi mật khẩu",
+      "metaTitle": "Đổi mật khẩu",
+      "subtitle": "Sau khi đổi, hãy dùng mật khẩu mới cho lần đăng nhập sau.",
+      "currentPassword": "Mật khẩu hiện tại",
+      "newPassword": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu mới",
+      "submit": "Đổi mật khẩu",
+      "success": "Đã đổi mật khẩu.",
+      "wrongCurrent": "Mật khẩu hiện tại không đúng."
+    }
+  },
+  "errors": {
+    "http": {
+      "0": "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+      "400": "Yêu cầu không hợp lệ.",
+      "401": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "403": "Bạn không có quyền thực hiện thao tác này.",
+      "404": "Không tìm thấy dữ liệu.",
+      "409": "Dữ liệu đã thay đổi. Vui lòng tải lại trang.",
+      "422": "Dữ liệu chưa hợp lệ.",
+      "429": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+      "500": "Máy chủ gặp lỗi. Vui lòng thử lại sau.",
+      "502": "Máy chủ tạm thời không phản hồi. Vui lòng thử lại sau.",
+      "503": "Hệ thống đang bảo trì. Vui lòng thử lại sau.",
+      "default": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+      "backHome": "Về trang tổng quan"
+    },
+    "forbidden": {
+      "title": "Bạn không có quyền truy cập",
+      "description": "Tài khoản của bạn không được phép xem trang này.",
+      "backHome": "Về trang tổng quan"
+    },
+    "server": {
+      "title": "Đã có lỗi xảy ra",
+      "description": "Hệ thống gặp sự cố khi tải trang này. Bạn thử lại hoặc quay về trang tổng quan.",
+      "retry": "Thử lại",
+      "backHome": "Về trang tổng quan"
+    }
+  },
+  "table": {
+    "loadError": "Không tải được dữ liệu",
+    "retry": "Thử lại",
+    "pagination": "Phân trang",
+    "range": "{from}–{to} trên {total}",
+    "pageSize": "Số dòng",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageOf": "{page} / {totalPages}"
+  },
+  "form": {
+    "unsavedConfirm": "Bạn có thay đổi chưa lưu. Rời trang và bỏ các thay đổi này?"
+  },
+  "validation": {
+    "required": "Vui lòng nhập thông tin này.",
+    "requiredSelect": "Vui lòng chọn một giá trị.",
+    "email": "Email chưa đúng định dạng.",
+    "phone": "Số điện thoại chưa đúng (10 chữ số, bắt đầu bằng 0).",
+    "integer": "Vui lòng nhập số nguyên.",
+    "min": "Giá trị nhỏ nhất là {min}.",
+    "max": "Giá trị lớn nhất là {max}.",
+    "maxLength": "Tối đa {max} ký tự.",
+    "passwordStrength": "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.",
+    "passwordMismatch": "Mật khẩu nhập lại không khớp."
+  },
+  "ui": {
+    "breadcrumb": "Đường dẫn",
+    "close": "Đóng",
+    "route_past": "đã qua",
+    "route_now": "đang ở đây",
+    "route_todo": "chưa tới",
+    "step_done": "đã xong",
+    "step_current": "bước hiện tại",
+    "step_todo": "chưa tới",
+    "shownOf": "Đang hiện {shown} trên {total}",
+    "loadMore": "Xem thêm",
+    "call": "Gọi {name}",
+    "fileWrongType": "“{name}” không đúng định dạng cho phép.",
+    "fileTooLarge": "“{name}” lớn hơn {max} MB."
+  },
+  "uiKit": {
+    "title": "Bộ component dùng chung"
+  }
+}

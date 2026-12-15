@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-primary-hover: var(--primary-hover);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-border: var(--destructive-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-row-hover: var(--row-hover);
+  --color-table-head: var(--table-head);
+  --color-route-idle: var(--route-idle);
+  /* Prototype corners: 4px badges, 6px controls, 8px panels. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: 0.75rem;
+  /* 901px: the sidebar is docked from here up, a drawer below. */
+  --breakpoint-shell: 56.3125rem;
+  /* 1101px: main column and side column sit next to each other. */
+  --breakpoint-columns: 68.8125rem;
+}
+
+:root {
+  /* Tokens of the Ovenote admin prototype. Only the light theme is defined. */
+  --background: #f5f7f6;
+  --foreground: #13241b;
+  --foreground-soft: #34463c;
+  --card: #ffffff;
+  --card-foreground: #13241b;
+  --popover: #ffffff;
+  --popover-foreground: #13241b;
+  --primary: #1f7a4d;
+  --primary-hover: #175e3b;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2ea;
+  --secondary-foreground: #175e3b;
+  --muted: #eef2ef;
+  --muted-foreground: #5b6b62;
+  --accent: #e6f2ea;
+  --accent-foreground: #175e3b;
+  --destructive: #b42318;
+  --destructive-soft: #fdecea;
+  --destructive-border: #f1c4bf;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d6;
+  --warning-border: #eed9a8;
+  --info: #1d4ed8;
+  --info-soft: #e3ebfd;
+  --border: #e1e6e2;
+  --input: #c8d1cb;
+  --ring: #1f7a4d;
+  /* Hovered and selected rows, table header, idle stop on a route. */
+  --row-hover: #f7fbf7;
+  --table-head: #fafbfa;
+  --route-idle: #8c9c93;
+  --chart-1: #1f7a4d;
+  --chart-2: #b7791f;
+  --chart-3: #a9b8b0;
+  --chart-4: #2f6fb0;
+  --chart-5: #b7e4c7;
+  --radius: 0.5rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #34463c;
+  --sidebar-primary: #1f7a4d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f2ea;
+  --sidebar-accent-foreground: #175e3b;
+  --sidebar-border: #e1e6e2;
+  --sidebar-ring: #1f7a4d;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-sm leading-normal text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]) {
+  outline-color: var(--ring);
+}
+
+:where(input, select, textarea):focus,
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.toaster [data-sonner-toast]:focus-visible,
+.toaster [data-sonner-toast][data-styled] :is([data-button], [data-close-button]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+@utility select-panel {
+  @apply max-w-[calc(100vw-1rem)] min-w-44 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md;
+}
+
+@utility select-row {
+  @apply cursor-pointer rounded-md px-3 py-2 text-sm;
+}
+
+@utility select-row-active {
+  @apply bg-accent text-accent-foreground;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select[data-slot="native-select"]:not([multiple]) {
+    appearance: base-select;
+
+    &::picker-icon {
+      display: none;
+    }
+
+    & option::checkmark {
+      display: none;
+    }
+
+    &::picker(select) {
+      appearance: base-select;
+      width: anchor-size(width);
+      @apply my-1 max-h-60 select-panel overflow-y-auto overscroll-y-contain;
+    }
+
+    & :is(option, optgroup) {
+      @apply bg-transparent text-popover-foreground;
+    }
+
+    & option {
+      @apply select-row font-normal;
+    }
+
+    & option + option {
+      @apply mt-0.5;
+    }
+
+    & option:enabled:is(:hover, :focus-visible, :checked) {
+      @apply select-row-active;
+    }
+
+    & option:disabled {
+      @apply cursor-default opacity-50;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

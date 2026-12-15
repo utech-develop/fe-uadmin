@@ -1,0 +1,45 @@
+# Quyết định kiến trúc (ADR)
+
+Mỗi file ghi một quyết định: vì sao chọn, đổi lại thì mất gì, khi nào nên xem lại. Đọc file liên quan trước khi đề xuất "sửa" những chỗ trông như sai.
+
+| #                                           | Quyết định                                                    | Trạng thái   |
+| ------------------------------------------- | ------------------------------------------------------------- | ------------ |
+| [0001](0001-next-auth-v4.md)                | Dùng next-auth v4 thay vì Auth.js v5, cookie có tiền tố riêng | Đã chấp nhận |
+| [0002](0002-nonce-csp-dynamic-rendering.md) | CSP dùng nonce, render động, chưa bật Cache Components        | Đã chấp nhận |
+| [0003](0003-proxy-next-intl-headers.md)     | `proxy.ts` gọi next-intl với request gốc rồi chèn header      | Đã chấp nhận |
+| [0004](0004-eslint9-typescript6.md)         | Giữ ESLint 9 và TypeScript 6                                  | Đã chấp nhận |
+| [0005](0005-feature-boundaries.md)          | Chia theo feature, lint chặn import chéo                      | Đã chấp nhận |
+| [0006](0006-locale-routing.md)              | Tiếng Việt không tiền tố URL, tiếng Anh `/en`                 | Đã chấp nhận |
+| [0007](0007-mock-data.md)                   | Dùng dữ liệu mẫu trực tiếp, production từ chối tài khoản mẫu  | Đã chấp nhận |
+| [0008](0008-one-app-two-areas.md)           | Một app cho hai khu vực, một bảng quyền                       | Đã chấp nhận |
+
+Quan hệ thay thế: cả tám ADR hiện có hiệu lực, chưa có ADR thay thế. Các file ghi ngày 15/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
+
+Các quyết định 0002 đến 0004 kế thừa từ fe-ucms, kiểm chứng lại khi dựng app này.
+
+## Thêm quyết định mới
+
+Sao chép mẫu dưới đây thành `NNNN-ten-ngan.md` (số tiếp theo), thêm một dòng vào bảng. Không sửa nội dung ADR cũ khi đổi ý: viết ADR mới và đổi trạng thái ADR cũ thành "Thay bởi NNNN".
+
+```markdown
+# NNNN. Tiêu đề
+
+- Trạng thái: Đề xuất | Đã chấp nhận | Thay bởi NNNN
+- Ngày: YYYY-MM-DD
+
+## Bối cảnh
+
+Vấn đề gì, ràng buộc gì.
+
+## Quyết định
+
+Chọn gì.
+
+## Hệ quả
+
+Được gì, mất gì, code nào phụ thuộc vào quyết định này.
+
+## Khi nào xem lại
+
+Điều kiện cụ thể khiến nên quyết định lại.
+```
