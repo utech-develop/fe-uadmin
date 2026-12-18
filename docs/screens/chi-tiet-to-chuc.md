@@ -1,27 +1,31 @@
 # Chi tiết tổ chức
 
-Chọn tổ chức để xem thông tin và xác nhận thao tác quản trị.
+Duyệt giấy tờ, xem gói, nhân viên, thanh toán và hoá đơn của một doanh nghiệp.
 
-| Route dự kiến               | Người dùng và quyền dự kiến | Hiện trạng    |
-| --------------------------- | --------------------------- | ------------- |
-| `/admin/organizations/[id]` | system.organization:read    | Chưa có route |
+| Route hoặc phạm vi          | Người dùng và quyền                                            | Hiện trạng |
+| --------------------------- | -------------------------------------------------------------- | ---------- |
+| `/admin/organizations/[id]` | system.organization:read; duyệt cần system.organization:manage | Đã nối API |
 
 ## Luồng sử dụng
 
-Theo hành trình dự kiến, mở từ [Tổ chức](to-chuc.md) bằng mã của đối tượng.
-
-Thiết kế đã được ghi trong repo với các khối `PageHeader`, `DescriptionList`, `ConfirmDialog`. Chưa có `page.tsx` cho mẫu URL này. Khi proxy cho qua, catch-all dẫn đến [trang 404](khong-tim-thay.md).
+Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối phải nêu lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
 
 ## Nghiệm thu
 
-[SYS-4.3-02](../requirements/unou-system-features.md#sys-4.3-02)
+[SYS-4.3-02](../requirements/unou-system-features.md#sys-4.3-02), [ORG-3.1-02](../requirements/unou-system-features.md#org-3.1-02), [ORG-3.4-04](../requirements/unou-system-features.md#org-3.4-04), [LINK-07](../requirements/unou-system-features.md#link-07)
 
-Phiên hợp lệ có quyền với đường dẫn cha → mở URL chi tiết với mã mẫu → hiện 404. Nghiệm thu nghiệp vụ đang chờ triển khai.
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Xác minh doanh nghiệp số 2 → trạng thái “Đã xác minh”, giấy tờ thành “Đã duyệt”.
+- Từ chối không nhập lý do → bị chặn; có lý do → lưu được.
+- Ghi nhận thanh toán và thêm số hoá đơn VAT.
 
-- SYS-4.3-02 — Duyệt, khóa rồi mở lại doanh nghiệp theo quyền → hồ sơ và trạng thái phản ánh từng thao tác.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. Đối chiếu cây route ở [src/app](../../src/app) và [mục lục thiết kế](README.md). Tham chiếu thiết kế ghi trong repo: `#quan-tri/to-chuc/<mã>`. Cần xác nhận thao tác quản trị theo trạng thái tổ chức. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Backend chưa có API khoá hoặc mở doanh nghiệp.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/admin/organizations/[id]/page.tsx>). Tham chiếu prototype: `#quan-tri/to-chuc/<mã>`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

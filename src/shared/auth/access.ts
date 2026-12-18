@@ -23,6 +23,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { path: "/hr/attendance", permission: "attendance:read" },
   { path: "/hr/schedule", permission: "schedule:read" },
   { path: "/organization", permission: "organization:read" },
+  { path: "/organization/billing", permission: "billing:read" },
   { path: "/admin", permission: "system.overview:read" },
   { path: "/admin/organizations", permission: "system.organization:read" },
   { path: "/admin/accounts", permission: "system.account:read" },

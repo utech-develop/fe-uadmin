@@ -1,0 +1,61 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { companyKeys } from "@/shared/data/company";
+import { useAction } from "@/shared/hooks/use-action";
+
+import type { CompanyRef, DocumentInput, InvoiceInput, ProfileInput, SettingInput } from "../types/organization";
+import { organizationApi, type OrderInput } from "./organization-api";
+
+const keyOf = (company: CompanyRef, part: string) => [...companyKeys.all, "of", company, part] as const;
+/** Everything about companies: a change can show up in the sidebar, the limits and the lists. */
+const invalidate = [companyKeys.all];
+
+export const useCompanyOf = (company: CompanyRef) =>
+  useQuery({ queryKey: keyOf(company, "profile"), queryFn: () => organizationApi.company(company) });
+export const useDocumentsQuery = (company: CompanyRef) =>
+  useQuery({ queryKey: keyOf(company, "documents"), queryFn: () => organizationApi.documents(company) });
+export const useEmployeesOf = (company: CompanyRef) =>
+  useQuery({ queryKey: keyOf(company, "employees"), queryFn: () => organizationApi.employees(company) });
+export const useSubscriptionOf = (company: CompanyRef) =>
+  useQuery({ queryKey: keyOf(company, "subscription"), queryFn: () => organizationApi.subscription(company) });
+/** `watch` re-reads often, while somebody is paying. */
+export const usePaymentsQuery = (company: CompanyRef, { watch = false, enabled = true } = {}) =>
+  useQuery({
+    queryKey: keyOf(company, "payments"),
+    queryFn: () => organizationApi.payments(company),
+    refetchInterval: watch ? 5_000 : false,
+    enabled,
+  });
+export const useInvoicesQuery = (company: CompanyRef, enabled = true) =>
+  useQuery({ queryKey: keyOf(company, "invoices"), queryFn: () => organizationApi.invoices(company), enabled });
+export const usePlansQuery = () =>
+  useQuery({ queryKey: [...companyKeys.all, "plans"], queryFn: organizationApi.plans, staleTime: 5 * 60_000 });
+
+export const useSaveProfile = () =>
+  useAction({ invalidate, mutationFn: (values: ProfileInput) => organizationApi.saveProfile(values) });
+export const useAddDocument = () =>
+  useAction({ invalidate, mutationFn: (values: DocumentInput) => organizationApi.addDocument(values) });
+export const useSaveSetting = () =>
+  useAction({ invalidate, mutationFn: (values: SettingInput) => organizationApi.saveSetting(values) });
+export const useOrder = () =>
+  useAction({ invalidate, mutationFn: (input: OrderInput) => organizationApi.order(input) });
+
+export const useVerifyCompany = (company: number) =>
+  useAction({
+    invalidate,
+    mutationFn: (input: { approved: boolean; note: string }) => organizationApi.verify(company, input),
+  });
+export const useSettleOrder = (company: number) =>
+  useAction({
+    invalidate,
+    mutationFn: (input: { orderId: number; transactionId: string; amount: number }) =>
+      organizationApi.settle(company, input),
+  });
+export const useIssueInvoice = (company: number) =>
+  useAction({
+    invalidate,
+    mutationFn: (input: { id: number; values: InvoiceInput }) =>
+      organizationApi.issueInvoice(company, input.id, input.values),
+  });

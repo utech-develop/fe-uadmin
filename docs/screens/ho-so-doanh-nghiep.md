@@ -1,31 +1,32 @@
 # Hồ sơ doanh nghiệp
 
-Xem thông tin, logo, giấy phép và hạn mức doanh nghiệp.
+Thông tin chung, logo, hotline và giấy tờ xác minh.
 
-| Route hoặc phạm vi      | Người dùng và quyền | Hiện trạng |
-| ----------------------- | ------------------- | ---------- |
-| `/organization/profile` | organization:read   | Trang chờ  |
+| Route hoặc phạm vi      | Người dùng và quyền                            | Hiện trạng |
+| ----------------------- | ---------------------------------------------- | ---------- |
+| `/organization/profile` | organization:read; sửa cần organization:manage | Đã nối API |
 
 ## Luồng sử dụng
 
-Mở từ mục tương ứng trong menu hoặc bằng URL trực tiếp khi đủ quyền.
-
-`PageHeader` hiển thị tiêu đề và mô tả theo locale. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `OrgLogo`, `LinkTabs`, `FileDropzone`, `ProgressBar`, `Callout`.
+Thông tin ở đây cũng hiện trên trang đơn vị lữ hành của cổng. Người không có quyền sửa thấy bản đọc. Giấy tờ có ngày hết hạn và được nhắc trước khi hết hạn. Hạn mức và gói nằm ở [gói và thanh toán](goi-va-thanh-toan.md).
 
 ## Nghiệm thu
 
-[ORG-3.1-01](../requirements/unou-system-features.md#org-3.1-01), [ORG-3.1-02](../requirements/unou-system-features.md#org-3.1-02), [ORG-3.1-04](../requirements/unou-system-features.md#org-3.1-04), [ORG-3.4-01](../requirements/unou-system-features.md#org-3.4-01), [LINK-07](../requirements/unou-system-features.md#link-07)
+[ORG-3.1-01](../requirements/unou-system-features.md#org-3.1-01), [ORG-3.1-02](../requirements/unou-system-features.md#org-3.1-02), [ORG-3.1-04](../requirements/unou-system-features.md#org-3.1-04), [LINK-07](../requirements/unou-system-features.md#link-07)
 
-Phiên đủ quyền → mở `/organization/profile` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Đổi hotline → lưu được.
+- Thêm giấy tờ bằng liên kết → báo đã gửi duyệt.
+- Hướng dẫn viên mở trang → thấy bản đọc.
 
-- ORG-3.1-01 — Mở hồ sơ doanh nghiệp → thông tin chung, logo và hotline thuộc đúng đơn vị.
-- ORG-3.1-02 — Doanh nghiệp nộp giấy tờ → quản trị duyệt → hồ sơ phản ánh kết quả xác minh.
-- ORG-3.1-04 — Cập nhật hồ sơ doanh nghiệp → trang đơn vị trên cổng dùng thông tin cùng nguồn.
-- ORG-3.4-01 — Đổi gói dịch vụ → hạn mức hiển thị theo gói áp dụng.
-- LINK-07 — Quản trị duyệt giấy tờ → hồ sơ doanh nghiệp phản ánh cùng kết quả.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/organization/profile/page.tsx>). Tham chiếu thiết kế ghi trong repo: `#ho-so`, `/giay-to`, `/han-muc`. Cần xác nhận giấy tờ, đơn vị hạn mức và quyền sửa. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Logo và giấy tờ là liên kết `https`, chưa tải tệp lên được.
+- Chưa đối chiếu với trang công khai ở fe-ucms.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/organization/profile/page.tsx>). Tham chiếu prototype: `#ho-so, /giay-to, /han-muc`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).
