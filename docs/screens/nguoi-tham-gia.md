@@ -1,27 +1,33 @@
 # Người tham gia
 
-Xem danh sách người tham gia của đúng sự kiện và nhập danh sách từ tệp.
+Danh sách người tham gia, thông tin còn thiếu và vé.
 
-| Route dự kiến               | Người dùng và quyền dự kiến | Hiện trạng    |
-| --------------------------- | --------------------------- | ------------- |
-| `/events/[id]/participants` | event:read                  | Chưa có route |
+| Route hoặc phạm vi            | Người dùng và quyền | Hiện trạng |
+| ----------------------------- | ------------------- | ---------- |
+| `/events/[code]/participants` | event:read          | Đã nối API |
 
 ## Luồng sử dụng
 
-Theo hành trình dự kiến, mở từ [Tổng quan sự kiện](chi-tiet-su-kien.md) bằng mã của đối tượng.
+Lọc người thiếu thông tin và người chưa được gửi vé. Thêm tay, nhập Excel (kiểm tra từng dòng trước khi gửi), xuất Excel. Số điện thoại bị che trong danh sách.
 
-Thiết kế đã được ghi trong repo với các khối `DataTable`, `FileDropzone`, `Dialog`. Chưa có `page.tsx` cho mẫu URL này. Khi proxy cho qua, catch-all dẫn đến [trang 404](khong-tim-thay.md).
+Vé hiện mã QR và mã chữ để sao chép. “Đánh dấu đã gửi vé” chỉ ghi trạng thái, hộp xác nhận nói rõ điều này.
 
 ## Nghiệm thu
 
 [TRV-1.4-04](../requirements/unou-system-features.md#trv-1.4-04)
 
-Phiên hợp lệ có quyền với đường dẫn cha → mở URL chi tiết với mã mẫu → hiện 404. Nghiệm thu nghiệp vụ đang chờ triển khai.
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Mở vé → thấy mã QR và mã vé.
+- Bấm “Đánh dấu đã gửi vé” → hiện hộp xác nhận nêu rõ hệ thống không tự gửi và không bỏ đánh dấu được.
 
-- TRV-1.4-04 — Thêm tay hoặc nhập Excel → lọc người thiếu thông tin → có thể phát vé QR theo người tham gia.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. Đối chiếu cây route ở [src/app](../../src/app) và [mục lục thiết kế](README.md). Tham chiếu thiết kế ghi trong repo: `#chuong-trinh/<mã>/nguoi-tham-gia`. Cần xác nhận định dạng tệp nhập và kết quả từng dòng. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Chưa bấm xác nhận cuối cùng khi kiểm thử.
+- Backend chưa tự gửi vé và chưa cho sửa, xoá người tham gia.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/events/[code]/participants/page.tsx>). Tham chiếu prototype: `#chuong-trinh/<mã>/nguoi-tham-gia`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

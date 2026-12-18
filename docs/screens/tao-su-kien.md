@@ -1,27 +1,32 @@
 # Tạo sự kiện
 
-Khai báo thông tin, lịch trình, người tham gia và người phụ trách để tạo sự kiện.
+Tạo sự kiện qua bốn bước: thông tin chung, lịch trình, người tham gia, liên hệ.
 
 | Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
 | ------------------ | ------------------- | ---------- |
-| `/events/new`      | event:create        | Trang chờ  |
+| `/events/new`      | event:create        | Đã nối API |
 
 ## Luồng sử dụng
 
-Mở từ mục tương ứng trong menu hoặc bằng URL trực tiếp khi đủ quyền.
+Sự kiện loại tour có thể lấy sẵn thông tin từ một ngày khởi hành. Người tham gia thêm tay hoặc nhập Excel. Mỗi bước kiểm tra xong mới sang bước sau.
 
-`PageHeader` hiển thị tiêu đề và mô tả theo locale. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `Stepper`, `OptionCards`, `PickCards`, `FileDropzone`, `ActionBar`.
+Khi lưu, app tạo sự kiện trước rồi thêm điểm dừng và từng người, vì backend không có lệnh tạo trọn gói. Dòng nào lỗi được báo tên để thêm lại.
 
 ## Nghiệm thu
 
 [TRV-1.4-02](../requirements/unou-system-features.md#trv-1.4-02)
 
-Phiên đủ quyền → mở `/events/new` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Chọn ngày khởi hành của tour đã đăng → thêm điểm dừng → thêm một người bằng tay → nhập Excel từ tệp mẫu → chọn người phụ trách → tạo được sự kiện và chuyển tới trang chi tiết.
+- Điền bước 1 → bấm “Lưu nháp” ở bước 2 → sự kiện được tạo và mở trang chi tiết.
 
-- TRV-1.4-02 — Nhập thông tin chung, điểm dừng, thành viên và liên hệ → lưu nháp → mở lại đúng dữ liệu.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/events/new/page.tsx>). Tham chiếu thiết kế ghi trong repo: `#tao-chuong-trinh`. Cần xác nhận trường bắt buộc, thứ tự bước và hợp đồng lưu. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- “Lưu nháp” ở các bước giữa tạo luôn sự kiện với phần đã nhập để bổ sung sau. Backend chưa cho sửa thông tin chung, nên hãy kiểm tra tên và thời gian trước khi lưu.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/events/new/page.tsx>). Tham chiếu prototype: `#tao-chuong-trinh`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

@@ -1,27 +1,29 @@
 # Sự kiện
 
-Tra danh sách tour và sự kiện để chọn một sự kiện.
+Tìm và lọc sự kiện của đơn vị.
 
 | Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
 | ------------------ | ------------------- | ---------- |
-| `/events`          | event:read          | Trang chờ  |
+| `/events`          | event:read          | Đã nối API |
 
 ## Luồng sử dụng
 
-Mở từ mục tương ứng trong menu hoặc bằng URL trực tiếp khi đủ quyền. Màn tiếp theo trong thiết kế gồm [Tổng quan sự kiện](chi-tiet-su-kien.md).
-
-`PageHeader` hiển thị tiêu đề và mô tả theo locale. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `Toolbar`, `SearchInput`, `SegmentedControl`, `DataTable`, `ProgressBar`.
+Lọc theo thời điểm (đang diễn ra, sắp diễn ra, đã kết thúc), tìm không dấu theo tên, mã và điểm tập trung. Bộ lọc nằm trên URL. Bấm cả hàng để mở [chi tiết](chi-tiet-su-kien.md).
 
 ## Nghiệm thu
 
 [TRV-1.4-01](../requirements/unou-system-features.md#trv-1.4-01)
 
-Phiên đủ quyền → mở `/events` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Mở danh sách ở màn rộng, màn 375px và bản `/en` → đủ dữ liệu, trang không tràn ngang.
 
-- TRV-1.4-01 — Có sự kiện đang chạy và sắp đi → mở tổng quan → phân biệt được hai nhóm và các việc chờ xử lý.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/events/page.tsx>). Tham chiếu thiết kế ghi trong repo: `#chuong-trinh`. Cần xác nhận bộ lọc và quy tắc phân trang. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Backend chưa có API sửa, huỷ hay xoá sự kiện.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/events/page.tsx>). Tham chiếu prototype: `#chuong-trinh`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

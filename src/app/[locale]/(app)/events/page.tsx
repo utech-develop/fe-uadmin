@@ -1,7 +1,14 @@
-import { pageMetadata, PlaceholderPage } from "@/layouts";
+import { Suspense } from "react";
+
+import { EventListPage } from "@/features/events";
+import { pageMetadata } from "@/layouts";
 
 export const generateMetadata = () => pageMetadata("events");
 
 export default function Page() {
-  return <PlaceholderPage page="events" />;
+  return (
+    <Suspense>
+      <EventListPage />
+    </Suspense>
+  );
 }

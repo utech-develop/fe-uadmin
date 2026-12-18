@@ -1,31 +1,34 @@
 # Điểm danh tại điểm dừng
 
-Ghi nhận sự có mặt của người tham gia tại điểm dừng đã chọn.
+Ghi nhận người có mặt ở một điểm dừng và biết ngay ai chưa tới.
 
-| Route dự kiến                     | Người dùng và quyền dự kiến | Hiện trạng    |
-| --------------------------------- | --------------------------- | ------------- |
-| `/events/[id]/itinerary/[stopId]` | checkin:update              | Chưa có route |
+| Route hoặc phạm vi                  | Người dùng và quyền                | Hiện trạng |
+| ----------------------------------- | ---------------------------------- | ---------- |
+| `/events/[code]/itinerary/[stopId]` | event:read; ghi cần checkin:update | Đã nối API |
 
 ## Luồng sử dụng
 
-Theo hành trình dự kiến, mở từ [Lịch trình sự kiện](lich-trinh.md) bằng mã của đối tượng.
+Danh sách mở sẵn ở nhóm “Chưa tới”, có nút gọi điện và nút “Có mặt” cho từng người. Trạng thái khác: muộn, vắng, có phép.
 
-Thiết kế đã được ghi trong repo với các khối `QrCode`, `SegmentedControl`, `PhoneLink`, `LoadMore`. Chưa có `page.tsx` cho mẫu URL này. Khi proxy cho qua, catch-all dẫn đến [trang 404](khong-tim-thay.md).
-
-Trong prototype đã xem ngày 15/12/2026, người điều hành có thể tìm người và chọn nhóm trạng thái tất cả, chưa có mặt, đã có mặt hoặc vắng có phép. Bảng thể hiện nhóm, ghi chú, cách điểm danh và thao tác theo từng người. Hai nhãn thao tác quan sát được là “Có mặt” và “Bỏ điểm danh”. Chưa kiểm thử thay đổi trạng thái trong prototype.
+Quét vé bằng camera, máy quét hoặc nhập mã. Có nút nhắc riêng những người chưa tới.
 
 ## Nghiệm thu
 
 [TRV-1.5-01](../requirements/unou-system-features.md#trv-1.5-01), [TRV-1.5-02](../requirements/unou-system-features.md#trv-1.5-02), [TRV-1.5-03](../requirements/unou-system-features.md#trv-1.5-03)
 
-Phiên hợp lệ có quyền với đường dẫn cha → mở URL chi tiết với mã mẫu → hiện 404. Nghiệm thu nghiệp vụ đang chờ triển khai.
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Bấm “Có mặt” → số người có mặt tăng 1.
+- Nhập mã vé hợp lệ → tăng 1 và hiện tên.
+- Nhập mã sai → báo mã không thuộc sự kiện này.
+- Trình duyệt chặn camera → hiện hướng dẫn cho phép camera hoặc nhập mã.
 
-- TRV-1.5-01 — Quét QR hoặc chọn điểm danh tay → bản ghi có mặt gắn đúng người và điểm dừng.
-- TRV-1.5-02 — Sau khi điểm danh một phần đoàn → xem người chưa tới → còn đúng người và liên hệ theo quyền.
-- TRV-1.5-03 — Đổi trạng thái điểm dừng đang diễn ra → giao diện theo dõi phản ánh thay đổi.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. Đối chiếu cây route ở [src/app](../../src/app) và [mục lục thiết kế](README.md). Tham chiếu thiết kế ghi trong repo: `#chuong-trinh/<mã>/diem-danh/<điểm>`. Cần xác nhận hiệu lực QR, quyền ghi và xử lý quét lặp. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- **Chưa quét thử bằng camera thật**, vì trình duyệt dùng để kiểm thử chặn camera.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/events/[code]/itinerary/[stopId]/page.tsx>). Tham chiếu prototype: `#chuong-trinh/<mã>/diem-danh/<điểm>`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).
