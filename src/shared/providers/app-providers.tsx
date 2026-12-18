@@ -14,7 +14,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <SessionProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
-        <Toaster position="bottom-center" />
+        <Toaster />
       </QueryClientProvider>
     </SessionProvider>
   );
