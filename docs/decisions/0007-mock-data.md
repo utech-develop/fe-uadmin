@@ -1,6 +1,6 @@
 # 0007. Dùng dữ liệu mẫu trực tiếp khi chưa có backend
 
-- Trạng thái: Đã chấp nhận
+- Trạng thái: Thay một phần bởi 0009 và 0010
 - Ngày: 2026-12-15
 
 ## Bối cảnh
