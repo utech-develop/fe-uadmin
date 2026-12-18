@@ -1,5 +1,6 @@
 export { EventLayout } from "./components/event-layout";
 export { CheckInPage } from "./pages/check-in-page";
+export { DashboardPage } from "./pages/dashboard-page";
 export { EventCreatePage } from "./pages/event-create-page";
 export { EventItineraryPage } from "./pages/event-itinerary-page";
 export { EventListPage } from "./pages/event-list-page";
@@ -8,3 +9,6 @@ export { EventOverviewPage } from "./pages/event-overview-page";
 export { EventParticipantsPage } from "./pages/event-participants-page";
 export { EventPhasesPage } from "./pages/event-phases-page";
 export { EventStopPage } from "./pages/event-stop-page";
+export { NotificationsPage } from "./pages/notifications-page";
+export { SearchPage } from "./pages/search-page";
+export { StatsPage } from "./pages/stats-page";

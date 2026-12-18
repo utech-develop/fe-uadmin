@@ -1,23 +1,30 @@
 # Tìm kiếm
 
-Nhập từ khóa để tìm sự kiện, mã tour hoặc người tham gia.
+Tìm sự kiện và người tham gia từ thanh đầu trang.
 
 | Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
 | ------------------ | ------------------- | ---------- |
-| `/search`          | event:read          | Trang chờ  |
+| `/search`          | event:read          | Đã nối API |
 
 ## Luồng sử dụng
 
-Từ thanh tìm kiếm của khu vực làm việc. `GlobalSearch` cắt khoảng trắng, giới hạn 100 ký tự và chỉ chuyển đến `/search?q=…` khi từ khóa còn nội dung. Trang kết quả chưa đọc `q`.
-
-`PageHeader` hiển thị tiêu đề và mô tả theo locale. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `Panel`, `ItemList`, `EmptyState`.
+Từ khoá nằm trong `q` trên URL. Tìm không dấu, theo tên, mã, mã vé hoặc từ 4 chữ số của số điện thoại. Kết quả chia nhóm: sự kiện, người tham gia, tour, nhân viên.
 
 ## Nghiệm thu
 
 [FE-EVT-013](../requirements/unou-system-features.md#fe-evt-013)
 
-Phiên đủ quyền → mở `/search` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-## Căn cứ và phần cần chốt
+- Gõ “ha long” không dấu → ra sự kiện và tour Hạ Long.
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/search/page.tsx>). Tham chiếu thiết kế ghi trong repo: ô tìm trên thanh đầu trang. Cần xác nhận dịch vụ tìm kiếm và phạm vi kết quả theo quyền. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+## Giới hạn và phần cần chốt
+
+- Nhóm người tham gia hiện 20 kết quả đầu, nhóm khác 10. Số đếm là tổng số khớp.
+- Backend chưa có API tìm kiếm, nên app đọc danh sách rồi lọc.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/search/page.tsx>). Tham chiếu prototype: `ô tìm trên thanh đầu trang`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

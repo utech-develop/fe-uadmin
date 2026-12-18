@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { CurrentUser } from "@/shared/auth/types";
 import { SIDEBAR_COOKIE } from "@/shared/config/ui-cookies";
 import { usePathname } from "@/shared/i18n/navigation";
-import type { ShellSummary } from "@/shared/shell/types";
+import { useShellSummary } from "@/shared/shell/use-shell-summary";
 import { Button } from "@/shared/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/shared/ui/sheet";
 import { cn } from "@/shared/utils/cn";
@@ -25,7 +25,6 @@ function rememberCollapsed(collapsed: boolean) {
 
 type AppShellProps = {
   user: CurrentUser;
-  summary: ShellSummary;
   defaultCollapsed: boolean;
   children: ReactNode;
 };
@@ -34,9 +33,10 @@ type AppShellProps = {
  * Frame of every signed-in page: sidebar (docked from 901px, a drawer below),
  * top bar and main area. Ctrl+B toggles whichever sidebar is in use.
  */
-export function AppShell({ user, summary, defaultCollapsed, children }: AppShellProps) {
+export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
   const t = useTranslations("shell");
   const pathname = usePathname();
+  const summary = useShellSummary();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   /** Path on which the drawer was opened; navigating away closes it. */
   const [drawerPath, setDrawerPath] = useState<string | null>(null);

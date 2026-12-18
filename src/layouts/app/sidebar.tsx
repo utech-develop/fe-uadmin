@@ -89,7 +89,7 @@ function LiveCheckInCard({ live }: { live: NonNullable<ShellSummary["liveCheckIn
   const present = t("livePresent", { present: live.present, expected: live.expected });
   return (
     <Link
-      href="/check-in"
+      href={live.href}
       className="flex shrink-0 flex-col gap-2 rounded-md border p-3 outline-offset-[-2px]! hover:border-primary"
     >
       <Badge variant="live">{t("live")}</Badge>

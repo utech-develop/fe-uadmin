@@ -1,7 +1,8 @@
-import { pageMetadata, PlaceholderPage } from "@/layouts";
+import { NotificationsPage } from "@/features/events";
+import { pageMetadata } from "@/layouts";
 
 export const generateMetadata = () => pageMetadata("notifications");
 
 export default function Page() {
-  return <PlaceholderPage page="notifications" />;
+  return <NotificationsPage />;
 }

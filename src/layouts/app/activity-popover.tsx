@@ -1,20 +1,18 @@
 "use client";
 
-import { BellIcon, CheckIcon, SendIcon, TicketIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
+import { BellIcon, SendIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { Link } from "@/shared/i18n/navigation";
 import type { ShellActivity } from "@/shared/shell/types";
 import { Button } from "@/shared/ui/button";
 import { ToneIcon, type IconTone } from "@/shared/ui/item-list";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 const KINDS: Record<ShellActivity["kind"], { tone: IconTone; icon: ReactNode }> = {
-  checkin: { tone: "primary", icon: <CheckIcon /> },
   sent: { tone: "info", icon: <SendIcon /> },
   alert: { tone: "warning", icon: <TriangleAlertIcon /> },
-  people: { tone: "primary", icon: <UsersIcon /> },
-  ticket: { tone: "primary", icon: <TicketIcon /> },
 };
 
 export function ActivityPopover({ activities }: { activities: ShellActivity[] }) {
@@ -29,7 +27,7 @@ export function ActivityPopover({ activities }: { activities: ShellActivity[] })
           aria-label={t("activities")}
         >
           <BellIcon aria-hidden="true" className="size-4.5" />
-          {activities.length ? (
+          {activities.some((item) => item.kind === "alert") ? (
             <span
               aria-hidden="true"
               className="absolute top-2 right-2 size-2 rounded-full bg-destructive ring-2 ring-card"
@@ -42,12 +40,14 @@ export function ActivityPopover({ activities }: { activities: ShellActivity[] })
         {activities.length ? (
           <ul className="max-h-96 divide-y overflow-y-auto">
             {activities.map((item) => (
-              <li key={item.id} className="flex gap-3 px-4 py-3">
-                <ToneIcon tone={KINDS[item.kind].tone}>{KINDS[item.kind].icon}</ToneIcon>
-                <div className="min-w-0">
-                  <p>{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.meta}</p>
-                </div>
+              <li key={item.id}>
+                <Link href={item.href} className="flex gap-3 px-4 py-3 outline-offset-[-2px]! hover:bg-muted">
+                  <ToneIcon tone={KINDS[item.kind].tone}>{KINDS[item.kind].icon}</ToneIcon>
+                  <div className="min-w-0">
+                    <p>{item.title}</p>
+                    <p className="text-xs text-muted-foreground">{item.meta}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>

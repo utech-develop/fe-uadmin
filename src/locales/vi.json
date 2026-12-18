@@ -93,8 +93,8 @@
     "systemArea": "Quản trị hệ thống",
     "search": "Tìm kiếm",
     "searchPlaceholder": "Tìm sự kiện, mã tour, người tham gia…",
-    "activities": "Hoạt động gần đây",
-    "noActivities": "Chưa có hoạt động nào.",
+    "activities": "Cần chú ý",
+    "noActivities": "Không có việc nào cần chú ý.",
     "badge_notifications": "{count} thông báo hẹn gửi hôm nay",
     "badge_attendance": "{count} yêu cầu chấm công chờ duyệt",
     "badge_organizations": "{count} tổ chức chờ duyệt",
@@ -112,7 +112,12 @@
     "organizationProfile": "Hồ sơ doanh nghiệp",
     "changePassword": "Đổi mật khẩu",
     "language": "Ngôn ngữ",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "activity_company": "{name} chờ xác minh",
+    "activity_companyMeta": "Hồ sơ doanh nghiệp",
+    "activity_request": "{name} gửi đơn: {kind}",
+    "activity_someone": "Nhân viên",
+    "activity_reminder": "Đã gửi: {message}"
   },
   "pages": {
     "overview": {

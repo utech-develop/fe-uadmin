@@ -3,14 +3,15 @@ export type BadgeKey = "notifications" | "attendance" | "organizations";
 
 export type ShellActivity = {
   id: string;
-  kind: "checkin" | "sent" | "alert" | "people" | "ticket";
+  kind: "sent" | "alert";
   title: string;
   meta: string;
+  href: string;
 };
 
-export type LiveCheckIn = { title: string; present: number; expected: number };
+export type LiveCheckIn = { title: string; present: number; expected: number; href: string };
 
-/** Data for the frame around every page, loaded once per navigation in `(app)/layout.tsx`. */
+/** Data for the frame around every page. Empty until it has loaded, and for whatever fails to load. */
 export type ShellSummary = {
   badges: Partial<Record<BadgeKey, number>>;
   activities: ShellActivity[];

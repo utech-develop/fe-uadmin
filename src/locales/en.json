@@ -93,8 +93,8 @@
     "systemArea": "System administration",
     "search": "Search",
     "searchPlaceholder": "Search events, tour codes, participants…",
-    "activities": "Recent activity",
-    "noActivities": "No activity yet.",
+    "activities": "Needs attention",
+    "noActivities": "Nothing needs your attention.",
     "badge_notifications": "{count, plural, one {# notification scheduled today} other {# notifications scheduled today}}",
     "badge_attendance": "{count, plural, one {# timesheet request to approve} other {# timesheet requests to approve}}",
     "badge_organizations": "{count, plural, one {# organisation to approve} other {# organisations to approve}}",
@@ -112,7 +112,12 @@
     "organizationProfile": "Organisation profile",
     "changePassword": "Change password",
     "language": "Language",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "activity_company": "{name} is waiting for verification",
+    "activity_companyMeta": "Company profile",
+    "activity_request": "{name} sent a request: {kind}",
+    "activity_someone": "An employee",
+    "activity_reminder": "Sent: {message}"
   },
   "pages": {
     "overview": {
