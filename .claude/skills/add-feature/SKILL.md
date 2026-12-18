@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Dựng một màn hình hoặc nghiệp vụ mới (feature) trong fe-uadmin, gồm types, dữ liệu mẫu, API, giao diện, route, quyền, chuỗi vi/en, rồi chạy lint và typecheck. Dùng khi được yêu cầu thêm feature hoặc thay trang chờ bằng màn hình thật, ví dụ "dựng trang danh sách sự kiện".
+description: Dựng một màn hình hoặc nghiệp vụ mới (feature) trong fe-uadmin, gồm types, API qua BFF, backend giả lập, giao diện, route, quyền, chuỗi vi/en, rồi chạy lint và typecheck. Dùng khi được yêu cầu thêm feature hoặc thay trang chờ bằng màn hình thật, ví dụ "dựng trang danh sách sự kiện".
 argument-hint: <tên-feature> [mô tả ngắn hoặc đường dẫn đặc tả]
 ---
 
@@ -31,8 +31,8 @@ Không tự đặt ra quy tắc nghiệp vụ. Chỗ chưa rõ mà vẫn phải 
 Sau mỗi bước, code phải biên dịch được.
 
 1. **Types** `src/features/<x>/types/<x>.ts`: kiểu, `create<X>Schema(t)`, bộ lọc mặc định, trường sắp xếp, danh sách field của form.
-2. **Dữ liệu mẫu** `src/mock-data/<x>.ts`: chỉ dữ liệu và kiểu, không dùng dữ liệu cá nhân thật.
-3. **API** `api/<x>-api.ts` và `api/queries.ts`. Việc cần bí mật ở server dùng Server Action và tự kiểm tra quyền bằng `getCurrentUser()`.
+2. **Endpoint**: kiểu trong `src/shared/api/contract.ts`, một dòng trong `src/shared/api/bff-rules.ts`, và phần trả lời giả lập trong `mock-api/` (không dùng dữ liệu cá nhân thật).
+3. **API** `api/<x>-api.ts` gọi `api`, và `api/queries.ts`. Việc cần bí mật ở server dùng Server Action và tự kiểm tra quyền bằng `getCurrentUser()`.
 4. **Chuỗi** namespace `<x>` trong cả `vi.json` và `en.json`, khoá không chứa dấu chấm.
 5. **Components và pages**: dựng từ component dùng chung. Che dữ liệu cá nhân trong danh sách. Ẩn nút theo quyền bằng `<Can>`.
 6. **`index.ts`**: chỉ export page component.
@@ -47,7 +47,7 @@ Không tắt rule lint, không thêm `eslint-disable`. Khối giao diện mới 
 pnpm lint && pnpm typecheck
 ```
 
-Chạy `pnpm dev`, mở trang ở `/` và `/en`, thử thao tác chính ở màn rộng và màn 375px, thử bằng tài khoản không có quyền, đọc log server tìm `MISSING_MESSAGE`.
+Chạy `pnpm dev:mock`, mở trang ở `/` và `/en`, thử thao tác chính ở màn rộng và màn 375px, thử bằng tài khoản không có quyền, đọc log server tìm `MISSING_MESSAGE`.
 
 ## 5. Báo cáo
 

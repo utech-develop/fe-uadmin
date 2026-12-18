@@ -1,13 +1,21 @@
-# src/shared/api: kiểu dữ liệu và lỗi dùng chung
+# src/shared/api: gọi backend
 
-| File                | Vai trò                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `types.ts`          | `Page<T>` (trang bắt đầu từ 1), `ListParams`, `SortState`                                                    |
-| `paginate.ts`       | `paginate(rows, page, size)`: cắt một trang từ danh sách đầy đủ, trả `Page<T>`                               |
-| `api-error.ts`      | `ApiError` (`status`, `code`, `message`, `fieldErrors`, `hasServerMessage`) và `isApiError`                  |
-| `query-client.ts`   | Cấu hình TanStack Query: `staleTime` 30 giây, chỉ thử lại lỗi mạng và 5xx, không thử lại mutation            |
-| `backend.server.ts` | `backendGet(path, schema, query)`: GET tới `API_BASE_URL`, kiểm tra phản hồi bằng Zod. **Chưa nơi nào dùng** |
+Trình duyệt → `client.ts` → `/api/bff/*` → `bff.server.ts` → `backend.server.ts` → backend ([ADR 0009](../../../docs/decisions/0009-backend-through-bff.md)).
 
-- Hàm dữ liệu của feature ném `ApiError` với `status` như HTTP (404, 409, 422 kèm `fieldErrors`) để `useApiErrorMessage` và `applyFieldErrors` xử lý như với API thật.
-- `hasServerMessage: true` chỉ khi `message` là câu đã dịch dành cho người dùng; nếu không, giao diện hiện câu dịch sẵn theo `status`.
-- `backend.server.ts` là file duy nhất được gọi `fetch`. Nó chưa gửi token; cách giữ token backend phải chốt bằng ADR trước khi nối API cần đăng nhập (ADR 0007).
+| File                      | Vai trò                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `client.ts`               | `api.get/post/put/patch/delete/upload/getAll`: cách duy nhất để trình duyệt gọi backend. Gặp 401 thì về trang đăng nhập |
+| `bff-rules.ts`            | Bảng endpoint được phép, quyền cho doanh nghiệp và quản trị viên, trường định danh server điền                          |
+| `bff.server.ts`           | Kiểm tra phiên, nguồn gốc, quyền, chủ sở hữu rồi chuyển tiếp                                                            |
+| `identity.server.ts`      | Nối tài khoản mẫu với id trong backend                                                                                  |
+| `backend.server.ts`       | `backendRequest`: gọi `API_BASE_URL`, đổi lỗi của backend thành `ApiError`                                              |
+| `contract.ts`, `enums.ts` | Kiểu phản hồi theo Swagger, và các giá trị backend chấp nhận                                                            |
+| `types.ts`, `paginate.ts` | `Page<T>` (trang bắt đầu từ 1), `ListParams`, `paginate`                                                                |
+| `api-error.ts`            | `ApiError` (`status`, `code`, `message`, `fieldErrors`, `hasServerMessage`) và `isApiError`                             |
+| `query-client.ts`         | Cấu hình TanStack Query: `staleTime` 30 giây, chỉ thử lại lỗi mạng và 5xx, không thử lại mutation                       |
+
+- Thêm endpoint: kiểu trong `contract.ts`, một dòng trong `bff-rules.ts`, phần trả lời trong `mock-api/`. Dòng có chữ cố định đặt trước dòng có tham số.
+- Lệnh ghi có `actorUserId`, `checkedBy`, `approverId` hay `reviewerId` phải khai `actorBody` hoặc `actorQuery`. Quên thì backend nhận giá trị do trình duyệt gửi.
+- Chỉ `client.ts` và `backend.server.ts` được gọi `fetch` (lint chặn).
+- `hasServerMessage: true` chỉ khi `message` là câu tiếng Việt dành cho người dùng; nếu không, giao diện hiện câu dịch sẵn theo `status`.
+- Những chỗ backend thiếu hoặc chưa rõ: [docs/api/backend-contract.md](../../../docs/api/backend-contract.md).

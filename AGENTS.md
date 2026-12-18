@@ -20,12 +20,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá nhân và quản trị hệ thống: sự kiện, điểm danh, thông báo, nhân sự. Website công khai là repo fe-ucms. Cài đặt, biến môi trường, triển khai, giả định: `README.md`.
 
-Đang ở giai đoạn base: layout, menu, phân quyền, đăng nhập và component dùng chung đã chạy; phần lớn trang còn là trang chờ. Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
+Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Quản trị tài khoản, nhật ký, cài đặt hệ thống và tổng quan hệ thống còn là trang chờ vì backend chưa có API. Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
 `src/app`, `src/features`, `src/layouts`, `src/shared`, `src/shared/api`, `src/shared/auth`, `src/mock-data`.
 
 ## Lệnh
 
-- `pnpm dev` (cổng 3001, dữ liệu từ `src/mock-data`, tài khoản mẫu trong `README.md`), `pnpm build`
+- `pnpm dev` (cổng 3001, gọi `API_BASE_URL`), `pnpm dev:mock` (kèm backend giả lập ở cổng 4010, có sẵn dữ liệu), `pnpm build`. Tài khoản mẫu trong `README.md`.
 - `pnpm lint` | `pnpm typecheck` | `pnpm format`
 - Xong việc khi `pnpm lint && pnpm typecheck` đều qua và đã thử lại màn hình trên trình duyệt. Dự án chủ ý không có unit test hay E2E.
 
@@ -34,7 +34,7 @@ App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá
 Quy tắc có dấu (L) do lint chặn. Gặp lỗi lint thì sửa code, không tắt rule hay thêm `eslint-disable`.
 
 - (L) Feature không import feature khác; `src/app` chỉ import feature qua `index.ts`; `shared` và `layouts` không import feature; `src/mock-data` không import gì của app.
-- (L) Không gọi `fetch` trực tiếp. Component lấy dữ liệu qua hàm trong `api/` của feature (ADR 0007).
+- (L) Không gọi `fetch` trực tiếp. Component lấy dữ liệu qua hàm trong `api/` của feature, hàm đó dùng `api` (`@/shared/api/client`). Endpoint mới phải có dòng trong `src/shared/api/bff-rules.ts` (ADR 0009).
 - (L) Không dùng `localStorage`/`sessionStorage`. Phiên chỉ nằm trong cookie httpOnly do next-auth quản lý.
 - (L) Không đọc `process.env` ngoài `src/shared/config`. Không dùng `NEXT_PUBLIC_*`.
 - (L) `Link`, `useRouter`, `redirect` lấy từ `@/shared/i18n/navigation` để giữ ngôn ngữ trên URL.
@@ -55,6 +55,7 @@ Lý do nằm trong `docs/decisions/`. Muốn đổi thì viết ADR mới.
 - `src/proxy.ts` gọi next-intl với request gốc rồi chèn header nonce; đừng bọc request (ADR 0003).
 - ESLint 9 và TypeScript 6 (ADR 0004).
 - `APP_ENV=production` từ chối tài khoản mẫu (ADR 0007).
+- Server tự điền `actorUserId`, `companyId`; trình duyệt không gửi (ADR 0009). Những chỗ backend còn thiếu: `docs/api/backend-contract.md`.
 
 ## Thêm màn hình
 

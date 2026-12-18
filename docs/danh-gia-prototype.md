@@ -1,5 +1,7 @@
 # Đối chiếu prototype Ovenote với fe-uadmin
 
+> Bảng dưới ghi hiện trạng ngày 15/12/2026, trước khi dựng màn. Ngày 17/12/2026 nhóm du lịch, sự kiện và doanh nghiệp đã được dựng và nối API; hiện trạng mới xem [mục lục màn](screens/README.md). Phần đăng nhập, tài khoản và quản trị hệ thống còn lại vẫn đúng.
+
 Ngày 15/12/2026. Nguồn thiết kế là [artifact Ovenote](https://claude.ai/artifact/CiBnGQ2bzqmonnS8MMBiFj). Đã xem trực tiếp màn điểm danh tại điểm dừng và khung sự kiện trên Edge. Repo chưa ghi phiên bản hay bản xuất. Với các màn khác, mô tả thiết kế lấy từ [bảng ánh xạ được lưu trong repo](screens/README.md). Cần xác nhận bản thiết kế hiện hành để kiểm tra bố cục, nội dung và tương tác chi tiết.
 
 ## Điểm danh tại điểm dừng đã xem trực tiếp
