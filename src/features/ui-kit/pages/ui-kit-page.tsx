@@ -6,6 +6,7 @@ import { BasicsSection } from "../components/basics-section";
 import { DataSection } from "../components/data-section";
 import { FormSection } from "../components/form-section";
 import { InteractionSection } from "../components/interaction-section";
+import { WorkflowSection } from "../components/workflow-section";
 
 /** Every component of `src/shared/ui` with made-up content. Add a sample here with each new component. */
 export function UiKitPage() {
@@ -17,6 +18,7 @@ export function UiKitPage() {
       <InteractionSection />
       <DataSection />
       <FormSection />
+      <WorkflowSection />
     </div>
   );
 }

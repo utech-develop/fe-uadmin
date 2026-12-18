@@ -6,6 +6,8 @@ import { useController, type Control, type FieldPath, type FieldValues } from "r
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
+import { NativeSelectOption } from "@/shared/ui/native-select";
+import { SearchableSelect } from "@/shared/ui/searchable-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
 
@@ -189,6 +191,55 @@ export function SelectField<T extends FieldValues>({
           ))}
         </SelectContent>
       </Select>
+    </FieldShell>
+  );
+}
+
+/**
+ * Choice from a long or optional list (employees, destinations): opens a
+ * search box, and `placeholder` is an empty option that clears the value.
+ */
+export function SearchSelectField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  description,
+  required,
+  disabled,
+  className,
+  options,
+  placeholder,
+  onValueChange,
+}: BaseFieldProps<T> & {
+  options: SelectOption[];
+  placeholder: string;
+  /** After the field has changed, for example to fill in other fields. */
+  onValueChange?: (value: string) => void;
+}) {
+  const id = useId();
+  const { field, fieldState } = useController({ control, name, disabled });
+  return (
+    <FieldShell {...{ id, label, description, required, className }} error={fieldState.error}>
+      <SearchableSelect
+        id={id}
+        {...field}
+        onChange={(event) => {
+          field.onChange(event);
+          onValueChange?.(event.target.value);
+        }}
+        value={(field.value as string | undefined) ?? ""}
+        className="w-full"
+        aria-invalid={fieldState.invalid}
+        aria-required={required}
+        aria-describedby={describedBy(id, Boolean(description), fieldState.invalid)}
+      >
+        <NativeSelectOption value="">{placeholder}</NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.value} value={option.value}>
+            {option.label}
+          </NativeSelectOption>
+        ))}
+      </SearchableSelect>
     </FieldShell>
   );
 }

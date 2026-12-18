@@ -16,11 +16,11 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-10 w-full min-w-0 appearance-none rounded-md border border-input bg-card py-2 pr-9 pl-3 text-base disabled:pointer-events-none aria-invalid:border-destructive data-[size=sm]:h-8 data-[size=sm]:py-0.5 data-[size=sm]:text-[13px] shell:text-sm"
+        className="h-10 w-full min-w-0 appearance-none truncate rounded-md border border-input bg-card py-2 pr-9 pl-3 text-base disabled:pointer-events-none aria-invalid:border-destructive data-[size=sm]:h-8 data-[size=sm]:py-0 data-[size=sm]:text-[13px] shell:text-sm"
         {...props}
       />
       <ChevronDownIcon
-        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none"
+        className="pointer-events-none absolute top-1/2 right-2.5 box-content size-4 -translate-y-1/2 bg-card pl-1 text-muted-foreground select-none"
         aria-hidden="true"
         data-slot="native-select-icon"
       />

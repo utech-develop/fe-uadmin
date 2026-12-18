@@ -28,7 +28,8 @@ type Props<T> = {
   data: Page<T> | undefined;
   getRowId: (row: T) => string;
   sort?: SortState;
-  onSortChange: (sort: SortState | undefined) => void;
+  /** Needed when a column has `sortField`. */
+  onSortChange?: (sort: SortState | undefined) => void;
   onPageChange: (page: number) => void;
   onSizeChange: (size: number) => void;
   isLoading: boolean;
@@ -113,7 +114,7 @@ export function DataTable<T>({
                         variant="ghost"
                         size="sm"
                         className="-mx-2 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-                        onClick={() => onSortChange(nextSort(sort, column.sortField!))}
+                        onClick={() => onSortChange?.(nextSort(sort, column.sortField!))}
                       >
                         {column.header}
                         {active ? (

@@ -16,7 +16,46 @@
     "noMatchingOptions": "Không có lựa chọn phù hợp",
     "clear": "Xoá bộ lọc",
     "actions": "Thao tác",
-    "required": "Bắt buộc"
+    "required": "Bắt buộc",
+    "all": "Tất cả",
+    "add": "Thêm",
+    "close": "Đóng",
+    "confirm": "Xác nhận",
+    "notSet": "Chưa có",
+    "download": "Tải về",
+    "seeAll": "Xem tất cả",
+    "viewDetail": "Xem chi tiết",
+    "open": "Mở",
+    "copied": "Đã sao chép.",
+    "copy": "Sao chép",
+    "saved": "Đã lưu thay đổi.",
+    "clearFilters": "Xoá bộ lọc",
+    "noMatch": "Không có kết quả khớp",
+    "noMatchHint": "Thử từ khoá khác hoặc bỏ bớt bộ lọc.",
+    "none": "Không chọn",
+    "today": "Hôm nay",
+    "previous": "Trước",
+    "next": "Tiếp theo",
+    "continue": "Tiếp tục",
+    "refresh": "Làm mới",
+    "moveUp": "Đưa lên",
+    "moveDown": "Đưa xuống",
+    "remove": "Xoá",
+    "optional": "Không bắt buộc",
+    "weekday_0": "Chủ nhật",
+    "weekday_1": "Thứ Hai",
+    "weekday_2": "Thứ Ba",
+    "weekday_3": "Thứ Tư",
+    "weekday_4": "Thứ Năm",
+    "weekday_5": "Thứ Sáu",
+    "weekday_6": "Thứ Bảy",
+    "weekdayShort_0": "CN",
+    "weekdayShort_1": "T2",
+    "weekdayShort_2": "T3",
+    "weekdayShort_3": "T4",
+    "weekdayShort_4": "T5",
+    "weekdayShort_5": "T6",
+    "weekdayShort_6": "T7"
   },
   "nav": {
     "overview": "Tổng quan",
@@ -36,7 +75,12 @@
     "accounts": "Tài khoản",
     "adminEvents": "Sự kiện",
     "auditLog": "Nhật ký hoạt động",
-    "adminSettings": "Cài đặt hệ thống"
+    "adminSettings": "Cài đặt hệ thống",
+    "tours": "Tour",
+    "bookings": "Đặt chỗ",
+    "billing": "Gói và thanh toán",
+    "tourReview": "Duyệt tour",
+    "guides": "Cẩm nang du lịch"
   },
   "shell": {
     "skipToContent": "Bỏ qua, tới nội dung chính",
@@ -129,7 +173,7 @@
     },
     "organizations": {
       "title": "Tổ chức",
-      "description": "Duyệt, khoá và theo dõi doanh nghiệp, tổ chức."
+      "description": "Duyệt hồ sơ xác minh, theo dõi gói và thanh toán của doanh nghiệp."
     },
     "accounts": {
       "title": "Tài khoản",
@@ -146,6 +190,30 @@
     "adminSettings": {
       "title": "Cài đặt hệ thống",
       "description": "Hạn mức, gói dịch vụ và thiết lập chung."
+    },
+    "tours": {
+      "title": "Tour",
+      "description": "Tour của doanh nghiệp trên cổng du lịch, lịch khởi hành và số chỗ."
+    },
+    "tourCreate": {
+      "title": "Đăng tour mới",
+      "description": "Khai báo tour, lịch trình, dịch vụ và ngày khởi hành rồi gửi duyệt."
+    },
+    "bookings": {
+      "title": "Đặt chỗ",
+      "description": "Tra cứu yêu cầu giữ chỗ và xác nhận với khách."
+    },
+    "tourReview": {
+      "title": "Duyệt tour",
+      "description": "Duyệt hoặc trả lại tour do doanh nghiệp gửi lên."
+    },
+    "guides": {
+      "title": "Cẩm nang du lịch",
+      "description": "Bài viết theo chủ đề trên cổng du lịch."
+    },
+    "billing": {
+      "title": "Gói và thanh toán",
+      "description": "Hạn mức đang dùng, đổi gói, mua SMS và hoá đơn."
     }
   },
   "hr": {
@@ -315,5 +383,182 @@
   },
   "uiKit": {
     "title": "Bộ component dùng chung"
+  },
+  "enums": {
+    "eventKind": {
+      "TOUR": "Tour du lịch",
+      "EVENT": "Sự kiện, hội nghị",
+      "OTHER": "Khác"
+    },
+    "eventTiming": {
+      "live": "Đang diễn ra",
+      "upcoming": "Sắp diễn ra",
+      "done": "Đã kết thúc",
+      "cancelled": "Đã huỷ"
+    },
+    "taskStatus": {
+      "TODO": "Cần làm",
+      "DOING": "Đang làm",
+      "DONE": "Xong"
+    },
+    "attendanceStatus": {
+      "PRESENT": "Có mặt",
+      "LATE": "Đến muộn",
+      "ABSENT": "Vắng",
+      "EXCUSED": "Vắng có phép"
+    },
+    "attendanceMethod": {
+      "QR": "Quét vé QR",
+      "MANUAL": "Đánh dấu tay"
+    },
+    "reminderTarget": {
+      "ALL": "Tất cả người tham gia",
+      "NOT_CHECKED": "Người chưa điểm danh"
+    },
+    "reminderChannel": {
+      "APP": "Ứng dụng",
+      "SMS": "SMS"
+    },
+    "reminderStatus": {
+      "SCHEDULED": "Đã hẹn",
+      "PENDING": "Chờ gửi",
+      "SENT": "Đã gửi",
+      "CANCELLED": "Đã huỷ",
+      "FAILED": "Gửi lỗi"
+    },
+    "gender": {
+      "MALE": "Nam",
+      "FEMALE": "Nữ",
+      "OTHER": "Khác"
+    },
+    "employeeRole": {
+      "OWNER": "Chủ tài khoản",
+      "MANAGER": "Quản lý",
+      "OPERATOR": "Điều hành",
+      "GUIDE": "Hướng dẫn viên"
+    },
+    "employeeStatus": {
+      "ACTIVE": "Đang làm",
+      "INVITED": "Chờ kích hoạt",
+      "ON_LEAVE": "Tạm nghỉ",
+      "LOCKED": "Đã khoá",
+      "LEFT": "Đã nghỉ việc"
+    },
+    "workMark": {
+      "X": "Đủ công",
+      "H": "Nửa ngày",
+      "M": "Đi muộn",
+      "T": "Đi tour, công tác",
+      "P": "Nghỉ phép",
+      "V": "Vắng không phép"
+    },
+    "leaveKind": {
+      "LEAVE": "Nghỉ phép",
+      "LATE": "Đi muộn",
+      "EARLY": "Về sớm",
+      "OVERTIME": "Làm thêm giờ",
+      "REMOTE": "Làm từ xa",
+      "CORRECTION": "Sửa giờ công"
+    },
+    "reviewStatus": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "CANCELLED": "Đã huỷ",
+      "EXPIRED": "Hết hạn"
+    },
+    "scheduleKind": {
+      "EVENT": "Sự kiện",
+      "SHIFT": "Ca trực",
+      "BUSY": "Bận"
+    },
+    "documentKind": {
+      "BUSINESS_REG": "Giấy đăng ký doanh nghiệp",
+      "TRAVEL_LICENSE": "Giấy phép kinh doanh lữ hành",
+      "OWNER_ID": "Giấy tờ người đại diện",
+      "OTHER": "Giấy tờ khác"
+    },
+    "verifyStatus": {
+      "VERIFIED": "Đã xác minh",
+      "APPROVED": "Đã xác minh",
+      "PENDING": "Chờ xác minh",
+      "REJECTED": "Bị từ chối",
+      "UNVERIFIED": "Chưa xác minh"
+    },
+    "tourStatus": {
+      "DRAFT": "Bản nháp",
+      "PENDING": "Chờ duyệt",
+      "SUBMITTED": "Chờ duyệt",
+      "PUBLISHED": "Đang đăng",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Bị trả lại",
+      "HIDDEN": "Đã ẩn"
+    },
+    "departureStatus": {
+      "OPEN": "Đang nhận khách",
+      "CLOSED": "Ngừng nhận khách",
+      "FULL": "Hết chỗ",
+      "CANCELLED": "Đã huỷ"
+    },
+    "bookingStatus": {
+      "PENDING": "Chờ xác nhận",
+      "HELD": "Đang giữ chỗ",
+      "HOLD": "Đang giữ chỗ",
+      "CONFIRMED": "Đã xác nhận",
+      "PAID": "Đã thanh toán",
+      "CANCELLED": "Đã huỷ",
+      "EXPIRED": "Hết hạn giữ chỗ"
+    },
+    "guideStatus": {
+      "DRAFT": "Bản nháp",
+      "PUBLISHED": "Đang đăng",
+      "HIDDEN": "Đã ẩn"
+    },
+    "paymentMethod": {
+      "VIETQR": "Chuyển khoản VietQR",
+      "CARD": "Thẻ ATM, Visa, Mastercard"
+    },
+    "paymentStatus": {
+      "PENDING": "Chờ thanh toán",
+      "PAID": "Đã thanh toán",
+      "CANCELLED": "Đã huỷ",
+      "EXPIRED": "Hết hạn",
+      "FAILED": "Không thành công"
+    },
+    "paymentKind": {
+      "PLAN": "Gói dịch vụ",
+      "SMS": "Gói SMS",
+      "PLAN_SMS": "Gói dịch vụ và SMS"
+    },
+    "invoiceStatus": {
+      "PENDING": "Chờ xuất",
+      "ISSUED": "Đã xuất",
+      "CANCELLED": "Đã huỷ"
+    },
+    "ticketStatus": {
+      "ISSUED": "Chưa gửi vé",
+      "PENDING": "Chưa gửi vé",
+      "SENT": "Đã gửi vé"
+    },
+    "attendanceSource": {
+      "APP": "Chấm trên ứng dụng",
+      "EVENT": "Điểm danh trong tour",
+      "REQUEST": "Đơn từ",
+      "MANUAL": "Sửa tay"
+    }
+  },
+  "importFile": {
+    "action": "Nhập Excel",
+    "template": "Tải tệp mẫu",
+    "drop": "Kéo tệp vào đây hoặc bấm để chọn",
+    "unreadable": "Không đọc được tệp. Hãy lưu lại dạng .xlsx rồi thử lại.",
+    "refused": "{count, plural, other {# người chưa thêm được}}",
+    "summary": "Hợp lệ {valid}, cần sửa {invalid}",
+    "more": "{count, plural, other {và # người nữa}}",
+    "problems": "{count, plural, other {# dòng sẽ bị bỏ qua}}",
+    "problemRow": "Dòng {row} ({name}): {reason}",
+    "submit": "{count, plural, other {Thêm # người}}",
+    "importing": "Đang thêm",
+    "progress": "{done} trên {total} người"
   }
 }

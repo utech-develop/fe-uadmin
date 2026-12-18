@@ -67,7 +67,11 @@ export function Itinerary({ days, className }: { days: ItineraryDay[]; className
                       </p>
                       {stop.detail ? <p className="text-[13px] text-muted-foreground">{stop.detail}</p> : null}
                     </div>
-                    {stop.trailing ? <div className="min-w-0 basis-50">{stop.trailing}</div> : null}
+                    {stop.trailing ? (
+                      <div className="flex min-w-50 flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">
+                        {stop.trailing}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </li>

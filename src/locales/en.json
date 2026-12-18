@@ -16,7 +16,46 @@
     "noMatchingOptions": "No matching options",
     "clear": "Clear filters",
     "actions": "Actions",
-    "required": "Required"
+    "required": "Required",
+    "all": "All",
+    "add": "Add",
+    "close": "Close",
+    "confirm": "Confirm",
+    "notSet": "Not set",
+    "download": "Download",
+    "seeAll": "See all",
+    "viewDetail": "View details",
+    "open": "Open",
+    "copied": "Copied.",
+    "copy": "Copy",
+    "saved": "Changes saved.",
+    "clearFilters": "Clear filters",
+    "noMatch": "No matches",
+    "noMatchHint": "Try another keyword or remove a filter.",
+    "none": "None",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "continue": "Continue",
+    "refresh": "Refresh",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "optional": "Optional",
+    "weekday_0": "Sunday",
+    "weekday_1": "Monday",
+    "weekday_2": "Tuesday",
+    "weekday_3": "Wednesday",
+    "weekday_4": "Thursday",
+    "weekday_5": "Friday",
+    "weekday_6": "Saturday",
+    "weekdayShort_0": "Su",
+    "weekdayShort_1": "Mo",
+    "weekdayShort_2": "Tu",
+    "weekdayShort_3": "We",
+    "weekdayShort_4": "Th",
+    "weekdayShort_5": "Fr",
+    "weekdayShort_6": "Sa"
   },
   "nav": {
     "overview": "Overview",
@@ -36,7 +75,12 @@
     "accounts": "Accounts",
     "adminEvents": "Events",
     "auditLog": "Activity log",
-    "adminSettings": "System settings"
+    "adminSettings": "System settings",
+    "tours": "Tours",
+    "bookings": "Bookings",
+    "billing": "Plan and billing",
+    "tourReview": "Tour review",
+    "guides": "Travel guides"
   },
   "shell": {
     "skipToContent": "Skip to main content",
@@ -129,7 +173,7 @@
     },
     "organizations": {
       "title": "Organisations",
-      "description": "Approve, lock and follow up organisations."
+      "description": "Review companies and follow their plans and payments."
     },
     "accounts": {
       "title": "Accounts",
@@ -146,6 +190,30 @@
     "adminSettings": {
       "title": "System settings",
       "description": "Limits, plans and global settings."
+    },
+    "tours": {
+      "title": "Tours",
+      "description": "Your tours on the travel portal, with departures and seats."
+    },
+    "tourCreate": {
+      "title": "New tour",
+      "description": "Describe the tour, its programme, services and dates, then submit it for review."
+    },
+    "bookings": {
+      "title": "Bookings",
+      "description": "Look up seat requests and confirm them with customers."
+    },
+    "tourReview": {
+      "title": "Tour review",
+      "description": "Approve tours submitted by companies or send them back."
+    },
+    "guides": {
+      "title": "Travel guides",
+      "description": "Articles by topic on the travel portal."
+    },
+    "billing": {
+      "title": "Plan and billing",
+      "description": "Usage, plans, SMS and invoices."
     }
   },
   "hr": {
@@ -315,5 +383,182 @@
   },
   "uiKit": {
     "title": "Shared components"
+  },
+  "enums": {
+    "eventKind": {
+      "TOUR": "Tour",
+      "EVENT": "Event, conference",
+      "OTHER": "Other"
+    },
+    "eventTiming": {
+      "live": "Live",
+      "upcoming": "Upcoming",
+      "done": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "taskStatus": {
+      "TODO": "To do",
+      "DOING": "In progress",
+      "DONE": "Done"
+    },
+    "attendanceStatus": {
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent",
+      "EXCUSED": "Excused"
+    },
+    "attendanceMethod": {
+      "QR": "Ticket scan",
+      "MANUAL": "Marked by hand"
+    },
+    "reminderTarget": {
+      "ALL": "All participants",
+      "NOT_CHECKED": "People not checked in"
+    },
+    "reminderChannel": {
+      "APP": "App",
+      "SMS": "SMS"
+    },
+    "reminderStatus": {
+      "SCHEDULED": "Scheduled",
+      "PENDING": "Waiting",
+      "SENT": "Sent",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Failed"
+    },
+    "gender": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
+    "employeeRole": {
+      "OWNER": "Owner",
+      "MANAGER": "Manager",
+      "OPERATOR": "Operator",
+      "GUIDE": "Guide"
+    },
+    "employeeStatus": {
+      "ACTIVE": "Active",
+      "INVITED": "Invited",
+      "ON_LEAVE": "On leave",
+      "LOCKED": "Locked",
+      "LEFT": "Left"
+    },
+    "workMark": {
+      "X": "Full day",
+      "H": "Half day",
+      "M": "Late",
+      "T": "On tour",
+      "P": "Approved leave",
+      "V": "Absent"
+    },
+    "leaveKind": {
+      "LEAVE": "Leave",
+      "LATE": "Late arrival",
+      "EARLY": "Early leave",
+      "OVERTIME": "Overtime",
+      "REMOTE": "Remote work",
+      "CORRECTION": "Time correction"
+    },
+    "reviewStatus": {
+      "PENDING": "Waiting for review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "scheduleKind": {
+      "EVENT": "Event",
+      "SHIFT": "Shift",
+      "BUSY": "Busy"
+    },
+    "documentKind": {
+      "BUSINESS_REG": "Business registration",
+      "TRAVEL_LICENSE": "Travel business licence",
+      "OWNER_ID": "Owner ID document",
+      "OTHER": "Other document"
+    },
+    "verifyStatus": {
+      "VERIFIED": "Verified",
+      "APPROVED": "Verified",
+      "PENDING": "Waiting for verification",
+      "REJECTED": "Rejected",
+      "UNVERIFIED": "Not verified"
+    },
+    "tourStatus": {
+      "DRAFT": "Draft",
+      "PENDING": "Waiting for review",
+      "SUBMITTED": "Waiting for review",
+      "PUBLISHED": "Published",
+      "APPROVED": "Approved",
+      "REJECTED": "Sent back",
+      "HIDDEN": "Hidden"
+    },
+    "departureStatus": {
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "FULL": "Full",
+      "CANCELLED": "Cancelled"
+    },
+    "bookingStatus": {
+      "PENDING": "Waiting for confirmation",
+      "HELD": "Seats held",
+      "HOLD": "Seats held",
+      "CONFIRMED": "Confirmed",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Hold expired"
+    },
+    "guideStatus": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "HIDDEN": "Hidden"
+    },
+    "paymentMethod": {
+      "VIETQR": "VietQR transfer",
+      "CARD": "ATM, Visa, Mastercard"
+    },
+    "paymentStatus": {
+      "PENDING": "Waiting for payment",
+      "PAID": "Paid",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed"
+    },
+    "paymentKind": {
+      "PLAN": "Plan",
+      "SMS": "SMS credit",
+      "PLAN_SMS": "Plan and SMS credit"
+    },
+    "invoiceStatus": {
+      "PENDING": "Not issued yet",
+      "ISSUED": "Issued",
+      "CANCELLED": "Cancelled"
+    },
+    "ticketStatus": {
+      "ISSUED": "Ticket not sent",
+      "PENDING": "Ticket not sent",
+      "SENT": "Ticket sent"
+    },
+    "attendanceSource": {
+      "APP": "App",
+      "EVENT": "Event check-in",
+      "REQUEST": "Request",
+      "MANUAL": "Manual"
+    }
+  },
+  "importFile": {
+    "action": "Import Excel",
+    "template": "Download the template",
+    "drop": "Drop a file here or click to choose",
+    "unreadable": "The file could not be read. Save it as .xlsx and try again.",
+    "refused": "{count, plural, one {# person was not added} other {# people were not added}}",
+    "summary": "{valid} valid, {invalid} to fix",
+    "more": "{count, plural, one {and # more person} other {and # more people}}",
+    "problems": "{count, plural, one {# row will be skipped} other {# rows will be skipped}}",
+    "problemRow": "Row {row} ({name}): {reason}",
+    "submit": "{count, plural, one {Add # person} other {Add # people}}",
+    "importing": "Adding",
+    "progress": "{done} of {total} people"
   }
 }
