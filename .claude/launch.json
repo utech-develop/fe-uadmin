@@ -1,4 +1,7 @@
 {
   "version": "0.0.1",
-  "configurations": [{ "name": "fe-uadmin", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 3001 }]
+  "configurations": [
+    { "name": "fe-uadmin", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 3001 },
+    { "name": "fe-uadmin-mock", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:mock"], "port": 3001 }
+  ]
 }

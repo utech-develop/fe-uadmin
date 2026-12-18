@@ -1,0 +1,256 @@
+import { inflateRawSync } from "node:zlib";
+
+import { conflict, dateTimes, fail, find, need, newId, now, oneOf, paged, pick } from "./http.mjs";
+
+/** First sheet of an .xlsx as text. */
+function readSheet(buffer) {
+  const files = {};
+  for (let at = 0; buffer.readUInt32LE(at) === 0x04034b50;) {
+    const size = buffer.readUInt32LE(at + 18);
+    const nameLength = buffer.readUInt16LE(at + 26);
+    const start = at + 30 + nameLength + buffer.readUInt16LE(at + 28);
+    const data = buffer.subarray(start, start + size);
+    const name = buffer.toString("utf8", at + 30, at + 30 + nameLength);
+    files[name] = buffer.readUInt16LE(at + 8) === 8 ? inflateRawSync(data) : data;
+    at = start + size;
+  }
+  const xml = String(files["xl/worksheets/sheet1.xml"]);
+  return [...xml.matchAll(/<row[^>]*>(.*?)<\/row>/gs)].map((row) =>
+    [...row[1].matchAll(/<c[^>]*>.*?<t[^>]*>(.*?)<\/t>.*?<\/c>/gs)].map((cell) => cell[1]),
+  );
+}
+
+/** OpenAPI group `organization-admin` and the plan list. */
+export function organizationRoutes(db) {
+  const company = (id) => find(db.companies, id, "Company");
+  const ofCompany = (rows, id) => rows.filter((row) => row.companyId === Number(id));
+
+  function invite(companyId, body) {
+    need(body, "code", "fullName", "phone", "role");
+    oneOf(body.role, ["MANAGER", "OPERATOR", "GUIDE"], "role");
+    if (db.employees.some((item) => item.code === body.code || item.phone === body.phone)) conflict();
+    const id = newId();
+    db.employees.push({
+      ...{ id, companyId: Number(companyId), accessRole: body.role, status: "INVITED" },
+      ...pick(body, "code", "fullName", "phone", "email", "departmentId", "positionId"),
+    });
+    return { employeeId: id, token: `moi-${id}-demo` };
+  }
+
+  function settled(id, request) {
+    const key = request.headers["x-settlement-key"];
+    if (!key) fail(400, "Required header 'X-Settlement-Key' is not present.");
+    if (key !== "mock-settlement-key") fail(422, "Không xác thực được giao dịch");
+    return Number(id);
+  }
+
+  return {
+    "GET companies/plans": ({ query }) => paged(db.plans, query),
+    "GET companies/pending": ({ query }) =>
+      paged(
+        db.companies.filter((item) => item.verifyStatus === "PENDING"),
+        query,
+      ),
+    "GET companies/:company": (p) => company(p.company),
+    "PUT companies/:company": ({ company: id, body }) => {
+      need(body, "slug", "name", "hotline", "actorUserId");
+      const fields = ["slug", "name", "taxCode", "hotline", "email", "address", "logoUrl", "description"];
+      Object.assign(company(id), pick(body, ...fields));
+      return { id: Number(id) };
+    },
+    "GET companies/:company/settings": ({ query }) => paged(db.settings, query),
+    "PUT companies/:company/settings": ({ body }) => {
+      need(body, "kind", "code", "name");
+      oneOf(body.kind, ["DEPARTMENT", "POSITION", "EVENT_ROLE"], "setting kind");
+      let row = db.settings.find((item) => item.kind === body.kind && item.code === body.code);
+      if (!row) db.settings.push((row = { id: newId(), ...pick(body, "kind", "code") }));
+      row.name = body.name;
+      return { id: row.id };
+    },
+    "GET companies/:company/policy": () => db.policy,
+    "PUT companies/:company/policy": ({ body }) => {
+      need(body, "workStart", "workEnd", "breakMinutes", "lateGraceMinutes", "workdays", "tourDayUnits");
+      Object.assign(db.policy, body);
+      return { id: 1 };
+    },
+    "GET companies/:company/documents": ({ company: id, query }) => paged(ofCompany(db.documents, id), query),
+    "POST companies/:company/documents": ({ company: id, body }) => {
+      need(body, "kind", "fileUrl", "actorUserId");
+      if (!/^https:\/\//.test(body.fileUrl)) fail(400, "Validation failure");
+      const row = { id: newId(), companyId: Number(id), ...pick(body, "kind", "fileUrl", "expiryDate") };
+      db.documents.push(Object.assign(row, { status: "PENDING", reviewNote: null }));
+      const owner = company(id);
+      if (owner.verifyStatus !== "VERIFIED") owner.verifyStatus = "PENDING";
+      return { id: row.id };
+    },
+    "PATCH companies/:company/verification": ({ company: id, body }) => {
+      const row = company(id);
+      if (row.verifyStatus !== "PENDING") fail(422, "Hồ sơ không chờ duyệt");
+      if (!body.approved && !body.note) fail(422, "Cần nhập lý do từ chối");
+      row.verifyStatus = body.approved ? "VERIFIED" : "REJECTED";
+      row.verifyNote = body.note ?? null;
+      for (const item of ofCompany(db.documents, id).filter((doc) => doc.status === "PENDING")) {
+        Object.assign(item, { status: body.approved ? "APPROVED" : "REJECTED", reviewNote: body.note ?? null });
+      }
+      return { id: row.id };
+    },
+
+    "GET companies/:company/employees": ({ company: id, query }) => paged(ofCompany(db.employees, id), query),
+    "POST companies/:company/employees": ({ company: id, body }) => invite(id, body),
+    "POST companies/:company/employees/import": ({ company: id, file }) => {
+      let rows;
+      try {
+        rows = readSheet(file);
+      } catch {
+        fail(422, "Không đọc được tệp XLSX");
+      }
+      const header = ["code", "fullName", "phone", "email", "role"];
+      if (rows[0]?.join() !== header.join()) fail(422, `Cột bắt buộc theo thứ tự [${header.join(", ")}]`);
+      if (rows.length < 2 || rows.length > 501) fail(422, "Cho phép từ 1 đến 500 dòng");
+      return rows
+        .slice(1)
+        .map((cells) => invite(id, Object.fromEntries(header.map((name, index) => [name, cells[index]]))));
+    },
+    "GET companies/:company/employees/:employee": ({ employee }) =>
+      db.employees.find((item) => item.id === Number(employee)) ?? fail(404, "Không tìm thấy nhân viên"),
+    "PATCH companies/:company/employees/:employee": ({ employee, body }) => {
+      need(body, "role", "status");
+      oneOf(body.status, ["ACTIVE", "ON_LEAVE", "LOCKED", "LEFT"], "status");
+      const row = find(db.employees, employee, "Employee");
+      const role = { accessRole: body.role, status: body.status };
+      Object.assign(row, role, pick(body, "departmentId", "positionId"));
+      return { id: row.id };
+    },
+    "GET companies/:company/employees/:employee/tasks": ({ employee, query }) =>
+      paged(
+        db.tasks.filter((item) => item.assigneeId === Number(employee)),
+        query,
+      ),
+    "PUT companies/:company/employees/:employee/attendance": ({ employee, body }) => {
+      need(body, "workDate", "mark", "reason");
+      oneOf(body.mark, ["X", "H", "M", "T", "P", "V"], "mark");
+      const { id: employeeId, fullName } = find(db.employees, employee, "Employee");
+      let row = db.sheets.find((item) => item.employeeId === employeeId && item.workDate === body.workDate);
+      if (!row) {
+        row = { employeeId, fullName, workDate: body.workDate, checkInAt: null, checkOutAt: null };
+        db.sheets.push(row);
+      }
+      const units = { X: 1, H: 0.5, M: 1, T: db.policy.tourDayUnits, P: 0, V: 0 };
+      Object.assign(row, { mark: body.mark, workUnits: units[body.mark], source: "MANUAL" });
+      return { id: employeeId };
+    },
+    "GET companies/:company/attendance/today": ({ query }) =>
+      paged(
+        db.sheets.filter((item) => item.workDate === db.today),
+        query,
+      ),
+    "GET companies/:company/attendance": ({ query }) => {
+      const [month, employee] = [query.get("month") ?? "", Number(query.get("employeeId"))];
+      if (!/^\d{4}-\d{2}$/.test(month)) fail(400, "Failed to convert 'month'");
+      const rows = db.sheets.filter((item) => item.workDate.startsWith(month));
+      return paged(employee ? rows.filter((item) => item.employeeId === employee) : rows, query);
+    },
+    "GET companies/:company/requests": ({ query }) => paged(db.requests, query),
+    "PATCH companies/:company/requests/:leave": ({ leave, body }) => {
+      const row = db.requests.find((item) => item.id === Number(leave) && item.status === "PENDING");
+      if (!row) fail(422, "Đơn hoặc người duyệt không hợp lệ");
+      Object.assign(row, { status: body.approved ? "APPROVED" : "REJECTED", approveNote: body.note ?? null });
+      return { id: row.id };
+    },
+    "GET companies/:company/schedules": ({ query }) => {
+      const [month, employee] = [query.get("month") ?? "", Number(query.get("employeeId"))];
+      const rows = db.schedules.filter((item) => item.startAt.slice(0, 7) <= month && item.endAt.slice(0, 7) >= month);
+      return paged(employee ? rows.filter((item) => item.employeeId === employee) : rows, query);
+    },
+    "POST companies/:company/schedules": ({ body }) => {
+      need(body, "employeeId", "kind", "title", "startAt", "endAt");
+      dateTimes(body, "startAt", "endAt");
+      oneOf(body.kind, ["EVENT", "SHIFT", "BUSY"], "kind");
+      const [from, to] = [Date.parse(body.startAt), Date.parse(body.endAt)];
+      if (to <= from) fail(422, "Thời gian kết thúc phải sau thời gian bắt đầu");
+      const clash = (item) =>
+        item.employeeId === body.employeeId && Date.parse(item.startAt) < to && Date.parse(item.endAt) > from;
+      if (db.schedules.some(clash)) fail(422, "Nhân viên đã có lịch trùng thời gian này");
+      const row = {
+        ...{ id: newId(), fullName: find(db.employees, body.employeeId, "Employee").fullName },
+        ...pick(body, "employeeId", "kind", "title", "startAt", "endAt", "eventId"),
+        eventName: db.events.find((item) => item.id === body.eventId)?.name ?? null,
+      };
+      db.schedules.push(row);
+      return { id: row.id };
+    },
+    "DELETE companies/:company/schedules/:schedule": ({ schedule }) => {
+      const index = db.schedules.findIndex((item) => item.id === Number(schedule));
+      if (index < 0) fail(404, "Không tìm thấy lịch có thể hủy");
+      db.schedules.splice(index, 1);
+      return { id: Number(schedule) };
+    },
+
+    "GET companies/:company/subscription": ({ company: id }) => ({
+      ...db.subscription,
+      employees: ofCompany(db.employees, id).length,
+      activeEvents: ofCompany(db.events, id).filter((item) => Date.parse(item.endAt) > Date.now()).length,
+    }),
+    "POST companies/:company/orders": ({ company: id, body }) => {
+      need(body, "method");
+      oneOf(body.method, ["VIETQR", "CARD"], "method");
+      if (!(body.planId && body.cycle) && !body.smsQty) fail(422, "Chọn gói kèm chu kỳ hoặc số SMS");
+      const plan = db.plans.find((item) => item.id === body.planId);
+      const planPrice = plan ? (body.cycle === "YEAR" ? plan.priceYear : plan.priceMonth) : 0;
+      const amount = planPrice + Number(body.smsQty ?? 0) * 350;
+      const orderId = newId();
+      const code = `DH${orderId}`;
+      db.payments.unshift({
+        ...{
+          id: newId(),
+          companyId: Number(id),
+          orderId,
+          code,
+          kind: plan ? "PLAN" : "SMS",
+          method: body.method,
+          amount,
+        },
+        ...{ status: "PENDING", paidAt: null, expiresAt: new Date(Date.now() + 86_400_000).toISOString() },
+        order: { planId: plan?.id, smsQty: Number(body.smsQty ?? 0) },
+      });
+      const checkoutUrl = `https://pay.example.com/${code}`;
+      return { id: orderId, code, totalAmount: amount, method: body.method, checkoutUrl };
+    },
+    "POST companies/:company/orders/:order/settlement": ({ company: id, order, body, request }) => {
+      const orderId = settled(order, request);
+      need(body, "transactionId", "amount");
+      const payment = db.payments.find((item) => item.orderId === orderId) ?? fail(404, "Không tìm thấy đơn hàng");
+      if (payment.amount !== body.amount) fail(422, "Số tiền không khớp đơn hàng");
+      if (payment.status === "PAID") fail(422, "Đơn hàng đã thanh toán");
+      Object.assign(payment, { status: "PAID", paidAt: now() });
+      if (payment.order?.planId) db.subscription.planId = payment.order.planId;
+      db.subscription.smsBalance += payment.order?.smsQty ?? 0;
+      const net = Math.round(payment.amount / 1.1);
+      const { name: buyerName, taxCode: buyerTaxCode } = company(id);
+      db.invoices.unshift({
+        ...{
+          id: newId(),
+          companyId: Number(id),
+          orderId,
+          invoiceSeries: null,
+          invoiceNo: null,
+          buyerName,
+          buyerTaxCode,
+          amount: net,
+        },
+        ...{ vatAmount: payment.amount - net, totalAmount: payment.amount, status: "PENDING", fileUrl: null },
+      });
+      return { id: orderId };
+    },
+    "GET companies/:company/payments": ({ company: id, query }) =>
+      paged(ofCompany(db.payments, id), query).map((item) => ({ ...item, order: undefined })),
+    "GET companies/:company/invoices": ({ company: id, query }) => paged(ofCompany(db.invoices, id), query),
+    "PATCH companies/:company/invoices/:invoice": ({ invoice, body, request }) => {
+      settled(invoice, request);
+      need(body, "series", "number", "fileUrl");
+      const issued = { invoiceSeries: body.series, invoiceNo: body.number, fileUrl: body.fileUrl, status: "ISSUED" };
+      Object.assign(find(db.invoices, invoice, "Invoice"), issued);
+      return { id: Number(invoice) };
+    },
+  };
+}
