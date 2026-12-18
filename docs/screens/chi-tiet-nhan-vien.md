@@ -1,27 +1,29 @@
 # Chi tiết nhân viên
 
-Chọn nhân viên trong danh sách để xem hồ sơ của đúng người.
+Việc được giao, công tháng và lịch sắp tới của một người.
 
-| Route dự kiến    | Người dùng và quyền dự kiến | Hiện trạng    |
-| ---------------- | --------------------------- | ------------- |
-| `/hr/staff/[id]` | staff:read                  | Chưa có route |
+| Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
+| ------------------ | ------------------- | ---------- |
+| `/hr/staff/[id]`   | staff:read          | Đã nối API |
 
 ## Luồng sử dụng
 
-Theo hành trình dự kiến, mở từ [Nhân viên](nhan-vien.md) bằng mã của đối tượng.
-
-Thiết kế đã được ghi trong repo với các khối `PageHeader`, `Breadcrumb`, `DescriptionList`. Chưa có `page.tsx` cho mẫu URL này. Khi proxy cho qua, catch-all dẫn đến [trang 404](khong-tim-thay.md).
+Thông tin liên hệ, việc được giao, lịch công của tháng và các lịch sắp tới. Chuyển tháng ngay trên trang.
 
 ## Nghiệm thu
 
 [ORG-3.2-02](../requirements/unou-system-features.md#org-3.2-02)
 
-Phiên hợp lệ có quyền với đường dẫn cha → mở URL chi tiết với mã mẫu → hiện 404. Nghiệm thu nghiệp vụ đang chờ triển khai.
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Mở nhân viên số 4 → thấy việc, công tháng và lịch.
 
-- ORG-3.2-02 — Chọn nhân viên → hồ sơ hiển thị việc được giao và công tháng của đúng người.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. Đối chiếu cây route ở [src/app](../../src/app) và [mục lục thiết kế](README.md). Tham chiếu thiết kế ghi trong repo: `#nhan-vien/<mã>`. Cần xác nhận trường hồ sơ và quyền xem chi tiết. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Chưa có điểm nào cần chốt riêng cho màn này.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/hr/staff/[id]/page.tsx>). Tham chiếu prototype: `#nhan-vien/<mã>`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).

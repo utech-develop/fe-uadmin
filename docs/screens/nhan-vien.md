@@ -1,27 +1,33 @@
 # Nhân viên
 
-Tra nhân viên, hướng dẫn viên, vai trò và tài khoản tương ứng.
+Danh sách nhân viên, lời mời và quyền.
 
-| Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
-| ------------------ | ------------------- | ---------- |
-| `/hr/staff`        | staff:read          | Trang chờ  |
+| Route hoặc phạm vi | Người dùng và quyền              | Hiện trạng |
+| ------------------ | -------------------------------- | ---------- |
+| `/hr/staff`        | staff:read; đổi cần staff:manage | Đã nối API |
 
 ## Luồng sử dụng
 
-Mở từ nhóm nhân sự hoặc tab được phép trong `HrLayout`. `/hr` chuyển đến `/hr/staff` theo locale, sau đó áp dụng quyền của trang đích. Màn tiếp theo trong thiết kế gồm [Chi tiết nhân viên](chi-tiet-nhan-vien.md).
+Lọc theo trạng thái và phòng ban, tìm theo tên, mã, số điện thoại. Mời từng người hoặc nhập Excel. Mã mời chỉ hiện một lần để sao chép. Đổi quyền, phòng ban, tạm nghỉ, khoá trong cùng một hộp thoại.
 
-`HrLayout` dựng tiêu đề và `LinkTabs`, trang con truyền `withHeader={false}`. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `Toolbar`, `DataTable`, `Person`, `PhoneLink`.
+Hết hạn mức của gói thì nút mời bị khoá và có đường tới [gói và thanh toán](goi-va-thanh-toan.md).
 
 ## Nghiệm thu
 
 [ORG-3.2-01](../requirements/unou-system-features.md#org-3.2-01)
 
-Phiên đủ quyền → mở `/hr/staff` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 17/12/2026 trên trình duyệt, với backend giả lập trừ khi ghi khác:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Mời một người → nhận mã mời.
+- Nhập Excel từ tệp mẫu → xem trước từng dòng → tạo lời mời.
 
-- ORG-3.2-01 — Mời hoặc nhập nhân viên từ Excel → tra danh sách → kiểm tra được đổi quyền, tạm nghỉ và khóa theo thẩm quyền.
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
-## Căn cứ và phần cần chốt
+## Giới hạn và phần cần chốt
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/hr/staff/page.tsx>). Tham chiếu thiết kế ghi trong repo: `#nhan-vien`. Cần xác nhận nguồn danh sách và quyền xem liên hệ. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+- Chưa thử lưu đổi quyền và khoá tài khoản.
+- Quy ước mã mời và thời hạn do backend quyết định.
+
+## Căn cứ
+
+[Mã nguồn](<../../src/app/[locale]/(app)/hr/staff/page.tsx>). Tham chiếu prototype: `#nhan-vien`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).
