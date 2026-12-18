@@ -220,13 +220,14 @@
       "401": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "403": "Bạn không có quyền thực hiện thao tác này.",
       "404": "Không tìm thấy dữ liệu.",
-      "409": "Dữ liệu đã thay đổi. Vui lòng tải lại trang.",
+      "409": "Dữ liệu bị trùng hoặc tham chiếu tới bản ghi không tồn tại.",
       "422": "Dữ liệu chưa hợp lệ.",
       "429": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
       "500": "Máy chủ gặp lỗi. Vui lòng thử lại sau.",
       "502": "Máy chủ tạm thời không phản hồi. Vui lòng thử lại sau.",
-      "503": "Hệ thống đang bảo trì. Vui lòng thử lại sau.",
-      "default": "Đã có lỗi xảy ra. Vui lòng thử lại."
+      "503": "Chức năng này chưa được cấu hình trên máy chủ.",
+      "default": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+      "413": "Tệp hoặc dữ liệu gửi lên quá lớn."
     },
     "notFound": {
       "title": "Không tìm thấy trang",

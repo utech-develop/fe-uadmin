@@ -220,13 +220,14 @@
       "401": "Your session has expired. Please sign in again.",
       "403": "You are not allowed to do this.",
       "404": "Not found.",
-      "409": "The data has changed. Please reload the page.",
+      "409": "The data is a duplicate or refers to a record that does not exist.",
       "422": "Some fields are not valid.",
       "429": "Too many requests. Please try again in a few minutes.",
       "500": "The server ran into a problem. Please try again later.",
       "502": "The server is not responding. Please try again later.",
-      "503": "The system is under maintenance. Please try again later.",
-      "default": "Something went wrong. Please try again."
+      "503": "This function is not configured on the server.",
+      "default": "Something went wrong. Please try again.",
+      "413": "The file or data is too large."
     },
     "notFound": {
       "title": "Page not found",

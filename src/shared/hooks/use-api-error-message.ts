@@ -5,7 +5,7 @@ import { useCallback } from "react";
 
 import { isApiError } from "@/shared/api/api-error";
 
-const KNOWN_STATUSES = ["0", "400", "401", "403", "404", "409", "422", "429", "500", "502", "503"] as const;
+const KNOWN_STATUSES = ["0", "400", "401", "403", "404", "409", "413", "422", "429", "500", "502", "503"] as const;
 type KnownStatus = (typeof KNOWN_STATUSES)[number];
 
 function isKnownStatus(status: string): status is KnownStatus {

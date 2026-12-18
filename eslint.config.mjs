@@ -98,8 +98,7 @@ const projectRules = [
         ...restrictedStorageGlobals,
         {
           name: "fetch",
-          message:
-            "Chưa có backend: lấy dữ liệu qua các hàm trong api/ của feature (đọc src/mock-data), không gọi fetch trực tiếp.",
+          message: "Gọi API qua `api` (@/shared/api/client) trong api/ của feature, không gọi fetch trực tiếp.",
         },
       ],
       "no-restricted-properties": [
@@ -139,8 +138,8 @@ const projectRules = [
     },
   },
   {
-    // ADR 0007: the server transport is the only place that may call fetch.
-    files: ["src/shared/api/backend.server.ts"],
+    // ADR 0009: the browser client and the server transport are the only places that may call fetch.
+    files: ["src/shared/api/client.ts", "src/shared/api/backend.server.ts"],
     rules: { "no-restricted-globals": ["error", ...restrictedStorageGlobals] },
   },
   {
