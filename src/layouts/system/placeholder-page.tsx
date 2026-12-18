@@ -1,18 +1,11 @@
 import { HammerIcon } from "lucide-react";
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import type messages from "@/locales/vi.json";
 import { EmptyState } from "@/shared/ui/feedback/states";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel } from "@/shared/ui/panel";
 
-type PageKey = keyof (typeof messages)["pages"];
-
-export async function placeholderMetadata(page: PageKey): Promise<Metadata> {
-  const t = await getTranslations("pages");
-  return { title: t(`${page}.title`) };
-}
+import type { PageKey } from "./page-metadata";
 
 type PlaceholderPageProps = {
   page: PageKey;
