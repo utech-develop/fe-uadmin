@@ -8,7 +8,7 @@ declare module "next-auth" {
 
   interface User {
     id: string;
-    /** Set by `authorize` when the credentials match a mock account. */
+    backend?: { accessToken: string; refreshToken?: string; expiresAt: number };
     currentUser?: CurrentUser;
   }
 }
@@ -17,6 +17,8 @@ declare module "next-auth/jwt" {
   /** Encrypted into the httpOnly session cookie. Never sent to the client as JSON. */
   interface JWT {
     provider: "credentials";
+    authMode: "backend" | "mock";
+    backend?: { accessToken: string; refreshToken?: string; expiresAt: number };
     user: CurrentUser;
   }
 }

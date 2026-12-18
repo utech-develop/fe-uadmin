@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { usesMockAuth } from "@/shared/config/env.server";
 import { getTranslations } from "next-intl/server";
 
 import { ForgotPasswordPage } from "@/features/auth";
@@ -8,5 +10,6 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
+  if (!usesMockAuth()) notFound();
   return <ForgotPasswordPage />;
 }

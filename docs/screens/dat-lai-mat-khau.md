@@ -6,6 +6,8 @@
 | ------------------ | ------------------- | ------------ |
 | `/reset-password`  | Khách có token      | Xác thực mẫu |
 
+Chỉ có khi chạy chế độ mẫu. Nhóm API quản trị hiện chưa cung cấp thao tác này.
+
 ## Luồng sử dụng
 
 Lối vào dự kiến là liên kết trong email sau bước [quên mật khẩu](quen-mat-khau.md). `AuthLayout` chứa hai trường mật khẩu mới và xác nhận. Khi thiếu `?token=`, trang chỉ hiện cảnh báo trong vùng biểu mẫu.

@@ -1,30 +1,21 @@
 # Đăng nhập
 
-Mở phiên bằng tên đăng nhập và mật khẩu, trở lại trang được phép.
+Khách mở `/login` trực tiếp hoặc qua liên kết nội bộ cần xác thực. Giao diện dùng tiếng Việt hoặc tiếng Anh theo URL.
 
-| Route hoặc phạm vi | Người dùng và quyền | Hiện trạng   |
-| ------------------ | ------------------- | ------------ |
-| `/login`           | Khách               | Xác thực mẫu |
-
-## Luồng sử dụng
-
-Từ trang bị bảo vệ, proxy chuyển khách đến biểu mẫu cùng `callbackUrl`. Khách cũng có thể vào trực tiếp hoặc quay lại từ [quên mật khẩu](quen-mat-khau.md). `AuthLayout` có bộ chọn ngôn ngữ. Biểu mẫu có tên đăng nhập, mật khẩu, nút gửi và liên kết quên mật khẩu.
-
-Tên đăng nhập được cắt khoảng trắng, dài 1–100 ký tự. Mật khẩu bắt buộc. Khi gửi, nút bị khóa. `signIn("credentials")` cập nhật phiên trước khi thay URL. `safeCallbackUrl` lọc đích về nội bộ. Tài khoản `admin` vào `/` sẽ được chuyển đến `/admin`. `APP_ENV=production` từ chối tài khoản mẫu.
-
-Xem schema trong `src/features/auth/types/schemas.ts` và quy tắc dùng chung trong `src/shared/utils/validation.ts`. Đối chiếu `src/shared/auth/auth-options.server.ts`.
+1. Nhập số điện thoại Việt Nam (10 chữ số, bắt đầu bằng 0) rồi chọn **Gửi mã xác thực**.
+2. Nhập mã SMS gồm 6 chữ số. Màn hình hiển thị số điện thoại đã che, thời gian còn lại và nút đổi số. Có thể gửi lại sau 30 giây hoặc ngay khi mã hết hạn nếu thời hạn ngắn hơn.
+3. Xác minh thành công mở trang đích nội bộ có quyền, mặc định quản trị viên vào `/admin`. Đăng xuất kết thúc phiên NextAuth và gửi yêu cầu thu hồi tới backend.
 
 ## Nghiệm thu
 
-[FE-AUTH-001](../requirements/unou-system-features.md#fe-auth-001), [SYS-4.1-01](../requirements/unou-system-features.md#sys-4.1-01), [SYS-4.1-02](../requirements/unou-system-features.md#sys-4.1-02)
+- Sai định dạng số hoặc mã hiển thị lỗi tại ô nhập. Mã sai giữ người dùng tại bước xác minh.
+- Ở dev và staging, khi backend trả `developmentCode` gồm 6 chữ số, toast hiển thị mã cho người dùng nhập. Toast báo gửi mã thành công dùng nền trắng, biểu tượng và thanh thời gian xanh lá. Người dùng nhập mã vào ô OTP. Gửi lại cập nhật toast với mã mới.
+- Gửi lại thành công xoá mã đang nhập và bắt đầu thời hạn mới. Đổi số đưa người dùng về bước đầu.
+- Khi mã hết hạn, người dùng có thể yêu cầu mã mới. Màn hình không cho gửi lại mã cũ để xác minh.
+- Chế độ mẫu cục bộ có số `0900000001` để thử OTP và mục tài khoản mẫu theo vai trò để thử các khu vực khác.
 
-Sai thông tin → gửi → báo lỗi và giữ giá trị để sửa. Đúng tài khoản mẫu ở dev → gửi → trở về đích hợp lệ. Thiết kế ghi OTP qua SMS, code dùng mật khẩu.
+Đã đối chiếu mã nguồn với nhóm Swagger `auth-admin`. Nghiệm thu giao SMS thật cần số điện thoại của một tài khoản quản trị. [Độ phủ FE](../requirements/fe-coverage.md).
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+Đã kiểm thử trên trình duyệt với backend mô phỏng: mở trang cẩm nang khi chưa đăng nhập, yêu cầu mã, nhập sai nhận thông báo lỗi, gửi lại và xác minh bằng mã mới. Ứng dụng trở về trang cẩm nang đúng ngôn ngữ. Đăng xuất trở về biểu mẫu số điện thoại.
 
-- SYS-4.1-01 — Nhập điện thoại → nhận OTP qua SMS → mã hợp lệ cho phép mở phiên.
-- SYS-4.1-02 — Chọn từng nhà cung cấp → hoàn tất xác thực → bổ sung điện thoại nếu được yêu cầu.
-
-## Căn cứ và phần cần chốt
-
-Đã đối chiếu mã nguồn. [Mã nguồn](../../src/features/auth/components/login-form.tsx). Cần chốt dùng mật khẩu hay OTP và nguồn xác thực thật. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+Đã kiểm thử trên trình duyệt với cấu hình staging, AUTH_MODE=backend và backend cục bộ. Gửi mã hiện toast chứa sáu chữ số; nhập mã từ toast mở được trang quản trị và đóng toast.

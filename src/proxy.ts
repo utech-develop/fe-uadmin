@@ -3,6 +3,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { buildContentSecurityPolicy } from "@/shared/config/csp";
+import { usesMockAuth } from "@/shared/config/env.server";
 import { sessionCookieName } from "@/shared/config/session-cookie";
 import { canAccessPath, homePath } from "@/shared/auth/access";
 import { FORBIDDEN_PATH, isGuestOnlyPath, LOGIN_PATH, safeCallbackUrl } from "@/shared/auth/paths";
@@ -45,7 +46,7 @@ export default async function proxy(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
     cookieName: sessionCookieName(),
   });
-  const user = isActiveSession(token) ? token.user : null;
+  const user = isActiveSession(token, usesMockAuth()) ? token.user : null;
   const redirectTo = (target: string | URL) => withCsp(NextResponse.redirect(new URL(target, request.url)), csp);
 
   if (!user && !isGuestOnlyPath(pathname)) {

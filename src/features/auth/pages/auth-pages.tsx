@@ -6,6 +6,7 @@ import { Panel, PanelBody } from "@/shared/ui/panel";
 
 import { ChangePasswordForm } from "../components/change-password-form";
 import { ForgotPasswordForm } from "../components/forgot-password-form";
+import { DemoLoginForm } from "../components/demo-login-form";
 import { LoginForm } from "../components/login-form";
 import { ResetPasswordForm } from "../components/reset-password-form";
 
@@ -24,12 +25,16 @@ export async function LoginPage({ hint }: { hint?: ReactNode }) {
     <>
       <CardHeader title={t("title")} subtitle={t("subtitle")} />
       <Suspense>
-        <LoginForm />
+        <LoginForm mock={Boolean(hint)} />
       </Suspense>
       {hint ? (
-        <p className="rounded-md border border-dashed border-input px-3 py-2.5 text-[13px] text-foreground-soft">
-          {hint}
-        </p>
+        <details className="rounded-md border border-input px-3 py-2.5 text-sm">
+          <summary className="cursor-pointer">{t("demoAccounts")}</summary>
+          <p className="my-3 text-muted-foreground">{hint}</p>
+          <Suspense>
+            <DemoLoginForm />
+          </Suspense>
+        </details>
       ) : null}
     </>
   );

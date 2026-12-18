@@ -6,6 +6,8 @@ Xác thực mật khẩu hiện tại trước khi lưu mật khẩu mới.
 | -------------------------- | ------------------- | ------------ |
 | `/account/change-password` | Đã đăng nhập        | Xác thực mẫu |
 
+Chỉ có khi chạy chế độ mẫu. Nhóm API quản trị hiện chưa cung cấp thao tác này.
+
 ## Luồng sử dụng
 
 Từ menu tài khoản, mở trang trong khung có menu. `PageHeader` và `Panel` bao quanh ba `TextField`. Người dùng cần phiên còn hiệu lực.

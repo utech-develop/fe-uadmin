@@ -4,7 +4,7 @@ import { decode, type JWT } from "next-auth/jwt";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import { getServerEnv } from "@/shared/config/env.server";
+import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 import { sessionCookieName } from "@/shared/config/session-cookie";
 
 import { isActiveSession } from "./permissions";
@@ -23,12 +23,12 @@ function readSessionCookie(store: Awaited<ReturnType<typeof cookies>>): string |
 }
 
 /** Reads the session cookie in Server Components and Server Actions. */
-async function getSessionToken(): Promise<JWT | null> {
+export async function getSessionToken(): Promise<JWT | null> {
   const raw = readSessionCookie(await cookies());
   if (!raw) return null;
   try {
     const token = await decode({ token: raw, secret: getServerEnv().NEXTAUTH_SECRET });
-    return isActiveSession(token) ? token : null;
+    return isActiveSession(token, usesMockAuth()) ? token : null;
   } catch {
     return null;
   }

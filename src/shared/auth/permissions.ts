@@ -5,9 +5,12 @@ import { ACCOUNT_TYPES, type CurrentUser, type Permission } from "./types";
 export type PermissionCheck = Permission | Permission[];
 
 /** Rejects missing sessions and cookies written by an older or different user shape. */
-export function isActiveSession(token: JWT | null): token is JWT {
+export function isActiveSession(token: JWT | null, mock: boolean): token is JWT {
   return (
     token?.provider === "credentials" &&
+    (mock
+      ? token.authMode === "mock" && (!token.backend || token.backend.expiresAt > Date.now())
+      : token.authMode === "backend" && !!token.backend?.accessToken && token.backend.expiresAt > Date.now()) &&
     ACCOUNT_TYPES.includes(token.user?.accountType) &&
     Array.isArray(token.user.permissions)
   );

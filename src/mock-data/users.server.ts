@@ -6,6 +6,8 @@ import "server-only";
  */
 export type MockUser = {
   id: string;
+  /** Id this account uses in the backend. `BACKEND_USER_IDS` overrides it. */
+  backendUserId: number;
   username: string;
   password: string;
   name: string;
@@ -33,8 +35,18 @@ const GUIDE = [
   "schedule:read",
   "organization:read",
 ];
-const OPERATOR = [...GUIDE, "event:create", "event:update", "notification:send", "stats:read"];
-const MANAGER = [...OPERATOR, "staff:manage", "attendance:manage", "organization:manage"];
+const OPERATOR = [
+  ...GUIDE,
+  "event:create",
+  "event:update",
+  "notification:send",
+  "stats:read",
+  "tour:read",
+  "tour:manage",
+  "booking:manage",
+];
+const MANAGER = [...OPERATOR, "staff:manage", "attendance:manage", "organization:manage", "billing:read"];
+const OWNER = [...MANAGER, "billing:manage"];
 const PERSONAL = [
   "overview:read",
   "event:read",
@@ -53,7 +65,13 @@ const SYSTEM_ADMIN = [
   "system.event:read",
   "system.audit:read",
   "system.setting:manage",
+  "system.tour:review",
+  "system.guide:manage",
+  "system.billing:manage",
 ];
+
+/** Company of the organisation accounts in the backend. `BACKEND_COMPANY_ID` overrides it. */
+export const MOCK_COMPANY_ID = 1;
 
 const XANH_TRAVEL = { id: "o1", name: "Công ty Du lịch Xanh Travel" };
 
@@ -71,6 +89,7 @@ function createStore(): UserStore {
       {
         ...single,
         id: "u1",
+        backendUserId: 1,
         username: "admin",
         name: "Nghiêm Hải Đăng",
         email: "admin@example.com",
@@ -80,15 +99,17 @@ function createStore(): UserStore {
       {
         ...org,
         id: "u2",
+        backendUserId: 2,
         username: "owner",
         name: "Lê Minh Châu",
         email: "owner@example.com",
         orgRole: "owner",
-        permissions: MANAGER,
+        permissions: OWNER,
       },
       {
         ...org,
         id: "u30",
+        backendUserId: 3,
         username: "manager",
         name: "Phan Thị Ngọc",
         email: "manager@example.com",
@@ -98,6 +119,7 @@ function createStore(): UserStore {
       {
         ...org,
         id: "u31",
+        backendUserId: 4,
         username: "operator",
         name: "Nguyễn Minh Tuấn",
         email: "operator@example.com",
@@ -107,6 +129,7 @@ function createStore(): UserStore {
       {
         ...org,
         id: "u32",
+        backendUserId: 5,
         username: "guide",
         name: "Trần Thu Hà",
         email: "guide@example.com",
@@ -116,6 +139,7 @@ function createStore(): UserStore {
       {
         ...single,
         id: "u4",
+        backendUserId: 6,
         username: "personal",
         name: "Đỗ Quang Huy",
         email: "personal@example.com",

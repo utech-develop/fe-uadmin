@@ -3,25 +3,22 @@ import "server-only";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+import { backendRequest } from "@/shared/api/backend.server";
+import { ADMIN_AUTH_PATHS } from "@/shared/api/bff-rules";
 import { mockUserStore } from "@/mock-data/users.server";
-import { getServerEnv } from "@/shared/config/env.server";
+import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 import { authCookies } from "@/shared/config/session-cookie";
 
+import { authenticateAdmin } from "./backend-login.server";
 import { LOGIN_PATH, safeCallbackUrl } from "./paths";
 import { isActiveSession } from "./permissions";
 import type { CurrentUser } from "./types";
 
-/**
- * Checks the credentials against the mock accounts. There is no backend yet.
- * Their passwords are in the repository, so production refuses all of them
- * (see docs/decisions/0007-mock-data.md).
- */
-function findUser(username: string, password: string): CurrentUser | null {
-  if (getServerEnv().APP_ENV === "production") return null;
+function findMockUser(username: string, password: string): CurrentUser | null {
   const user = mockUserStore.users.find((item) => item.username === username && item.password === password);
   if (!user) return null;
   const { id, name, email, accountType, organization, orgRole, permissions } = user;
-  return { id, name, email, accountType, organization, orgRole, permissions };
+  return { canChangePassword: true, id, name, email, accountType, organization, orgRole, permissions };
 }
 
 let cached: NextAuthOptions | undefined;
@@ -39,18 +36,34 @@ export function getAuthOptions(): NextAuthOptions {
     providers: [
       CredentialsProvider({
         id: "credentials",
-        name: "Username and password",
+        name: "Admin sign-in",
         credentials: {
+          phone: { type: "tel" },
+          code: { type: "text" },
           username: { type: "text" },
           password: { type: "password" },
         },
-        authorize(credentials) {
-          if (!credentials?.username || !credentials.password) return null;
-          const user = findUser(credentials.username, credentials.password);
+        async authorize(credentials) {
+          if (credentials?.phone && credentials.code) return authenticateAdmin(credentials.phone, credentials.code);
+          if (!usesMockAuth() || !credentials?.username || !credentials.password) return null;
+          const user = findMockUser(credentials.username, credentials.password);
           return user ? { id: user.id, currentUser: user } : null;
         },
       }),
     ],
+    events: {
+      async signOut({ token }) {
+        if (token?.backend?.refreshToken) {
+          await backendRequest({
+            method: "POST",
+            path: ADMIN_AUTH_PATHS.logout,
+            body: { refreshToken: token.backend.refreshToken },
+          }).catch(() => {
+            // Local sign-out must still clear the cookie during a backend outage.
+          });
+        }
+      },
+    },
     callbacks: {
       redirect({ url, baseUrl }) {
         if (url.startsWith("/")) return new URL(safeCallbackUrl(url), baseUrl).href;
@@ -59,14 +72,22 @@ export function getAuthOptions(): NextAuthOptions {
       },
       jwt({ token, user, account }) {
         if (account?.provider === "credentials" && user?.currentUser) {
-          return { provider: "credentials", user: user.currentUser, sub: user.id };
+          return {
+            provider: "credentials",
+            authMode: usesMockAuth() ? "mock" : "backend",
+            backend: user.backend,
+            user: user.currentUser,
+            sub: user.id,
+          };
         }
-        if (!isActiveSession(token)) throw new Error("AccessDenied");
+        if (!isActiveSession(token, usesMockAuth())) throw new Error("AccessDenied");
         return token;
       },
       session({ session, token }) {
         // Only the user profile reaches the browser.
         session.user = token.user;
+        if (token.backend)
+          session.expires = new Date(Math.min(Date.parse(session.expires), token.backend.expiresAt)).toISOString();
         return session;
       },
     },

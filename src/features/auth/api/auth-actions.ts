@@ -1,6 +1,7 @@
 "use server";
 
 import { MOCK_RESET_TOKEN, mockUserStore } from "@/mock-data/users.server";
+import { usesMockAuth } from "@/shared/config/env.server";
 import { getCurrentUser } from "@/shared/auth/session.server";
 
 /**
@@ -16,6 +17,7 @@ function isText(value: unknown): value is string {
 }
 
 export async function forgotPasswordAction(email: unknown): Promise<AuthActionResult> {
+  if (!usesMockAuth()) return { ok: false, code: "UNAUTHORIZED" };
   const user = isText(email) ? mockUserStore.users.find((item) => item.email === email) : undefined;
   // Same answer whether or not the email exists, so accounts cannot be enumerated.
   if (user) mockUserStore.resetTokens.set(MOCK_RESET_TOKEN, user.id);
@@ -23,6 +25,7 @@ export async function forgotPasswordAction(email: unknown): Promise<AuthActionRe
 }
 
 export async function resetPasswordAction(token: unknown, password: unknown): Promise<AuthActionResult> {
+  if (!usesMockAuth()) return { ok: false, code: "UNAUTHORIZED" };
   const userId = isText(token) ? mockUserStore.resetTokens.get(token) : undefined;
   const user = mockUserStore.users.find((item) => item.id === userId);
   if (!isText(token) || !user || !isText(password)) return { ok: false, code: "INVALID_RESET_TOKEN" };
@@ -32,6 +35,7 @@ export async function resetPasswordAction(token: unknown, password: unknown): Pr
 }
 
 export async function changePasswordAction(currentPassword: unknown, newPassword: unknown): Promise<AuthActionResult> {
+  if (!usesMockAuth()) return { ok: false, code: "UNAUTHORIZED" };
   const current = await getCurrentUser();
   const user = current && mockUserStore.users.find((item) => item.id === current.id);
   if (!user) return { ok: false, code: "UNAUTHORIZED" };

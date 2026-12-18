@@ -77,12 +77,14 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem asChild>
-          <Link href="/account/change-password">
-            <KeyRoundIcon aria-hidden="true" />
-            {t("changePassword")}
-          </Link>
-        </DropdownMenuItem>
+        {user.canChangePassword && (
+          <DropdownMenuItem asChild>
+            <Link href="/account/change-password">
+              <KeyRoundIcon aria-hidden="true" />
+              {t("changePassword")}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <LanguagesIcon aria-hidden="true" />

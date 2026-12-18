@@ -23,17 +23,27 @@ export type WorkspacePermission =
   | "attendance:manage"
   | "schedule:read"
   | "organization:read"
-  | "organization:manage";
+  | "organization:manage"
+  | "tour:read"
+  | "tour:manage"
+  | "booking:manage"
+  | "billing:read"
+  | "billing:manage";
 
-export type SystemPermission =
-  | "system.overview:read"
-  | "system.organization:read"
-  | "system.organization:manage"
-  | "system.account:read"
-  | "system.account:manage"
-  | "system.event:read"
-  | "system.audit:read"
-  | "system.setting:manage";
+export const SYSTEM_PERMISSIONS = [
+  "system.overview:read",
+  "system.organization:read",
+  "system.organization:manage",
+  "system.account:read",
+  "system.account:manage",
+  "system.event:read",
+  "system.audit:read",
+  "system.setting:manage",
+  "system.tour:review",
+  "system.guide:manage",
+  "system.billing:manage",
+] as const;
+export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 
 export type KnownPermission = WorkspacePermission | SystemPermission;
 
@@ -48,4 +58,5 @@ export type CurrentUser = {
   organization: { id: string; name: string } | null;
   orgRole: OrgRole | null;
   permissions: Permission[];
+  canChangePassword: boolean;
 };

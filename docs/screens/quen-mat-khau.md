@@ -6,6 +6,8 @@ Gửi email hợp lệ và nhận cùng thông báo cho địa chỉ có hoặc 
 | ------------------ | ------------------- | ------------ |
 | `/forgot-password` | Khách               | Xác thực mẫu |
 
+Chỉ có khi chạy chế độ mẫu. Nhóm API quản trị hiện chưa cung cấp thao tác này.
+
 ## Luồng sử dụng
 
 Từ [đăng nhập](dang-nhap.md), chọn quên mật khẩu. Trong `AuthLayout`, biểu mẫu gồm email, nút gửi và liên kết quay về. Trạng thái sau gửi nằm tại cùng URL.

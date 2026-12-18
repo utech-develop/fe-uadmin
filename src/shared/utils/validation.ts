@@ -28,6 +28,41 @@ export const rules = {
       .trim()
       .min(1, t("required"))
       .regex(/^0\d{9}$/, t("phone")),
+  /** Empty or a phone number. */
+  optionalPhoneVn: (t: ValidationT) =>
+    z
+      .string()
+      .trim()
+      .regex(/^(0\d{9})?$/, t("phone")),
+  optionalEmail: (t: ValidationT) => z.union([z.literal(""), z.email(t("email"))]),
+  /** Links shown as images or opened by others: https only, as the backend requires. */
+  httpsUrl: (t: ValidationT, max = 500) =>
+    z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(max, t("maxLength", { max }))
+      .regex(/^https:\/\/\S+\.\S+$/, t("httpsUrl")),
+  optionalHttpsUrl: (t: ValidationT, max = 500) =>
+    z
+      .string()
+      .trim()
+      .max(max, t("maxLength", { max }))
+      .regex(/^(https:\/\/\S+\.\S+)?$/, t("httpsUrl")),
+  slug: (t: ValidationT, max: number) =>
+    z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(max, t("maxLength", { max }))
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, t("slug")),
+  /** VND amount, whole and not negative; empty is allowed. */
+  optionalAmount: (t: ValidationT) =>
+    z
+      .number()
+      .int(t("integer"))
+      .min(0, t("min", { min: 0 }))
+      .optional(),
   int: (t: ValidationT, min: number, max: number) =>
     z
       .number({ error: t("required") })
