@@ -2,7 +2,7 @@
  * Who owns the account: Ovenote system administrators, members of a
  * business/organisation, or a person running events alone.
  */
-export const ACCOUNT_TYPES = ["admin", "org", "personal"] as const;
+export const ACCOUNT_TYPES = ["admin", "org", "personal", "sale"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 /** Role inside an organisation. Null for `admin` and `personal` accounts. */
@@ -10,6 +10,7 @@ export type OrgRole = "owner" | "manager" | "operator" | "guide";
 
 export type WorkspacePermission =
   | "overview:read"
+  | "sale:read"
   | "event:read"
   | "event:create"
   | "event:update"
