@@ -108,7 +108,7 @@ export default function Page() {
 }
 ```
 
-Thay cả nội dung `page.tsx` đang dùng `PlaceholderPage`. `Suspense` cần thiết vì trang danh sách đọc `useSearchParams`. Trang trong `/hr` đã có tiêu đề và tab từ layout; các trang khác tự đặt `PageHeader`.
+`Suspense` cần thiết vì trang danh sách đọc `useSearchParams`. Trang trong `/hr` đã có tiêu đề và tab từ layout; các trang khác tự đặt `PageHeader`.
 
 Route mới (không có sẵn trong menu) cần thêm:
 

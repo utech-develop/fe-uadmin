@@ -2,7 +2,7 @@
 
 App quản trị của Ovenote: doanh nghiệp, tổ chức và cá nhân quản lý sự kiện, điểm danh, thông báo, nhân sự; quản trị viên hệ thống quản lý tổ chức và tài khoản. Website công khai nằm ở repo fe-ucms.
 
-Đã dựng và nối API cho hai nhóm tính năng **Du lịch và sự kiện** và **Doanh nghiệp**. Phần quản trị tài khoản, nhật ký và cài đặt hệ thống còn là trang chờ, xem [danh mục màn hình](docs/screens/README.md).
+Đã dựng và nối API cho hai nhóm tính năng **Du lịch và sự kiện** và **Doanh nghiệp**. Hồ sơ cá nhân và phần quản trị hệ thống đã dựng bằng API đề xuất, hiện chỉ chạy với backend giả lập; riêng phần quản trị hệ thống hiện dữ liệu mẫu ở dev và staging khi backend chưa có API ([ADR 0013](docs/decisions/0013-du-lieu-mau-khu-quan-tri.md)), xem [danh mục màn hình](docs/screens/README.md).
 
 ## Tra cứu tài liệu
 
@@ -26,6 +26,8 @@ pnpm dev:mock                # có sẵn dữ liệu, không cần backend
 Mở <http://localhost:3001>. Cổng 3001 để chạy song song với fe-ucms (3000). Bộ component: <http://localhost:3001/ui-kit>.
 
 ### Tài khoản mẫu
+
+Trong chế độ mẫu, mở `/register` để tạo doanh nghiệp hoặc tài khoản Sale – cộng tác viên. Dùng mã mời `XANH24`, nhập OTP hiển thị trên trang rồi chọn **Mô phỏng duyệt** để xem tour. Tài khoản `newcompany` dùng để kiểm tra menu trước khi xác minh.
 
 Để thử luồng quản trị trong `pnpm dev:mock`, nhập `0900000001`; bước xác minh hiển thị toast chứa mã mô phỏng, mã có hiệu lực 120 giây. Để thử các vai trò bên dưới, mở **Tài khoản mẫu theo vai trò**. Mật khẩu chung là `MOCK_PASSWORD` trong `src/mock-data/users.server.ts`; trang đăng nhập cũng hiện sẵn khi chạy chế độ mẫu.
 
@@ -67,7 +69,7 @@ src/
   locales/    vi.json, en.json
   mock-data/  tài khoản đăng nhập mẫu
   proxy.ts    CSP, chặn route theo quyền, ngôn ngữ
-mock-api/   backend giả lập cho `pnpm dev:mock`, không đi vào bản build
+mock-api/   backend giả lập cho `pnpm dev:mock`, kèm dữ liệu mẫu cho khu quản trị ở dev và staging (ADR 0013)
 docs/
   adding-a-feature.md   dựng một màn hình, có code mẫu
   screens/README.md     prototype → route → quyền → component
@@ -116,7 +118,7 @@ CI (`.github/workflows/ci.yml`) chạy format, lint, typecheck, build và audit 
 - Giá trị trạng thái và một số quy tắc của backend là suy đoán, liệt kê trong [hợp đồng backend](docs/api/backend-contract.md).
 - Chủ doanh nghiệp đổi gói và mua SMS; quản lý chỉ xem; điều hành và hướng dẫn viên không thấy phần thanh toán.
 - Đường dẫn viết tiếng Anh (`/events`, `/hr/staff`) thay cho địa chỉ tiếng Việt của prototype.
-- Logo, tranh trang đăng nhập và tên "Ovenote" lấy từ prototype, có thể thay ở `src/layouts/logo.tsx`, `src/layouts/auth/ha-long-art.tsx`, `src/shared/config/site.ts`.
+- Banner đăng nhập dùng ảnh `public/images/ma-pi-leng.jpg`, được chọn trong `src/layouts/auth/auth-layout.tsx`. Logo và tên "Ovenote" lấy từ prototype, có thể thay ở `src/layouts/logo.tsx` và `src/shared/config/site.ts`.
 
 ## Đóng góp
 

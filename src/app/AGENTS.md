@@ -5,7 +5,6 @@ File ở đây mỏng: lấy tham số, đặt metadata, gọi page component c�
 - Mọi trang nằm dưới `[locale]/`. Nhóm `(app)` có menu và thanh đầu trang, `(auth)` là khung đăng nhập. `vi` không có tiền tố URL, `en` có `/en`.
 - `(app)/layout.tsx` đã lo khoảng cách lề và độ rộng; trang chỉ trả nội dung, bắt đầu bằng `PageHeader`. Trang trong `hr/` đã có tiêu đề và tab từ `hr/layout.tsx`.
 - Metadata của trang: `export const generateMetadata = () => pageMetadata("<khoá trong pages>")`.
-- `PlaceholderPage` giữ chỗ cho màn hình chưa dựng. Khi dựng màn thì thay cả nội dung `page.tsx`, không sửa `PlaceholderPage`.
 - Kiểu props dùng helper sinh bởi `next typegen`: `PageProps<"/[locale]/events/[id]">`, `LayoutProps<"/[locale]">`. `params` và `searchParams` là Promise, phải `await`.
 - Chuỗi trong Server Component: `getTranslations("namespace")` từ `next-intl/server`.
 - Mọi trang đều cần đăng nhập, trừ `GUEST_ONLY_PATHS` (`src/shared/auth/paths.ts`). Quyền theo trang khai báo ở `ROUTE_RULES` (`src/shared/auth/access.ts`).

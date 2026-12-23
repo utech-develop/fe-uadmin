@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Dựng một màn hình hoặc nghiệp vụ mới (feature) trong fe-uadmin, gồm types, API qua BFF, backend giả lập, giao diện, route, quyền, chuỗi vi/en, rồi chạy lint và typecheck. Dùng khi được yêu cầu thêm feature hoặc thay trang chờ bằng màn hình thật, ví dụ "dựng trang danh sách sự kiện".
+description: Dựng một màn hình hoặc nghiệp vụ mới (feature) trong fe-uadmin, gồm types, API qua BFF, backend giả lập, giao diện, route, quyền, chuỗi vi/en, rồi chạy lint và typecheck. Dùng khi được yêu cầu thêm feature hoặc màn hình mới, ví dụ "dựng trang danh sách sự kiện".
 argument-hint: <tên-feature> [mô tả ngắn hoặc đường dẫn đặc tả]
 ---
 
@@ -36,7 +36,7 @@ Sau mỗi bước, code phải biên dịch được.
 4. **Chuỗi** namespace `<x>` trong cả `vi.json` và `en.json`, khoá không chứa dấu chấm.
 5. **Components và pages**: dựng từ component dùng chung. Che dữ liệu cá nhân trong danh sách. Ẩn nút theo quyền bằng `<Can>`.
 6. **`index.ts`**: chỉ export page component.
-7. **Route**: thay nội dung `page.tsx` đang dùng `PlaceholderPage`, hoặc tạo file mới.
+7. **Route**: tạo `page.tsx` mới, chỉ gọi page component của feature.
 8. **Quyền và menu** khi route mới: `ROUTE_RULES`, `KnownPermission`, tài khoản mẫu, `src/layouts/app/navigation.ts`.
 
 Không tắt rule lint, không thêm `eslint-disable`. Khối giao diện mới chỉ một màn dùng thì để trong feature.
