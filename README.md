@@ -13,7 +13,7 @@ App quản trị của Ovenote: doanh nghiệp, tổ chức và cá nhân quản
 
 ## Chạy ở máy
 
-Cần Node 24 trở lên (khuyến nghị bản trong `.nvmrc`) và pnpm 12.8.1 (nếu máy đã cài Corepack, chạy `corepack enable`).
+Cần Node 24 trở lên (khuyến nghị bản trong `.nvmrc`) và pnpm 12.30.1 (nếu máy đã cài Corepack, chạy `corepack enable`).
 
 ```bash
 pnpm install
