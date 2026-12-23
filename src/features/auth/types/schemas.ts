@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import { ORG_TYPES } from "@/shared/api/enums";
 import { rules, type ValidationT } from "@/shared/utils/validation";
+
+export { ORG_TYPES };
 
 export function createLoginSchema(t: ValidationT) {
   return z.object({
@@ -41,3 +44,27 @@ export function createChangePasswordSchema(t: ValidationT) {
     });
 }
 export type ChangePasswordValues = z.infer<ReturnType<typeof createChangePasswordSchema>>;
+
+/** Company sign-up: the basics only, the rest comes at verification. */
+export function createSignupSchema(t: ValidationT) {
+  return z
+    .object({
+      fullName: rules.requiredText(t, 100),
+      phone: rules.phoneVn(t),
+      email: rules.email(t),
+      kind: z.enum(["org", "sale"]),
+      invite: z.string().trim(),
+      companyName: z
+        .string()
+        .trim()
+        .max(200, t("maxLength", { max: 200 })),
+      companyTypes: z.array(z.enum(ORG_TYPES)),
+    })
+    .superRefine((v, ctx) => {
+      if (v.kind === "org") {
+        if (!v.companyName) ctx.addIssue({ code: "custom", path: ["companyName"], message: t("required") });
+        if (!v.companyTypes.length) ctx.addIssue({ code: "custom", path: ["companyTypes"], message: t("pickOne") });
+      }
+    });
+}
+export type SignupInput = z.infer<ReturnType<typeof createSignupSchema>>;

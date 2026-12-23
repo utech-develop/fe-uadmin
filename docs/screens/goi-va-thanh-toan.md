@@ -8,6 +8,8 @@ Hạn mức đang dùng, đổi gói, mua SMS, lịch sử thanh toán và hoá 
 
 ## Luồng sử dụng
 
+Mở menu tài khoản trên thanh đầu trang rồi chọn Gói và thanh toán.
+
 So sánh gói theo tháng hoặc năm. Gói nhỏ hơn mức đang dùng bị khoá kèm lý do. Mua thêm SMS theo số lượng.
 
 Tạo đơn xong thì thanh toán bằng VietQR hoặc thẻ. Trang tự kiểm tra mỗi 5 giây và báo khi nhận được tiền.

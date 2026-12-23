@@ -21,7 +21,7 @@ type Problem = { title?: unknown; detail?: unknown; errors?: unknown };
 /** The backend mixes English rule texts with Vietnamese ones; only the latter may be shown as they are. */
 const VIETNAMESE = /[À-ỹĐđ]/;
 
-function toApiError(status: number, problem: Problem | null): ApiError {
+export function toApiError(status: number, problem: Problem | null): ApiError {
   const detail = typeof problem?.detail === "string" ? problem.detail : "";
   const fieldErrors: FieldErrors = {};
   if (Array.isArray(problem?.errors)) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpIcon, CalendarPlusIcon, ImagePlusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ImagePlusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
@@ -10,11 +10,12 @@ import { CoverImage } from "@/shared/ui/cover-image";
 import { EmptyState } from "@/shared/ui/feedback/states";
 import { FieldGroup, FieldTitle } from "@/shared/ui/field";
 import { NumberField, SearchSelectField, TextareaField, TextField } from "@/shared/ui/form/form-fields";
-import { PickCards } from "@/shared/ui/option-card";
+import { Chip, ChipGroup } from "@/shared/ui/chip";
+import { OptionCards, PickCards } from "@/shared/ui/option-card";
 import { Panel, PanelBody, PanelHeader } from "@/shared/ui/panel";
-import { slugify, todayIso } from "@/shared/utils/format";
+import { slugify } from "@/shared/utils/format";
 
-import { DEPARTURE_DEFAULTS, MAX_TOUR_DAYS, type TourInput } from "../types/tours";
+import { MAX_TOUR_DAYS, type TourInput } from "../types/tours";
 
 export function TourInfoStep() {
   const t = useTranslations("tours");
@@ -23,7 +24,7 @@ export function TourInfoStep() {
   const hasLink = Boolean(formState.defaultValues?.slug);
   const categories = useTourCategoriesQuery();
   return (
-    <Panel>
+    <Panel id="title" className="scroll-mt-20">
       <PanelHeader title={t("stepInfo")} />
       <PanelBody>
         <FieldGroup>
@@ -67,13 +68,12 @@ export function TourInfoStep() {
               maxLength={120}
               required
             />
-            <NumberField
+            <TextField
               control={control}
               name="durationDays"
               label={t("durationDays")}
-              min={1}
-              max={MAX_TOUR_DAYS}
-              required
+              description={t("dayHint")}
+              readOnly
             />
             <NumberField
               control={control}
@@ -92,28 +92,31 @@ export function TourInfoStep() {
             maxLength={200}
           />
           <TextareaField control={control} name="description" label={t("description")} rows={5} maxLength={10_000} />
-          <TextareaField
-            control={control}
-            name="cancelPolicy"
-            label={t("cancelPolicy")}
-            placeholder={t("cancelPolicyPlaceholder")}
-            rows={3}
-            maxLength={4000}
-          />
+          <TextField control={control} name="pickup" label={t("pickup")} maxLength={200} />
+          <TextareaField control={control} name="summary" label={t("summaryShort")} rows={2} maxLength={200} />
         </FieldGroup>
       </PanelBody>
     </Panel>
   );
 }
 
-function DayPanel({ index }: { index: number }) {
+function DayPanel({ index, onDelete }: { index: number; onDelete?: () => void }) {
   const t = useTranslations("tours");
   const tCommon = useTranslations("common");
   const { control } = useFormContext<TourInput>();
   const { fields, append, remove } = useFieldArray({ control, name: `days.${index}.stops` });
   return (
     <Panel>
-      <PanelHeader title={t("dayNumber", { day: index + 1 })} />
+      <PanelHeader
+        title={t("dayNumber", { day: index + 1 })}
+        actions={
+          onDelete ? (
+            <Button variant="outline" size="sm" onClick={onDelete}>
+              {tCommon("remove")}
+            </Button>
+          ) : null
+        }
+      />
       <PanelBody>
         <TextField
           control={control}
@@ -160,24 +163,120 @@ function DayPanel({ index }: { index: number }) {
   );
 }
 
-/** The form keeps one block per day of the tour: see `goTo` in `TourForm`. */
 export function TourDaysStep() {
-  const { control } = useFormContext<TourInput>();
-  const { fields } = useFieldArray({ control, name: "days" });
-  return fields.map((field, index) => <DayPanel key={field.id} index={index} />);
+  const t = useTranslations("tours");
+  const { control, setValue, getValues } = useFormContext<TourInput>();
+  const { fields, append, remove } = useFieldArray({ control, name: "days" });
+  return (
+    <div id="days" className="flex scroll-mt-20 flex-col gap-3">
+      {fields.map((field, index) => (
+        <DayPanel
+          key={field.id}
+          index={index}
+          onDelete={
+            fields.length > 1
+              ? () => {
+                  remove(index);
+                  setValue("durationDays", fields.length - 1);
+                  if (getValues("durationNights") >= fields.length) setValue("durationNights", fields.length - 1);
+                }
+              : undefined
+          }
+        />
+      ))}
+      <Button
+        variant="outline"
+        disabled={fields.length >= MAX_TOUR_DAYS}
+        onClick={() => {
+          append({ title: "", stops: [] });
+          setValue("durationDays", fields.length + 1);
+        }}
+      >
+        <PlusIcon aria-hidden />
+        {t("addDay")}
+      </Button>
+    </div>
+  );
 }
 
+function Selling() {
+  const t = useTranslations("tours"),
+    m = useTranslations("enums.saleMode");
+  const { control, setValue } = useFormContext<TourInput>();
+  const mode = useWatch({ control, name: "saleMode" });
+  return (
+    <Panel id="minimum" className="scroll-mt-20">
+      <PanelHeader title={t("saleMode")} />
+      <PanelBody>
+        <OptionCards
+          label={t("saleMode")}
+          value={mode}
+          options={(["JOIN", "PRIVATE", "BOTH"] as const).map((value) => ({ value, title: m(value) }))}
+          onValueChange={(value) => {
+            setValue("saleMode", value, { shouldDirty: true });
+            if (value === "JOIN") {
+              setValue("minGroupSize", 2);
+              setValue("referencePrice", undefined);
+            }
+          }}
+        />
+        {mode !== "JOIN" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NumberField control={control} name="minGroupSize" label={t("minGuests")} min={2} required />
+            <NumberField control={control} name="referencePrice" label={t("refPrice")} min={0} />
+          </div>
+        )}
+        {mode !== "PRIVATE" && <p className="text-sm text-muted-foreground">{t("saleHint")}</p>}
+      </PanelBody>
+    </Panel>
+  );
+}
+function Services({ name }: { name: "included" | "excluded" }) {
+  const t = useTranslations("tours");
+  const { control, setValue } = useFormContext<TourInput>();
+  const value = useWatch({ control, name });
+  const lines = value
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return (
+    <div className="flex flex-col gap-2">
+      <TextareaField control={control} name={name} label={t(name)} rows={5} />
+      <ChipGroup label={t(name)}>
+        {(name === "included"
+          ? [t("suggestions.0"), t("suggestions.1"), t("suggestions.2"), t("suggestions.3")]
+          : [t("extras.0"), t("extras.1"), t("extras.2")]
+        ).map((label) => (
+          <Chip
+            key={label}
+            selected={lines.includes(label)}
+            onClick={() =>
+              setValue(
+                name,
+                (lines.includes(label) ? lines.filter((l) => l !== label) : [...lines, label]).join("\n"),
+                { shouldDirty: true },
+              )
+            }
+          >
+            {label}
+          </Chip>
+        ))}
+      </ChipGroup>
+    </div>
+  );
+}
 export function TourContentStep() {
   const t = useTranslations("tours");
   const tCommon = useTranslations("common");
-  const { control } = useFormContext<TourInput>();
+  const { control, setValue } = useFormContext<TourInput>();
+  const policy = useWatch({ control, name: "cancelPolicy" });
   const destinations = useDestinationsQuery();
   const { fields, append, remove, move } = useFieldArray({ control, name: "images" });
   const [primary, images] = useWatch({ control, name: ["primaryDestinationId", "images"] });
   const options = (destinations.data ?? []).map((item) => ({ value: String(item.id), label: item.name }));
   return (
     <>
-      <Panel>
+      <Panel id="destination" className="scroll-mt-20">
         <PanelHeader title={t("destinations")} />
         <PanelBody>
           <SearchSelectField
@@ -210,7 +309,8 @@ export function TourContentStep() {
           ) : null}
         </PanelBody>
       </Panel>
-      <Panel>
+      <Selling />
+      <Panel id="images" className="scroll-mt-20">
         <PanelHeader
           title={t("images")}
           description={t("imagesHint")}
@@ -291,99 +391,38 @@ export function TourContentStep() {
           />
         )}
       </Panel>
-      <Panel>
+      <TourDaysStep />
+      <Panel id="included" className="scroll-mt-20">
         <PanelHeader title={t("services")} description={t("servicesHint")} />
         <PanelBody className="grid gap-4 sm:grid-cols-2">
+          <Services name="included" />
+          <Services name="excluded" />
+        </PanelBody>
+      </Panel>
+      <Panel id="cancelPolicy" className="scroll-mt-20">
+        <PanelHeader title={t("cancelPolicy")} />
+        <PanelBody>
+          <ChipGroup label={t("cancelPolicy")}>
+            {([1, 2, 3] as const).map((i) => (
+              <Chip
+                key={i}
+                selected={policy === t(`text${i}`)}
+                onClick={() => setValue("cancelPolicy", t(`text${i}`), { shouldDirty: true })}
+              >
+                {t(`policy${i}`)}
+              </Chip>
+            ))}
+          </ChipGroup>{" "}
           <TextareaField
             control={control}
-            name="included"
-            label={t("included")}
-            placeholder={t("includedPlaceholder")}
-            rows={6}
-          />
-          <TextareaField
-            control={control}
-            name="excluded"
-            label={t("excluded")}
-            placeholder={t("excludedPlaceholder")}
-            rows={6}
+            name="cancelPolicy"
+            label={t("cancelPolicy")}
+            placeholder={t("cancelPolicyPlaceholder")}
+            rows={3}
+            maxLength={4000}
           />
         </PanelBody>
       </Panel>
     </>
-  );
-}
-
-export function TourDeparturesStep() {
-  const t = useTranslations("tours");
-  const { control, getValues } = useFormContext<TourInput>();
-  const { fields, append, remove } = useFieldArray({ control, name: "departures" });
-  // A new date usually keeps the price and seats of the one before it.
-  const add = () => append({ ...DEPARTURE_DEFAULTS, ...getValues("departures").at(-1), departDate: "" });
-  const addButton = (
-    <Button variant="outline" size={fields.length ? "sm" : "default"} onClick={add}>
-      <CalendarPlusIcon aria-hidden="true" />
-      {t("addDeparture")}
-    </Button>
-  );
-  return (
-    <Panel>
-      <PanelHeader
-        title={t("departures")}
-        description={t("departuresHint")}
-        count={fields.length}
-        actions={fields.length ? addButton : undefined}
-      />
-      {fields.length ? (
-        <ul className="divide-y">
-          {fields.map((field, index) => (
-            <li key={field.id} className="flex items-start gap-2 px-4.5 py-4">
-              <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 columns:grid-cols-4">
-                <TextField
-                  control={control}
-                  name={`departures.${index}.departDate`}
-                  label={t("departDate")}
-                  type="date"
-                  min={todayIso()}
-                  required
-                />
-                <NumberField
-                  control={control}
-                  name={`departures.${index}.adultPrice`}
-                  label={t("adultPrice")}
-                  min={0}
-                  step={1000}
-                />
-                <NumberField
-                  control={control}
-                  name={`departures.${index}.childPrice`}
-                  label={t("childPrice")}
-                  min={0}
-                  step={1000}
-                />
-                <NumberField
-                  control={control}
-                  name={`departures.${index}.capacity`}
-                  label={t("capacity")}
-                  min={1}
-                  required
-                />
-              </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="mt-6.5"
-                aria-label={t("removeDeparture", { number: index + 1 })}
-                onClick={() => remove(index)}
-              >
-                <Trash2Icon aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title={t("noDepartures")} description={t("noDeparturesHint")} action={addButton} />
-      )}
-    </Panel>
   );
 }

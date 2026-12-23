@@ -30,6 +30,7 @@ import { formatDateTime } from "@/shared/utils/format";
 
 import { useParticipantsQuery, useRemindersQuery, useStatsQuery, useStopsQuery, useTasksQuery } from "../api/queries";
 import { useEvent } from "../components/event-layout";
+import { MissingPanel } from "../components/missing-panel";
 import { StopProgress } from "../components/stop-progress";
 import { isTaskLate } from "../components/task-row";
 
@@ -195,6 +196,7 @@ export function EventOverviewPage() {
             }
           </QueryState>
         </Panel>
+        {focus && states.get(focus.id) === "now" ? <MissingPanel event={event} stop={focus} /> : null}
         {isOpen ? (
           <Panel>
             <PanelHeader title={t("todo")} count={isLoaded ? todo.length : undefined} />

@@ -44,6 +44,12 @@ export function organizationRoutes(db) {
     return Number(id);
   }
 
+  /** What is left of the monthly quota plus the messages bought on top of it. */
+  const smsBalanceOf = (id) => {
+    const state = db.companyStates.get(Number(id));
+    return state ? Math.max(0, state.smsQuota - state.smsUsed) + (state.smsBought ?? 0) : db.subscription.smsBalance;
+  };
+
   return {
     "GET companies/plans": ({ query }) => paged(db.plans, query),
     "GET companies/pending": ({ query }) =>
@@ -92,6 +98,8 @@ export function organizationRoutes(db) {
       for (const item of ofCompany(db.documents, id).filter((doc) => doc.status === "PENDING")) {
         Object.assign(item, { status: body.approved ? "APPROVED" : "REJECTED", reviewNote: body.note ?? null });
       }
+      const action = body.approved ? "Duyệt tổ chức" : "Từ chối tổ chức";
+      db.log(body.actorUserId, "ACCOUNT", action, [row.name, body.note].filter(Boolean).join(" · "));
       return { id: row.id };
     },
 
@@ -188,8 +196,11 @@ export function organizationRoutes(db) {
 
     "GET companies/:company/subscription": ({ company: id }) => ({
       ...db.subscription,
+      smsBalance: smsBalanceOf(id),
       employees: ofCompany(db.employees, id).length,
-      activeEvents: ofCompany(db.events, id).filter((item) => Date.parse(item.endAt) > Date.now()).length,
+      activeEvents: ofCompany([...db.events, ...db.otherEvents], id).filter(
+        (item) => Date.parse(item.endAt) > Date.now(),
+      ).length,
     }),
     "POST companies/:company/orders": ({ company: id, body }) => {
       need(body, "method");
@@ -224,7 +235,8 @@ export function organizationRoutes(db) {
       if (payment.status === "PAID") fail(422, "Đơn hàng đã thanh toán");
       Object.assign(payment, { status: "PAID", paidAt: now() });
       if (payment.order?.planId) db.subscription.planId = payment.order.planId;
-      db.subscription.smsBalance += payment.order?.smsQty ?? 0;
+      const state = db.companyStates.get(Number(id));
+      if (state) state.smsBought = (state.smsBought ?? 0) + (payment.order?.smsQty ?? 0);
       const net = Math.round(payment.amount / 1.1);
       const { name: buyerName, taxCode: buyerTaxCode } = company(id);
       db.invoices.unshift({

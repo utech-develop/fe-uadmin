@@ -35,10 +35,16 @@ export const ADMIN_AUTH_PATHS = {
   me: "auth/admin/me",
 } as const;
 
+/** Server-only sign-up endpoint. Proposed: only the mock backend answers it yet. */
+export const SIGNUP_PATHS = { register: "auth/register" } as const;
+
 const actorBody = "actorUserId";
 const actorQuery = "actorUserId";
 
 export const BFF_RULES: readonly BffRule[] = [
+  { method: "GET", path: "sales/me", user: "sale:read", actorQuery },
+  { method: "POST", path: "sales/me/join", user: "sale:read", actorBody },
+  { method: "POST", path: "sales/me/demo-approval", user: "sale:read", actorBody },
   // Catalogue reads shared by several screens.
   { method: "GET", path: "tours", user: "tour:read", admin: "system.tour:review" },
   { method: "GET", path: "tours/categories", user: "tour:read", admin: "system.tour:review" },
@@ -65,6 +71,23 @@ export const BFF_RULES: readonly BffRule[] = [
   // Bookings
   { method: "GET", path: "bookings/lookup", user: "booking:manage", scope: "booking" },
   { method: "PATCH", path: "bookings/:code/status", user: "booking:manage", scope: "booking", actorBody },
+
+  // Proposed: only the mock backend answers these yet (docs/api/backend-contract.md).
+  { method: "GET", path: "tours/companies/:company", user: "tour:read" },
+  { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
+  { method: "PATCH", path: "tours/:id/companies/:company/visibility", user: "tour:manage", actorBody },
+  {
+    method: "POST",
+    path: "tours/:id/companies/:company/departures/:departure/event",
+    user: "tour:manage",
+    actorBody,
+  },
+  { method: "GET", path: "bookings/companies/:company", user: "booking:manage" },
+  { method: "POST", path: "bookings/:code/ticket", user: "booking:manage", scope: "booking", actorBody },
+  { method: "GET", path: "quotes/companies/:company", user: "booking:manage" },
+  { method: "POST", path: "quotes/companies/:company/:id/versions", user: "booking:manage", actorBody },
+  { method: "PATCH", path: "quotes/companies/:company/:id/status", user: "booking:manage", actorBody },
+  { method: "POST", path: "quotes/companies/:company/:id/event", user: "booking:manage", actorBody },
 
   // Events
   { method: "GET", path: "events", user: "event:read", scope: "events" },
@@ -99,6 +122,47 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "GET", path: "companies/:company/documents", user: "organization:read", admin: "system.organization:read" },
   { method: "POST", path: "companies/:company/documents", user: "organization:manage", actorBody },
   { method: "PATCH", path: "companies/:company/verification", admin: "system.organization:manage", actorBody },
+  // Proposed: verification draft of the caller's company; only the mock backend answers these yet.
+  { method: "GET", path: "companies/:company/verification", user: "organization:read" },
+  { method: "PUT", path: "companies/:company/verification", user: "organization:manage", actorBody },
+  { method: "POST", path: "companies/:company/verification", user: "organization:manage", actorBody },
+  {
+    method: "POST",
+    path: "companies/:company/verification/files/:kind",
+    user: "organization:manage",
+    multipart: true,
+  },
+  { method: "DELETE", path: "companies/:company/verification/files/:kind", user: "organization:manage" },
+
+  // Proposed: system administration; only the mock backend answers these yet.
+  { method: "GET", path: "admin/overview", admin: "system.overview:read" },
+  { method: "GET", path: "admin/organizations", admin: "system.organization:read" },
+  { method: "GET", path: "admin/organizations/:id", admin: "system.organization:read" },
+  { method: "POST", path: "admin/organizations", admin: "system.organization:manage", actorBody },
+  { method: "PATCH", path: "admin/organizations/:id/status", admin: "system.organization:manage", actorBody },
+  { method: "PATCH", path: "admin/organizations/:id/sms-quota", admin: "system.organization:manage", actorBody },
+  { method: "GET", path: "admin/accounts", admin: "system.account:read" },
+  { method: "GET", path: "admin/accounts/:id", admin: "system.account:read", actorQuery },
+  { method: "POST", path: "admin/accounts", admin: "system.account:manage", actorBody },
+  { method: "PATCH", path: "admin/accounts/:id/status", admin: "system.account:manage", actorBody },
+  { method: "PATCH", path: "admin/accounts/:id/type", admin: "system.account:manage", actorBody },
+  { method: "POST", path: "admin/accounts/:id/invitation", admin: "system.account:manage", actorBody },
+  { method: "GET", path: "admin/events", admin: "system.event:read" },
+  { method: "GET", path: "admin/audit-log", admin: "system.audit:read" },
+  { method: "GET", path: "admin/settings", admin: "system.setting:manage" },
+  { method: "PUT", path: "admin/settings", admin: "system.setting:manage", actorBody },
+
+  // Proposed: the caller's own profile. Every account type may read its overview, so that permission stands for "signed in".
+  { method: "GET", path: "users/me", user: "overview:read", admin: "system.overview:read", actorQuery },
+  { method: "PATCH", path: "users/me", user: "overview:read", admin: "system.overview:read", actorBody },
+  { method: "POST", path: "users/me/phone", user: "overview:read", admin: "system.overview:read", actorBody },
+  {
+    method: "POST",
+    path: "users/me/phone/confirmation",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorBody,
+  },
 
   // Staff
   { method: "GET", path: "companies/:company/employees", user: "staff:read", admin: "system.organization:read" },

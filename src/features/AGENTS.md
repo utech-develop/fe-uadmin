@@ -1,6 +1,6 @@
 # src/features: nghiệp vụ
 
-Mỗi nghiệp vụ một thư mục: `auth` (đăng nhập, mật khẩu), `events` (tổng quan, sự kiện, điểm danh, thông báo, thống kê, tìm kiếm), `tours` (tour, đặt chỗ, duyệt tour, cẩm nang), `hr` (nhân viên, chấm công, lịch), `organization` (hồ sơ, cấu hình, gói, duyệt doanh nghiệp), `ui-kit` (trang xem component, không phải mẫu nghiệp vụ). Làm feature mới bằng skill `add-feature` hoặc theo `docs/adding-a-feature.md`, trong đó chỉ rõ file mẫu.
+Mỗi nghiệp vụ một thư mục: `auth` (đăng nhập, mật khẩu, hồ sơ cá nhân), `events` (tổng quan, sự kiện, điểm danh, thông báo, thống kê, tìm kiếm), `tours` (tour, đặt chỗ, duyệt tour, cẩm nang), `hr` (nhân viên, chấm công, lịch), `organization` (hồ sơ, cấu hình, gói, duyệt và khoá doanh nghiệp), `system` (quản trị hệ thống: tổng quan, tài khoản, sự kiện, nhật ký, cài đặt), `ui-kit` (trang xem component, không phải mẫu nghiệp vụ). Làm feature mới bằng skill `add-feature` hoặc theo `docs/adding-a-feature.md`, trong đó chỉ rõ file mẫu.
 
 ```text
 <feature>/

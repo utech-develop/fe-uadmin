@@ -1,7 +1,14 @@
-import { pageMetadata, PlaceholderPage } from "@/layouts";
+import { Suspense } from "react";
+
+import { AuditLogPage } from "@/features/system";
+import { pageMetadata } from "@/layouts";
 
 export const generateMetadata = () => pageMetadata("auditLog");
 
 export default function Page() {
-  return <PlaceholderPage page="auditLog" />;
+  return (
+    <Suspense>
+      <AuditLogPage />
+    </Suspense>
+  );
 }

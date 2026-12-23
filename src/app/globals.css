@@ -265,6 +265,7 @@ a:focus-visible {
 @supports (appearance: base-select) and selector(::picker(select)) {
   select[data-slot="native-select"]:not([multiple]) {
     appearance: base-select;
+    align-items: center;
 
     &::picker-icon {
       display: none;

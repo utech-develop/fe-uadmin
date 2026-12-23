@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { useActiveInView } from "@/shared/hooks/use-active-in-view";
 import { Link, usePathname } from "@/shared/i18n/navigation";
 import { cn } from "@/shared/utils/cn";
 
@@ -17,8 +18,12 @@ export type LinkTab = {
 /** Tabs that are pages of their own, so each one has a URL and the back button works. */
 export function LinkTabs({ label, tabs, className }: { label: string; tabs: LinkTab[]; className?: string }) {
   const pathname = usePathname();
+  const ref = useActiveInView<HTMLElement>(
+    [pathname, ...tabs.map((tab) => tab.count ?? "")].join(),
+    "[aria-current=page]",
+  );
   return (
-    <nav aria-label={label} className={cn("[scrollbar-width:none] overflow-x-auto border-b", className)}>
+    <nav ref={ref} aria-label={label} className={cn("[scrollbar-width:none] overflow-x-auto border-b", className)}>
       <ul className="flex gap-1">
         {tabs.map((tab) => {
           const active = pathname === tab.href || (!tab.exact && pathname.startsWith(`${tab.href}/`));

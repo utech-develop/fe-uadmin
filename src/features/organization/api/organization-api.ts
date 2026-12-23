@@ -1,5 +1,6 @@
 import { api } from "@/shared/api/client";
 import type {
+  AdminOrganization,
   Checkout,
   Company,
   CompanyDocument,
@@ -9,10 +10,18 @@ import type {
   Payment,
   Plan,
   Subscription,
+  VerificationDraft,
 } from "@/shared/api/contract";
 import type { BillingCycle, PaymentMethod } from "@/shared/api/enums";
 
-import type { CompanyRef, DocumentInput, InvoiceInput, ProfileInput, SettingInput } from "../types/organization";
+import type {
+  CompanyRef,
+  DocumentInput,
+  InvoiceInput,
+  OrganizationInput,
+  ProfileInput,
+  SettingInput,
+} from "../types/organization";
 
 export type OrderInput = { method: PaymentMethod } & (
   | { planId: number; cycle: BillingCycle; smsQty?: undefined }
@@ -33,6 +42,23 @@ export const organizationApi = {
     api.post<IdResponse>("companies/me/documents", { ...values, expiryDate: values.expiryDate || null }),
   verify: (company: number, { approved, note }: { approved: boolean; note: string }) =>
     api.patch<IdResponse>(`companies/${company}/verification`, { approved, note: note || null }),
+
+  // Proposed verification draft: only the mock backend answers these yet.
+  saveVerification: (body: { values?: Record<string, unknown>; step?: string; skipped?: boolean }) =>
+    api.put<VerificationDraft>("companies/me/verification", body),
+  uploadVerificationFile: (kind: string, file: File) =>
+    api.upload<VerificationDraft>(`companies/me/verification/files/${kind}`, file),
+  removeVerificationFile: (kind: string) => api.delete<VerificationDraft>(`companies/me/verification/files/${kind}`),
+  submitVerification: () => api.post<VerificationDraft>("companies/me/verification", { confirmed: true }),
+
+  // Proposed administration of companies: only the mock backend answers these yet.
+  adminState: (company: number) => api.get<AdminOrganization>(`admin/organizations/${company}`),
+  addOrganization: ({ email, address, ...values }: OrganizationInput) =>
+    api.post<IdResponse>("admin/organizations", { ...values, email: email || null, address: address || null }),
+  setStatus: (company: number, body: { status: "ACTIVE" | "LOCKED"; reason?: string }) =>
+    api.patch<IdResponse>(`admin/organizations/${company}/status`, body),
+  setSmsQuota: (company: number, smsQuota: number) =>
+    api.patch<IdResponse>(`admin/organizations/${company}/sms-quota`, { smsQuota }),
 
   /** Adds an entry, or renames the one with the same kind and code. */
   saveSetting: (values: SettingInput) => api.put<IdResponse>("companies/me/settings", values),

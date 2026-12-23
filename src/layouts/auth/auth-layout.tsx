@@ -1,10 +1,10 @@
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode } from "react";
 
 import { RouteProgress, type RouteStop } from "@/shared/ui/route-progress";
 
 import { Logo } from "../logo";
-import { HaLongArt } from "./ha-long-art";
 import { LanguageLinks } from "./language-links";
 
 /** Picture and pitch on the left, the form on the right. On phones the picture sits on top. */
@@ -20,10 +20,15 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh max-shell:grid-rows-[auto_1fr] shell:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <div className="relative isolate flex min-h-65 flex-col gap-6 overflow-hidden bg-accent px-5 py-6 shell:gap-8 shell:px-14 shell:py-12">
-        <HaLongArt className="absolute inset-0 -z-1 size-full" />
-        <div className="w-fit rounded-md bg-card/85 py-1.5 pr-3 pl-1.5">
-          <Logo />
-        </div>
+        <Image
+          src="/images/ma-pi-leng.jpg"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 901px) 51.3vw, 100vw"
+          className="-z-1 object-cover"
+        />
+        <Logo />
         <div className="mt-auto max-w-140 rounded-lg bg-card/85 px-4.5 py-4 shell:mt-[4vh] shell:px-6 shell:py-5.5">
           <p className="text-[22px] leading-tight font-semibold tracking-tight text-balance text-accent-foreground shell:text-[38px]">
             {t("artTitle")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, MapPinIcon, ScanLineIcon, UsersIcon } from "lucide-react";
+import { BellPlusIcon, CalendarIcon, MapPinIcon, ScanLineIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, use, type ReactNode } from "react";
 
@@ -9,7 +9,7 @@ import { Can } from "@/shared/auth";
 import { useCurrentUser } from "@/shared/auth/use-permission";
 import { eventTiming, stopStates, type EventTiming } from "@/shared/data/events";
 import { useNow } from "@/shared/hooks/use-now";
-import { Link } from "@/shared/i18n/navigation";
+import { Link, usePathname } from "@/shared/i18n/navigation";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { QueryState } from "@/shared/ui/feedback/query-state";
@@ -21,6 +21,7 @@ import { StatusBadge } from "@/shared/ui/status-badge";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 
 import { useEventByCode, useParticipantsQuery, useRemindersQuery, useStopsQuery, useTasksQuery } from "../api/queries";
+import { ReminderDialog } from "./reminder-dialog";
 import { eventPeriod } from "./event-format";
 
 type EventContextValue = { event: TravelEvent; timing: EventTiming; now: number };
@@ -45,6 +46,9 @@ function EventHeader() {
   const states = stopStates(event, stops.data ?? [], now);
   const liveStop = stops.data?.find((stop) => states.get(stop.id) === "now");
   const base = `/events/${event.code}`;
+  // The notifications tab has the same button of its own.
+  const isNotifying = usePathname() === `${base}/notifications`;
+  const canNotify = !isNotifying && (timing === "live" || timing === "upcoming");
 
   return (
     <>
@@ -78,16 +82,32 @@ function EventHeader() {
           </span>
         }
         actions={
-          liveStop ? (
-            <Can permission="checkin:update">
-              <Button asChild>
-                <Link href={`${base}/itinerary/${liveStop.id}`}>
-                  <ScanLineIcon aria-hidden="true" />
-                  {t("openCheckIn")}
-                </Link>
-              </Button>
-            </Can>
-          ) : null
+          <>
+            {canNotify ? (
+              <Can permission="notification:send">
+                <ReminderDialog
+                  event={event}
+                  defaults={{ timing: "now" }}
+                  trigger={
+                    <Button variant="outline">
+                      <BellPlusIcon aria-hidden="true" />
+                      {t("sendNotice")}
+                    </Button>
+                  }
+                />
+              </Can>
+            ) : null}
+            {liveStop ? (
+              <Can permission="checkin:update">
+                <Button asChild>
+                  <Link href={`${base}/itinerary/${liveStop.id}`}>
+                    <ScanLineIcon aria-hidden="true" />
+                    {t("openCheckIn")}
+                  </Link>
+                </Button>
+              </Can>
+            ) : null}
+          </>
         }
       />
       <LinkTabs

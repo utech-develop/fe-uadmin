@@ -14,6 +14,7 @@ import {
   useEventsQuery,
   useForEvents,
 } from "@/shared/data/events";
+import { useCompanyBookingsQuery, useQuotesQuery } from "@/shared/data/tours";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { useNow } from "@/shared/hooks/use-now";
 import { addDays, dayKey, formatDate, formatDateTime, todayIso } from "@/shared/utils/format";
@@ -34,11 +35,13 @@ export function useShellSummary(): ShellSummary {
   const leaveLabel = useEnumLabel("leaveKind");
   const now = useNow();
   const { user } = useCurrentUser();
-  const isWorkspace = user !== null && user.accountType !== "admin";
+  const isWorkspace = user !== null && user.accountType !== "admin" && user.accountType !== "sale";
   const events = useEventsQuery(isWorkspace);
   const requests = useLeaveRequestsQuery();
   const employees = useEmployeesQuery();
   const companies = usePendingCompaniesQuery();
+  const bookings = useCompanyBookingsQuery();
+  const quotes = useQuotesQuery();
 
   const today = todayIso();
   const nearest = (events.data ?? [])
@@ -108,6 +111,8 @@ export function useShellSummary(): ShellSummary {
       ).length,
       attendance: pendingRequests.length,
       organizations: companies.data?.length ?? 0,
+      bookings: (bookings.data ?? []).filter((booking) => booking.status === "PENDING").length,
+      quotes: (quotes.data ?? []).filter((quote) => quote.status === "NEW").length,
     },
     activities: activities.sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ACTIVITIES),
     liveCheckIn:

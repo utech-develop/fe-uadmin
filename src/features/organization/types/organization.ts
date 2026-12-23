@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Company, CompanyDocument, Plan, Subscription } from "@/shared/api/contract";
+import type { AdminOrganization, Company, CompanyDocument, Plan, Subscription } from "@/shared/api/contract";
 import { DOCUMENT_KINDS, SETTING_KINDS } from "@/shared/api/enums";
 import { todayIso } from "@/shared/utils/format";
 import { rules, type ValidationT } from "@/shared/utils/validation";
@@ -77,6 +77,41 @@ export function createInvoiceSchema(t: ValidationT) {
   });
 }
 export type InvoiceInput = z.infer<ReturnType<typeof createInvoiceSchema>>;
+
+/** Company added by an administrator, with the person who will own it. */
+export function createOrganizationSchema(t: ValidationT) {
+  return z.object({
+    name: rules.requiredText(t, 200),
+    taxCode: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .regex(/^[\d-]{8,20}$/, t("taxCode")),
+    email: rules.optionalEmail(t),
+    address: optional(t, 300),
+    ownerName: rules.requiredText(t, 100),
+    ownerPhone: rules.phoneVn(t),
+  });
+}
+export type OrganizationInput = z.infer<ReturnType<typeof createOrganizationSchema>>;
+export const ORGANIZATION_DEFAULTS: OrganizationInput = {
+  ...{ name: "", taxCode: "", email: "", address: "", ownerName: "", ownerPhone: "" },
+};
+
+export const createQuotaSchema = (t: ValidationT) => z.object({ smsQuota: rules.int(t, 0, 10_000_000) });
+export type QuotaInput = z.infer<ReturnType<typeof createQuotaSchema>>;
+
+/** Tabs above the company list. OTHER: never sent papers, or was rejected. */
+export const ORGANIZATION_VIEWS = ["ACTIVE", "PENDING", "OTHER", "LOCKED"] as const;
+export type OrganizationView = (typeof ORGANIZATION_VIEWS)[number];
+export const ORGANIZATION_FILTER_DEFAULTS = { keyword: "", view: "" };
+export const ORGANIZATION_SORT_FIELDS = ["name", "createdAt"] as const;
+
+export function organizationView(item: Pick<AdminOrganization, "status" | "verifyStatus">): OrganizationView {
+  if (item.status === "LOCKED") return "LOCKED";
+  if (item.verifyStatus === "PENDING") return "PENDING";
+  return item.verifyStatus === "VERIFIED" || item.verifyStatus === "APPROVED" ? "ACTIVE" : "OTHER";
+}
 
 /** Papers every travel company needs before it can be verified. */
 export const REQUIRED_DOCUMENTS = ["BUSINESS_REG", "TRAVEL_LICENSE"] as const;

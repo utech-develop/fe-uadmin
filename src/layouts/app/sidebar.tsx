@@ -1,5 +1,6 @@
 "use client";
 
+import { LockIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { homePath } from "@/shared/auth/access";
@@ -48,7 +49,7 @@ function NavRow({
       aria-current={current ? "page" : undefined}
       className={cn(
         "relative flex items-center gap-3 rounded-md px-2.5 font-medium text-sidebar-foreground outline-offset-[-2px]! hover:bg-muted hover:text-foreground",
-        level === "top" ? "min-h-10" : "min-h-9 text-[13.5px]",
+        level === "top" ? "min-h-10 text-sm" : "min-h-9 text-[13.5px]",
         collapsed && "justify-center px-0",
         highlighted && ACTIVE,
       )}
@@ -60,7 +61,7 @@ function NavRow({
           <span
             aria-hidden="true"
             className={cn(
-              collapsed && "absolute top-2 right-2 size-1.75 rounded-full bg-warning ring-2 ring-sidebar",
+              collapsed && "absolute top-[9px] right-3 size-1.75 rounded-full bg-warning ring-2 ring-sidebar",
               !collapsed && "ml-auto rounded-sm px-1.5 text-xs font-medium tabular-nums",
               !collapsed && level === "top" && "bg-sidebar-primary text-sidebar-primary-foreground",
               !collapsed && level === "sub" && "bg-warning-soft text-warning",
@@ -93,21 +94,71 @@ function LiveCheckInCard({ live }: { live: NonNullable<ShellSummary["liveCheckIn
       className="flex shrink-0 flex-col gap-2 rounded-md border p-3 outline-offset-[-2px]! hover:border-primary"
     >
       <Badge variant="live">{t("live")}</Badge>
-      <span className="leading-snug font-medium">{live.title}</span>
+      <span className="text-sm leading-snug font-semibold">{live.title}</span>
       <span className="text-[13px] text-foreground-soft tabular-nums">{present}</span>
       <ProgressBar value={live.present} max={live.expected} label={t("live")} valueText={present} />
     </Link>
   );
 }
 
-type SidebarProps = { user: CurrentUser; summary: ShellSummary; collapsed?: boolean };
+/** Last row of the docked sidebar. The button stays mounted across a toggle, so it keeps keyboard focus. */
+function CollapseToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const t = useTranslations("shell");
+  const label = collapsed ? t("expandMenu") : t("collapseMenu");
+  const Icon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
+  return (
+    <div className="w-full shrink-0 border-t border-sidebar-border pt-3">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+            className={cn(
+              "flex min-h-10 w-full items-center gap-3 rounded-md px-2.5 text-sm font-medium text-sidebar-foreground outline-offset-[-2px]! hover:bg-muted hover:text-foreground",
+              collapsed && "justify-center px-0",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+            <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
+          </button>
+        </TooltipTrigger>
+        {collapsed ? (
+          <TooltipContent side="right" sideOffset={8}>
+            {label}
+          </TooltipContent>
+        ) : null}
+      </Tooltip>
+    </div>
+  );
+}
 
-/** Logo, menu and the live check-in card. Docked on desktop, inside the drawer on phones. */
-export function Sidebar({ user, summary, collapsed = false }: SidebarProps) {
+type SidebarProps = {
+  waiting: boolean;
+  showVerification: boolean;
+  locked: boolean;
+  user: CurrentUser;
+  summary: ShellSummary;
+  collapsed?: boolean;
+  /** Docked sidebar only; the drawer has no collapse button. */
+  onToggleCollapsed?: () => void;
+};
+
+/** Logo, menu, the live check-in card and the collapse button. Docked on desktop, inside the drawer on phones. */
+export function Sidebar({
+  waiting,
+  showVerification,
+  locked,
+  user,
+  summary,
+  collapsed = false,
+  onToggleCollapsed,
+}: SidebarProps) {
   const t = useTranslations("shell");
   const tNav = useTranslations("nav");
   const pathname = usePathname();
-  const items = visibleNav(user);
+  const all = visibleNav(user, showVerification);
+  const items = locked || waiting ? all.filter((item) => item.key === "overview" || item.key === "verifyCompany") : all;
   const active = activeHref(items, pathname);
 
   const countOf = (item: NavLeaf) => (item.badge ? (summary.badges[item.badge] ?? 0) : 0);
@@ -147,7 +198,7 @@ export function Sidebar({ user, summary, collapsed = false }: SidebarProps) {
           collapsed={collapsed}
         />
         {collapsed ? null : (
-          <ul className="mt-0.5 mb-1 ml-5 flex flex-col gap-0.5 border-l pl-3">
+          <ul className="mt-0.5 mb-1 ml-[21px] flex flex-col gap-0.5 border-l pl-3">
             {group.children.map((child) => renderLeaf(child, "sub"))}
           </ul>
         )}
@@ -161,14 +212,46 @@ export function Sidebar({ user, summary, collapsed = false }: SidebarProps) {
         <Link href={homePath(user)} aria-label={t("homeLabel")} className="w-fit py-0.5">
           <Logo compact={collapsed} />
         </Link>
-        {user.accountType === "admin" && !collapsed ? <Badge variant="info">{t("systemArea")}</Badge> : null}
       </div>
-      <nav aria-label={t("navigation")} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <nav
+        aria-busy={waiting}
+        aria-label={t("navigation")}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+      >
         <ul className="flex flex-col gap-0.5">
           {items.map((item) => ("children" in item ? renderGroup(item) : renderLeaf(item)))}
+          {locked && (
+            <>
+              <li className="px-2 pt-4 text-xs font-semibold text-muted-foreground">
+                {collapsed ? null : t("locked")}
+              </li>
+              {all
+                .filter((item) =>
+                  ["events", "checkIn", "notifications", "hr", "organizationSettings", "eventCreate"].includes(
+                    item.key,
+                  ),
+                )
+                .map((item) => (
+                  <li
+                    key={item.key}
+                    aria-label={t("locked") + " " + tNav(item.key)}
+                    title={tNav(item.key)}
+                    className={cn(
+                      "flex min-h-10 items-center gap-3 px-2.5 text-sm font-medium text-muted-foreground",
+                      collapsed && "justify-center px-0",
+                    )}
+                  >
+                    <item.icon aria-hidden className="size-4.5 shrink-0" />
+                    <span className={collapsed ? "sr-only" : undefined}>{tNav(item.key)}</span>
+                    {!collapsed && <LockIcon aria-hidden className="ml-auto size-3.5 shrink-0" />}
+                  </li>
+                ))}
+            </>
+          )}
         </ul>
       </nav>
-      {summary.liveCheckIn && !collapsed ? <LiveCheckInCard live={summary.liveCheckIn} /> : null}
+      {!waiting && !locked && summary.liveCheckIn && !collapsed ? <LiveCheckInCard live={summary.liveCheckIn} /> : null}
+      {onToggleCollapsed ? <CollapseToggle collapsed={collapsed} onToggle={onToggleCollapsed} /> : null}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import type { Schedule } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
-import { useEmployeesQuery } from "@/shared/data/company";
+import { useEmployeesQuery, useLeaveRequestsQuery } from "@/shared/data/company";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { InitialsAvatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -22,20 +22,16 @@ import { addDays, dayKey, formatDate, formatTime, matchesText, todayIso, weekday
 
 import { useSchedulesOfMonths } from "../api/queries";
 import { PeriodNav } from "../components/period-nav";
+import { covers, isOnLeave, LEAVE_PATTERN, SCHEDULE_TONES } from "../components/schedule-days";
 import { AssignDialog, ScheduleDetailDialog, type AssignmentStart } from "../components/schedule-dialogs";
+import { ScheduleOverview } from "../components/schedule-overview";
 
-const TONES: Record<string, string> = {
-  EVENT: "border-primary bg-accent text-accent-foreground",
-  SHIFT: "border-info bg-info-soft text-info",
-  BUSY: "border-warning bg-warning-soft text-warning",
-};
+const SPANS = ["7", "28"] as const;
 const FILTERS = ["all", "busy", "free"] as const;
 
 const mondayOf = (date: string) => addDays(date, -((weekdayOf(date) + 6) % 7));
-const covers = (item: Schedule, day: string) =>
-  item.startAt !== null && item.endAt !== null && dayKey(item.startAt) <= day && dayKey(item.endAt) >= day;
 
-/** Who is busy on which day and where: people down, the days of one week across. */
+/** Who is busy on which day and where: people down, the days of one or four weeks across. */
 export function SchedulePage() {
   const t = useTranslations("schedule");
   const tCommon = useTranslations("common");
@@ -44,13 +40,15 @@ export function SchedulePage() {
   const today = todayIso();
   const thisMonday = mondayOf(today);
   const [monday, setMonday] = useState(thisMonday);
+  const [span, setSpan] = useState<(typeof SPANS)[number]>("7");
   const [keyword, setKeyword] = useState("");
   const [who, setWho] = useState<(typeof FILTERS)[number]>("all");
   const [assigning, setAssigning] = useState<AssignmentStart | null>(null);
   const [opened, setOpened] = useState<Schedule | null>(null);
-  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+  const days = Array.from({ length: Number(span) }, (_, index) => addDays(monday, index));
   const employees = useEmployeesQuery();
-  const schedules = useSchedulesOfMonths([...new Set([days[0].slice(0, 7), days[6].slice(0, 7)])]);
+  const schedules = useSchedulesOfMonths([...new Set(days.map((day) => day.slice(0, 7)))]);
+  const leaves = useLeaveRequestsQuery().data ?? [];
 
   const query = {
     data: schedules.data && employees.data ? { schedules: schedules.data, employees: employees.data } : undefined,
@@ -86,11 +84,17 @@ export function SchedulePage() {
     <>
       <Toolbar>
         <PeriodNav
-          label={`${formatDate(days[0]).slice(0, 5)} – ${formatDate(days[6])}`}
+          label={`${formatDate(days[0]).slice(0, 5)} – ${formatDate(days.at(-1))}`}
           currentLabel={t("thisWeek")}
           isCurrent={monday === thisMonday}
-          onMove={(step) => setMonday(addDays(monday, step * 7))}
+          onMove={(step) => setMonday(addDays(monday, step * days.length))}
           onCurrent={() => setMonday(thisMonday)}
+        />
+        <SegmentedControl
+          label={t("span")}
+          value={span}
+          onValueChange={setSpan}
+          options={SPANS.map((value) => ({ value, label: t(`span_${value}`) }))}
         />
         {canManage ? (
           <ToolbarActions>
@@ -119,7 +123,9 @@ export function SchedulePage() {
       <QueryState query={query} rows={8}>
         {() => (
           <Panel>
-            {shown.length ? (
+            {shown.length && span === "28" ? (
+              <ScheduleOverview days={days} rows={shown} leaves={leaves} onOpen={setOpened} />
+            ) : shown.length ? (
               <div
                 role="region"
                 aria-label={t("title")}
@@ -158,7 +164,16 @@ export function SchedulePage() {
                           </span>
                         </th>
                         {days.map((day) => (
-                          <td key={day} className="group/cell p-1.5">
+                          <td
+                            key={day}
+                            style={isOnLeave(leaves, employee.id, day) ? { backgroundImage: LEAVE_PATTERN } : undefined}
+                            className="group/cell p-1.5"
+                          >
+                            {isOnLeave(leaves, employee.id, day) ? (
+                              <p className="mb-1 w-fit rounded-sm bg-card px-1.5 text-xs text-foreground-soft">
+                                {t("onLeave")}
+                              </p>
+                            ) : null}
                             <ul className="flex flex-col gap-1">
                               {items
                                 .filter((item) => covers(item, day))
@@ -169,7 +184,7 @@ export function SchedulePage() {
                                       onClick={() => setOpened(item)}
                                       className={cn(
                                         "w-full rounded-sm border-l-3 px-2 py-1 text-left text-[13px] leading-snug hover:underline",
-                                        TONES[item.kind] ?? "border-border bg-muted",
+                                        SCHEDULE_TONES[item.kind] ?? "border-border bg-muted",
                                       )}
                                     >
                                       <span className="line-clamp-2 font-medium">{item.eventName ?? item.title}</span>
@@ -201,12 +216,29 @@ export function SchedulePage() {
             )}
             <PanelFooter>
               <ul aria-label={t("legend")} className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-foreground-soft">
-                {Object.entries(TONES).map(([kind, tone]) => (
+                {Object.entries(SCHEDULE_TONES).map(([kind, tone]) => (
                   <li key={kind} className="flex items-center gap-1.5">
                     <span aria-hidden="true" className={cn("h-4 w-5 rounded-sm border-l-3", tone)} />
                     {kindLabel(kind)}
                   </li>
                 ))}
+                <li className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-5 rounded-sm border"
+                    style={{ backgroundImage: LEAVE_PATTERN }}
+                  />
+                  {t("onLeave")}
+                </li>
+                {span === "28" ? (
+                  <li className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-5 rounded-sm border-2 border-destructive bg-destructive-soft"
+                    />
+                    {t("clashDay")}
+                  </li>
+                ) : null}
               </ul>
             </PanelFooter>
           </Panel>

@@ -1,12 +1,15 @@
 "use client";
 
-import { PanelLeftIcon } from "lucide-react";
+import { MenuIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { CurrentUser } from "@/shared/auth/types";
 import { SIDEBAR_COOKIE } from "@/shared/config/ui-cookies";
-import { usePathname } from "@/shared/i18n/navigation";
+import { useCompanyQuery, useVerificationQuery, needsVerification } from "@/shared/data/company";
+import { LoadingState } from "@/shared/ui/feedback/states";
+import { canAccessPath } from "@/shared/auth/access";
+import { usePathname, useRouter } from "@/shared/i18n/navigation";
 import { useShellSummary } from "@/shared/shell/use-shell-summary";
 import { Button } from "@/shared/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/shared/ui/sheet";
@@ -36,6 +39,18 @@ type AppShellProps = {
 export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
   const t = useTranslations("shell");
   const pathname = usePathname();
+  const router = useRouter();
+  const company = useCompanyQuery();
+  const check = user.accountType === "org" && canAccessPath(user, "/verification");
+  const pending = check && !!company.data && needsVerification(company.data.verifyStatus);
+  const draft = useVerificationQuery(pending);
+  const waiting = check && (company.isPending || (pending && draft.isPending));
+  const locked = pending && draft.data != null && !draft.data.skipped;
+  const blocked =
+    locked && pathname !== "/" && !pathname.startsWith("/verification") && !pathname.startsWith("/account/");
+  useEffect(() => {
+    if (blocked) router.replace("/");
+  }, [blocked, router]);
   const summary = useShellSummary();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   /** Path on which the drawer was opened; navigating away closes it. */
@@ -66,8 +81,13 @@ export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
     };
   }, [collapsed, isDrawerOpen, pathname]);
 
-  const toggleClass = "border-border text-foreground-soft aria-expanded:bg-card aria-expanded:hover:bg-muted";
-  const collapseLabel = collapsed ? t("expandMenu") : t("collapseMenu");
+  const sidebarProps = {
+    user,
+    summary,
+    locked,
+    waiting,
+    showVerification: pending && !!draft.data,
+  };
 
   return (
     <div
@@ -83,44 +103,37 @@ export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
         {t("skipToContent")}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh overflow-hidden border-r border-sidebar-border bg-sidebar shell:block">
-        <Sidebar user={user} summary={summary} collapsed={collapsed} />
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-sidebar-border bg-sidebar shell:flex">
+        <Sidebar
+          {...sidebarProps}
+          collapsed={collapsed}
+          onToggleCollapsed={() => {
+            setCollapsed(!collapsed);
+            rememberCollapsed(!collapsed);
+          }}
+        />
       </aside>
 
       <Sheet open={isDrawerOpen} onOpenChange={(open) => setDrawerPath(open ? pathname : null)}>
         <SheetContent side="left" className="w-70! max-w-[86vw]! gap-0 bg-sidebar">
           <SheetTitle className="sr-only">{t("menuTitle")}</SheetTitle>
           <SheetDescription className="sr-only">{t("navigation")}</SheetDescription>
-          <Sidebar user={user} summary={summary} />
+          <Sidebar {...sidebarProps} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-col">
-        <Topbar user={user} activities={summary.activities}>
+        <Topbar locked={locked || waiting} user={user} activities={summary.activities}>
           <Button
             variant="outline"
             size="icon"
-            className={cn(toggleClass, "hidden shell:inline-flex")}
-            onClick={() => {
-              setCollapsed(!collapsed);
-              rememberCollapsed(!collapsed);
-            }}
-            aria-expanded={!collapsed}
-            aria-label={collapseLabel}
-            title={collapseLabel}
-          >
-            <PanelLeftIcon aria-hidden="true" className="size-4.5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className={cn(toggleClass, "shell:hidden")}
+            className="border-border text-foreground-soft aria-expanded:bg-card aria-expanded:hover:bg-muted shell:hidden"
             onClick={() => setDrawerPath(pathname)}
             aria-haspopup="dialog"
             aria-expanded={isDrawerOpen}
             aria-label={t("openMenu")}
           >
-            <PanelLeftIcon aria-hidden="true" className="size-4.5" />
+            <MenuIcon aria-hidden="true" className="size-4.5" />
           </Button>
         </Topbar>
         <main
@@ -128,7 +141,7 @@ export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
           tabIndex={-1}
           className="mx-auto flex w-full max-w-420 flex-1 flex-col gap-5 px-4 pt-5 pb-12 outline-none! shell:px-7 shell:pt-6"
         >
-          {children}
+          {blocked || waiting ? <LoadingState label={t("navigation")} /> : children}
         </main>
       </div>
     </div>

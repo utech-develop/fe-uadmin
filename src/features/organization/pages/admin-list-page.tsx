@@ -4,7 +4,10 @@ import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import { Can } from "@/shared/auth";
 import { usePendingCompaniesQuery } from "@/shared/data/company";
+import { isMissingEndpoint, useAdminOrganizationsQuery } from "@/shared/data/system";
+import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useRouter } from "@/shared/i18n/navigation";
 import { Button } from "@/shared/ui/button";
 import { QueryState } from "@/shared/ui/feedback/query-state";
@@ -19,6 +22,8 @@ import { SearchInput } from "@/shared/ui/search-input";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { matchesText } from "@/shared/utils/format";
 
+import { AddOrganizationDialog } from "../components/admin-organization-dialogs";
+import { AdminOrganizationTable } from "../components/admin-organization-table";
 import { safeUrl } from "../types/organization";
 
 /** The backend lists only companies waiting for review; any other one is opened by its number. */
@@ -60,61 +65,89 @@ function OpenByNumber() {
   );
 }
 
-/** Companies waiting for verification (ORG-3.1-02, administrator side). */
-export function AdminOrganizationsPage() {
+/** What the backend can show without the proposed list: companies waiting for review. */
+function PendingOrganizations() {
   const t = useTranslations("adminCompany");
-  const tPages = useTranslations("pages");
   const tCommon = useTranslations("common");
   const query = usePendingCompaniesQuery();
   const [keyword, setKeyword] = useState("");
   return (
+    <PageColumns aside={<OpenByNumber />}>
+      <Panel>
+        <PanelHeader
+          title={t("pending")}
+          count={query.data?.length}
+          actions={
+            (query.data?.length ?? 0) > 5 ? (
+              <SearchInput
+                label={t("search")}
+                placeholder={t("search")}
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                className="w-60"
+              />
+            ) : undefined
+          }
+        />
+        <QueryState query={query} rows={4}>
+          {(companies) => {
+            const shown = companies.filter((item) => matchesText(keyword, item.name, item.taxCode, item.slug));
+            return shown.length ? (
+              <ItemList>
+                {shown.map((company) => (
+                  <ItemRow
+                    key={company.id}
+                    media={<OrgLogo name={company.name} src={safeUrl(company.logoUrl)} size="sm" />}
+                    title={company.name}
+                    detail={[company.taxCode && t("taxCode", { code: company.taxCode }), company.address]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    href={`/admin/organizations/${company.id}`}
+                    trailing={<StatusBadge name="verifyStatus" value={company.verifyStatus} />}
+                  />
+                ))}
+              </ItemList>
+            ) : (
+              <EmptyState
+                title={keyword ? tCommon("noMatch") : t("noPending")}
+                description={keyword ? undefined : t("noPendingHint")}
+              />
+            );
+          }}
+        </QueryState>
+      </Panel>
+    </PageColumns>
+  );
+}
+
+/** Every company, with its review, lock and size (ORG-3.1-02 and SYS-4.3-02, administrator side). */
+export function AdminOrganizationsPage() {
+  const tPages = useTranslations("pages");
+  const errorMessage = useApiErrorMessage();
+  const query = useAdminOrganizationsQuery();
+  const isMissing = isMissingEndpoint(query.error);
+  return (
     <>
-      <PageHeader title={tPages("organizations.title")} description={tPages("organizations.description")} />
-      <PageColumns aside={<OpenByNumber />}>
-        <Panel>
-          <PanelHeader
-            title={t("pending")}
-            count={query.data?.length}
-            actions={
-              (query.data?.length ?? 0) > 5 ? (
-                <SearchInput
-                  label={t("search")}
-                  placeholder={t("search")}
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                  className="w-60"
-                />
-              ) : undefined
-            }
-          />
-          <QueryState query={query} rows={4}>
-            {(companies) => {
-              const shown = companies.filter((item) => matchesText(keyword, item.name, item.taxCode, item.slug));
-              return shown.length ? (
-                <ItemList>
-                  {shown.map((company) => (
-                    <ItemRow
-                      key={company.id}
-                      media={<OrgLogo name={company.name} src={safeUrl(company.logoUrl)} size="sm" />}
-                      title={company.name}
-                      detail={[company.taxCode && t("taxCode", { code: company.taxCode }), company.address]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      href={`/admin/organizations/${company.id}`}
-                      trailing={<StatusBadge name="verifyStatus" value={company.verifyStatus} />}
-                    />
-                  ))}
-                </ItemList>
-              ) : (
-                <EmptyState
-                  title={keyword ? tCommon("noMatch") : t("noPending")}
-                  description={keyword ? undefined : t("noPendingHint")}
-                />
-              );
-            }}
-          </QueryState>
-        </Panel>
-      </PageColumns>
+      <PageHeader
+        title={tPages("organizations.title")}
+        description={tPages("organizations.description")}
+        actions={
+          query.data ? (
+            <Can permission="system.organization:manage">
+              <AddOrganizationDialog />
+            </Can>
+          ) : undefined
+        }
+      />
+      {isMissing ? (
+        <PendingOrganizations />
+      ) : (
+        <AdminOrganizationTable
+          organizations={query.data}
+          error={query.error ? errorMessage(query.error) : null}
+          onRetry={() => void query.refetch()}
+        />
+      )}
     </>
   );
 }

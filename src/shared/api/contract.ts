@@ -21,6 +21,28 @@ export type Company = {
   verifyNote: string | null;
 };
 
+/** File attached to a verification draft. */
+export type VerificationFile = { fileName: string; size: number; fileUrl: string; uploadedAt: string };
+
+/**
+ * What the company has filled in to be verified, saved step by step.
+ * Proposed: only the mock backend has it (`GET companies/me/verification`).
+ */
+export type VerificationDraft = {
+  companyId: number;
+  values: Record<string, string | boolean | undefined>;
+  /** Finished parts: legal, contact, about, documents. */
+  done: string[];
+  files: Partial<Record<"BUSINESS_REG" | "TRAVEL_LICENSE" | "OWNER_ID" | "LOGO", VerificationFile>>;
+  /** The owner chose to try the app before verifying. */
+  skipped: boolean;
+  savedAt: string | null;
+  submittedAt: string | null;
+  types: string[];
+  verifyStatus: string | null;
+  verifyNote: string | null;
+};
+
 export type CompanySetting = {
   id: number;
   kind: string;
@@ -162,6 +184,12 @@ export type Invitation = {
   token: string | null;
 };
 
+export type SaleOverview = {
+  status: "pending" | "active" | null;
+  company: string | null;
+  referral: string;
+  tours: { title: string; slug: string; date: string; available: number }[];
+};
 export type TourSummary = {
   id: number;
   slug: string;
@@ -185,6 +213,8 @@ export type TourDeparture = {
   capacity: number | null;
   seatsHeld: number | null;
   status: string;
+  /** Proposed: code of the group made from this departure. */
+  eventCode?: string | null;
 };
 
 export type TourDetail = {
@@ -345,6 +375,89 @@ export type Booking = {
   paidAt: string | null;
 };
 
+/*
+ * Proposed shapes, answered only by the mock backend until the real one has
+ * them (docs/api/backend-contract.md, "API đề xuất").
+ */
+
+/** A tour of the caller's company in any status, with how it is sold. */
+export type CompanyTour = TourSummary & {
+  code: string | null;
+  /** JOIN: scheduled departures; PRIVATE: quotes for private groups only; BOTH. */
+  pickup?: string | null;
+  description?: string | null;
+  saleMode: string;
+  minGroupSize: number | null;
+  referencePrice: number | null;
+  summary: string | null;
+  transport: string | null;
+  reviewNote: string | null;
+  updatedAt: string | null;
+  destinationNames: string[];
+  imageCount: number;
+  coverImage: string | null;
+};
+
+export type CompanyTourDetail = Omit<TourDetail, "tour"> & { tour: CompanyTour };
+
+/** A booking of the company with the tour and departure it is for. */
+export type CompanyBooking = Booking & {
+  departDate: string | null;
+  tourTitle: string | null;
+  tourCode: string | null;
+  tourSlug: string | null;
+  note: string | null;
+  cancelReason: string | null;
+  ticketedAt: string | null;
+  eventCode: string | null;
+};
+
+export type QuoteVersion = {
+  no: number;
+  sentAt: string;
+  /** PER_PERSON or TOTAL. */
+  pricing: string;
+  adultPrice: number | null;
+  childPrice: number | null;
+  totalAmount: number | null;
+  departDate: string;
+  validUntil: string;
+  depositPercent: number;
+  note: string | null;
+};
+
+/** A private group asking for a price on one tour. */
+export type QuoteRequest = {
+  id: number;
+  code: string;
+  tourId: number;
+  tourTitle: string | null;
+  tourCode: string | null;
+  tourSlug: string | null;
+  organization: string | null;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string | null;
+  adults: number;
+  children: number;
+  preferredDate: string;
+  flexDays: number;
+  pickup: string | null;
+  budgetPerPerson: number | null;
+  needsVat: boolean;
+  note: string | null;
+  /** NEW, QUOTED, ACCEPTED, DEPOSITED, DONE, LOST. */
+  status: string;
+  createdAt: string;
+  acceptedAt: string | null;
+  depositedAt: string | null;
+  doneAt: string | null;
+  lostAt: string | null;
+  lostReason: string | null;
+  eventCode: string | null;
+  versions: QuoteVersion[];
+};
+
 export type TravelCategory = {
   id: number;
   slug: string;
@@ -411,3 +524,122 @@ export type IdResponse = { id: number };
 
 /** Page of the public tour catalogue. `page` is 0-based, as the backend sends it. */
 export type TourPage = { items: TourSummary[]; page: number; size: number; totalItems: number; totalPages: number };
+
+/*
+ * System administration and the caller's own profile. Proposed: only the mock
+ * backend answers these (`admin/*`, `users/me`; docs/api/backend-contract.md).
+ */
+
+/** A company as administrators manage it. Its own profile stays in `Company`. */
+export type AdminOrganization = {
+  id: number;
+  name: string;
+  taxCode: string | null;
+  logoUrl: string | null;
+  verifyStatus: string | null;
+  /** ACTIVE or LOCKED, apart from verification. */
+  status: string;
+  lockReason: string | null;
+  smsQuota: number;
+  smsUsed: number;
+  createdAt: string | null;
+  ownerId: number | null;
+  ownerName: string | null;
+  ownerPhone: string | null;
+  members: number;
+  events: number;
+};
+
+export type AdminAccount = {
+  id: number;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  accountType: string;
+  companyId: number | null;
+  companyName: string | null;
+  orgRole: string | null;
+  status: string;
+  lockReason: string | null;
+  /** Events of a personal account; null for the other types. */
+  events: number | null;
+  createdAt: string | null;
+  lastLoginAt: string | null;
+};
+
+export type AdminEvent = {
+  id: number;
+  code: string;
+  name: string;
+  startAt: string | null;
+  endAt: string | null;
+  status: string;
+  participants: number;
+  companyId: number | null;
+  ownerUserId: number | null;
+  /** Company, or the person for a personal account. */
+  ownerName: string | null;
+};
+
+export type AuditEntry = {
+  id: number;
+  at: string;
+  /** Null when the system did it by itself. */
+  actorId: number | null;
+  actorName: string | null;
+  kind: string;
+  action: string;
+  detail: string | null;
+};
+
+export type AdminAccountDetail = AdminAccount & {
+  /** The caller's own account, which nobody may lock or demote by themselves. */
+  isSelf: boolean;
+  ownEvents: AdminEvent[];
+  activity: AuditEntry[];
+};
+
+export type SystemOverview = {
+  organizations: { total: number; active: number; pending: number };
+  accounts: { personal: number; members: number };
+  events: { open: number; live: number; checkInsToday: number };
+  sms: { used: number; quota: number };
+  pendingOrganizations: { id: number; name: string; taxCode: string | null; createdAt: string | null }[];
+  /** Phones that may not sign in for a while after too many wrong codes. */
+  loginLocks: { phone: string; lockedAt: string; attempts: number }[];
+  recentActivity: AuditEntry[];
+};
+
+export type SystemSettings = {
+  smsProvider: string;
+  smsBrandname: string;
+  smsMonthlyQuota: number;
+  smsUsed: number;
+  smsReminders: boolean;
+  otpTtlMinutes: number;
+  otpMaxAttempts: number;
+  otpLockMinutes: number;
+  personalOpenEvents: number;
+  organizationOpenEvents: number;
+  personalParticipants: number;
+  organizationParticipants: number;
+  /** Fixed for personal accounts. */
+  personalSms: number;
+  organizationSms: number;
+  defaultReminderMinutes: number;
+  updatedAt: string | null;
+};
+
+export type UserProfile = {
+  id: number;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  accountType: string;
+  orgRole: string | null;
+  companyName: string | null;
+  createdAt: string | null;
+};
+
+/** `developmentCode` comes from the mock backend only, in place of the SMS. */
+export type PhoneChallenge = { expiresInSeconds: number; developmentCode?: string | null };

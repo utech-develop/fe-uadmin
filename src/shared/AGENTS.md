@@ -2,17 +2,17 @@
 
 Chỉ import `src/shared`, `src/locales` và `src/mock-data` (riêng `auth/` và `api/identity.server.ts`). Không chứa nghiệp vụ của một feature cụ thể; chỉ chuyển code xuống đây khi ít nhất hai nơi cần.
 
-| Thư mục         | Nội dung                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui/`           | Component giao diện, `form/` field dùng chung, `data-table/`, `feedback/`                                                                                     |
-| `hooks/`        | `useListUrlState`, `useKeywordFilter`, `useAction`, `useFormSubmit`, `useEnumLabel`, `useNow`, `useUnsavedChanges`, `useDebouncedValue`, `useApiErrorMessage` |
-| `utils/`        | `cn`, `format` (ngày, tiền, chữ viết tắt tên, che dữ liệu cá nhân, tìm không dấu), `validation` (rule Zod đã dịch), `xlsx` (đọc, ghi Excel), `runBatch`       |
-| `config/`       | `env.server.ts` (biến môi trường), `csp.ts`, `site.ts` (tên app), `session-cookie.ts`, `ui-cookies.ts`                                                        |
-| `i18n/`         | routing ngôn ngữ, `Link`/`useRouter`/`redirect` giữ locale                                                                                                    |
-| `data/`         | Hook đọc dữ liệu nhiều màn cùng dùng: sự kiện, tour, công ty, nhân viên                                                                                       |
-| `shell/`        | Dữ liệu cho khung trang (số đếm, hoạt động)                                                                                                                   |
-| `providers/`    | Provider gốc: phiên, query client, tooltip, toast                                                                                                             |
-| `api/`, `auth/` | Xem `AGENTS.md` trong từng thư mục                                                                                                                            |
+| Thư mục         | Nội dung                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui/`           | Component giao diện, `form/` field dùng chung, `data-table/`, `feedback/`                                                                                                        |
+| `hooks/`        | `useListUrlState`, `useKeywordFilter`, `useAction`, `useFormSubmit`, `useEnumLabel`, `useNow`, `useUnsavedChanges`, `useDebouncedValue`, `useApiErrorMessage`, `useActiveInView` |
+| `utils/`        | `cn`, `format` (ngày, tiền, chữ viết tắt tên, che dữ liệu cá nhân, tìm không dấu), `validation` (rule Zod đã dịch), `xlsx` (đọc, ghi Excel), `runBatch`                          |
+| `config/`       | `env.server.ts` (biến môi trường), `csp.ts`, `site.ts` (tên app), `session-cookie.ts`, `ui-cookies.ts`                                                                           |
+| `i18n/`         | routing ngôn ngữ, `Link`/`useRouter`/`redirect` giữ locale                                                                                                                       |
+| `data/`         | Hook đọc dữ liệu nhiều màn cùng dùng: sự kiện, tour, công ty, nhân viên                                                                                                          |
+| `shell/`        | Dữ liệu cho khung trang (số đếm, hoạt động)                                                                                                                                      |
+| `providers/`    | Provider gốc: phiên, query client, tooltip, toast                                                                                                                                |
+| `api/`, `auth/` | Xem `AGENTS.md` trong từng thư mục                                                                                                                                               |
 
 - File `*.server.ts` có `import "server-only"`; chỉ import chúng từ Server Component, route handler hoặc file server khác.
 - Biến môi trường mới: thêm vào schema trong `config/env.server.ts` và `.env.example`. Client cần thì truyền giá trị công khai từ server qua props.
@@ -50,6 +50,7 @@ Tìm trong bảng trước khi tự viết class cho một khối giao diện. X
 | Trạng thái của bản ghi từ backend       | `StatusBadge` (`name` là nhóm trong `enums`)                                                     |
 | Ảnh tour, bài viết                      | `CoverImage` (có khung khi thiếu ảnh)                                                            |
 | **Sự kiện**                             |                                                                                                  |
+| Sự kiện đang diễn ra, còn mấy ngày      | `EventTimingBadge`                                                                               |
 | Tuyến điểm dừng theo chiều ngang        | `RouteProgress`                                                                                  |
 | Lịch trình theo ngày, chiều dọc         | `Itinerary`                                                                                      |
 | Mã QR điểm danh                         | `QrCode`                                                                                         |

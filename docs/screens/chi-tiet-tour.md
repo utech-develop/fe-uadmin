@@ -8,7 +8,9 @@ Xem một tour và quản lý các ngày đi.
 
 ## Luồng sử dụng
 
-Lịch khởi hành hiện giá người lớn, trẻ em, số chỗ đã giữ và trạng thái. Ngày mới lấy sẵn giá và số chỗ của ngày trước. Mỗi ngày có thể sửa, ngừng nhận khách hoặc huỷ; huỷ phải xác nhận.
+Đầu trang: mã, trạng thái, thông tin tóm tắt, nút Sửa tour, Tạm ẩn/Hiện lại, Sao chép link, Gửi duyệt (khi checklist phát hành đủ và doanh nghiệp đã xác minh); lời nhắc khi cần sửa, đang chờ duyệt hoặc tạm ẩn. Bốn tab có URL riêng: Thông tin (ảnh, lịch trình, dịch vụ, chính sách huỷ, checklist phát hành), Lịch khởi hành, Giữ chỗ, Yêu cầu báo giá.
+
+Lịch khởi hành hiện giá, thanh chỗ đã giữ, trạng thái chỗ (còn nhiều, sắp hết, đầy, đóng, huỷ) và đoàn (mở đoàn hoặc Tạo đoàn). Thêm được nhiều ngày một lần, kể cả "Thêm 4 tuần tiếp theo"; giá và số chỗ lấy từ ngày mở bán gần nhất. Ngày đã qua gom lại ở cuối. Mỗi ngày có thể sửa, đóng/mở bán hoặc huỷ; huỷ phải xác nhận.
 
 ## Nghiệm thu
 
@@ -19,6 +21,7 @@ Lịch khởi hành hiện giá người lớn, trẻ em, số chỗ đã giữ 
 - Thêm ngày đi không nhập ngày → báo lỗi.
 - Nhập đủ → ngày mới hiện trong bảng.
 - Huỷ ngày vừa thêm → trạng thái thành “Đã huỷ”.
+- Ngày 21/12/2026: tab Thông tin và Lịch khởi hành của `sa-pa-fansipan-3n2d` hiện đủ; thêm 5 ngày bằng "Thêm 4 tuần tiếp theo" thành công. Tab Giữ chỗ hiện số theo nhóm (121 giữ chỗ), tab Yêu cầu báo giá hiện 2 yêu cầu đang xử lý.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 

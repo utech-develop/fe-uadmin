@@ -3,18 +3,19 @@ import "server-only";
 import { hasPermission } from "@/shared/auth/permissions";
 import { getSessionToken } from "@/shared/auth/session.server";
 import type { CurrentUser } from "@/shared/auth/types";
-import { getServerEnv } from "@/shared/config/env.server";
+import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 
 import { ApiError, isApiError } from "./api-error";
 import { backendRequest } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
 import type { Booking, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
+import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
 
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Text ids are slugs and codes; everything else is a number. */
-const TEXT_PARAMS = new Set(["slug", "code"]);
+const TEXT_PARAMS = new Set(["slug", "code", "kind"]);
 
 const refuse = (status: number, code: string, message: string) => new ApiError({ status, code, message });
 const notFound = () => refuse(404, "NOT_FOUND", "Not found");
@@ -114,6 +115,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   const match = matchBffRule(request.method, segments);
   if (!match) throw notFound();
   const { rule, params } = match;
+  if (rule.path === "sales/me/demo-approval" && !usesMockAuth()) throw notFound();
   const permission = user.accountType === "admin" ? rule.admin : rule.user;
   if (!permission || !hasPermission(user, permission)) throw refuse(403, "FORBIDDEN", "Not allowed");
   const identity = session.backend ? { userId: Number(user.id), companyId: null } : backendIdentity(user);
@@ -154,12 +156,14 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     }
   }
 
-  if (rule.settlement) {
+  const useSamples = mayUseSamples(session);
+  if (rule.settlement && !(useSamples && isSampleRequest(params))) {
     const key = getServerEnv().BACKEND_SETTLEMENT_KEY;
     if (!key) throw refuse(503, "NO_SETTLEMENT_KEY", "BACKEND_SETTLEMENT_KEY is not set");
     headers["X-Settlement-Key"] = key;
   }
-  return backendRequest({ method: rule.method, path, query, body, form, headers });
+  const send = () => backendRequest({ method: rule.method, path, query, body, form, headers });
+  return useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send();
 }
 
 /**

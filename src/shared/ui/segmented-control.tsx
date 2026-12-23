@@ -2,11 +2,12 @@
 
 import type { ReactNode } from "react";
 
+import { useActiveInView } from "@/shared/hooks/use-active-in-view";
 import { cn } from "@/shared/utils/cn";
 
 export type SegmentOption<T extends string> = { value: T; label: ReactNode; count?: number };
 
-/** Two to five exclusive views of the same data: "Tất cả 84 · Có mặt 71 · Chưa 13". */
+/** Two to six exclusive views of the same data: "Tất cả 84 · Có mặt 71 · Chưa 13". Scrolls sideways on a phone. */
 export function SegmentedControl<T extends string>({
   label,
   options,
@@ -21,11 +22,19 @@ export function SegmentedControl<T extends string>({
   onValueChange: (value: T) => void;
   className?: string;
 }) {
+  const ref = useActiveInView<HTMLDivElement>(
+    [value, ...options.map((option) => option.count ?? "")].join(),
+    "[aria-pressed=true]",
+  );
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
-      className={cn("inline-flex w-fit flex-wrap gap-0.5 rounded-md bg-muted p-0.5", className)}
+      className={cn(
+        "inline-flex w-fit max-w-full [scrollbar-width:none] gap-0.5 overflow-x-auto rounded-md bg-muted p-0.5",
+        className,
+      )}
     >
       {options.map((option) => (
         <button
@@ -33,7 +42,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onValueChange(option.value)}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-sm px-3 text-[13px] text-foreground-soft hover:text-foreground aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--border)]"
+          className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-sm px-3 text-[13px] whitespace-nowrap text-foreground-soft outline-offset-[-2px]! hover:text-foreground aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--border)]"
         >
           {option.label}
           {option.count !== undefined ? (

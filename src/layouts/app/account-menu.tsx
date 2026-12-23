@@ -1,6 +1,6 @@
 "use client";
 
-import { FlagIcon, KeyRoundIcon, LanguagesIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { CreditCardIcon, FlagIcon, KeyRoundIcon, LanguagesIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
@@ -41,7 +41,8 @@ function LanguageItems() {
   );
 }
 
-export function AccountMenu({ user }: { user: CurrentUser }) {
+export function AccountMenu({ user, locked }: { user: CurrentUser; locked: boolean }) {
+  const nav = useTranslations("nav");
   const t = useTranslations("shell");
   const locale = useLocale();
   const detail = [user.organization?.name, user.orgRole ? t(`role_${user.orgRole}`) : null].filter(Boolean).join(" · ");
@@ -69,7 +70,7 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             {t("accountProfile")}
           </Link>
         </DropdownMenuItem>
-        {canAccessPath(user, "/organization/profile") ? (
+        {!locked && canAccessPath(user, "/organization/profile") ? (
           <DropdownMenuItem asChild>
             <Link href="/organization/profile">
               <FlagIcon aria-hidden="true" />
@@ -77,6 +78,14 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             </Link>
           </DropdownMenuItem>
         ) : null}
+        {!locked && canAccessPath(user, "/organization/billing") && (
+          <DropdownMenuItem asChild>
+            <Link href="/organization/billing">
+              <CreditCardIcon aria-hidden="true" />
+              {nav("billing")}
+            </Link>
+          </DropdownMenuItem>
+        )}
         {user.canChangePassword && (
           <DropdownMenuItem asChild>
             <Link href="/account/change-password">

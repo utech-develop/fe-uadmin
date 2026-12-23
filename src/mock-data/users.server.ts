@@ -8,11 +8,13 @@ export type MockUser = {
   id: string;
   /** Id this account uses in the backend. `BACKEND_USER_IDS` overrides it. */
   backendUserId: number;
+  /** Company of this account in the backend, when it is not the sample company. */
+  backendCompanyId?: number;
   username: string;
   password: string;
   name: string;
   email: string;
-  accountType: "admin" | "org" | "personal";
+  accountType: "admin" | "org" | "personal" | "sale";
   organization: { id: string; name: string } | null;
   orgRole: "owner" | "manager" | "operator" | "guide" | null;
   permissions: string[];
@@ -75,10 +77,28 @@ export const MOCK_COMPANY_ID = 1;
 
 const XANH_TRAVEL = { id: "o1", name: "Công ty Du lịch Xanh Travel" };
 
+/** A sign-up waiting for its phone to be confirmed. */
+export type PendingSignup = {
+  kind: "org" | "sale";
+  invite: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  companyName: string;
+  companyTypes: string[];
+  code: string;
+  expiresAt: number;
+  attempts: number;
+};
+
 type UserStore = {
   users: MockUser[];
   /** reset token → user id */
   resetTokens: Map<string, string>;
+  /** phone → sign-up waiting for its code */
+  signups: Map<string, PendingSignup>;
+  /** one-time sign-in token issued right after sign-up → user id */
+  signinTokens: Map<string, { userId: string; expiresAt: number }>;
 };
 
 function createStore(): UserStore {
@@ -146,16 +166,53 @@ function createStore(): UserStore {
         accountType: "personal",
         permissions: PERSONAL,
       },
+      {
+        // Signed up yesterday and has not verified the company yet (mock-api/verification.mjs).
+        ...org,
+        id: "u5",
+        backendUserId: 7,
+        backendCompanyId: 3,
+        username: "newcompany",
+        name: "Phạm Thu Hà",
+        email: "ha.pham@example.com",
+        organization: { id: "o3", name: "Sen Vàng Travel" },
+        orgRole: "owner",
+        permissions: OWNER,
+      },
     ],
     resetTokens: new Map(),
+    signups: new Map(),
+    signinTokens: new Map(),
   };
 }
 
 // On globalThis so the auth route and server actions share one copy, and a
 // changed password survives hot reload. It resets when the server restarts.
-const globalForUsers = globalThis as unknown as { __mockUsers?: UserStore };
+const globalForUsers = globalThis as unknown as { __mockUsersV2?: UserStore };
 
-export const mockUserStore: UserStore = (globalForUsers.__mockUsers ??= createStore());
+export const mockUserStore: UserStore = (globalForUsers.__mockUsersV2 ??= createStore());
+
+/** Adds a sales partner or company owner. The password is random: they sign in with a one-time token. */
+export function addSignedUpUser(
+  signup: PendingSignup,
+  backend: { userId: number; companyId: number | null },
+): MockUser {
+  const user: MockUser = {
+    id: `u${backend.userId}`,
+    backendUserId: backend.userId,
+    backendCompanyId: backend.companyId ?? undefined,
+    username: signup.phone,
+    password: crypto.randomUUID(),
+    name: signup.fullName,
+    email: signup.email,
+    accountType: signup.kind,
+    organization: signup.kind === "org" ? { id: "o" + backend.companyId, name: signup.companyName } : null,
+    orgRole: signup.kind === "org" ? "owner" : null,
+    permissions: signup.kind === "org" ? OWNER : ["overview:read", "sale:read"],
+  };
+  mockUserStore.users.push(user);
+  return user;
+}
 
 /** Usernames for the hint on the login page. */
 export const MOCK_USERNAMES = mockUserStore.users.map((user) => user.username);

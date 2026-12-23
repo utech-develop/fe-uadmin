@@ -20,14 +20,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá nhân và quản trị hệ thống: sự kiện, điểm danh, thông báo, nhân sự. Website công khai là repo fe-ucms. Cài đặt, biến môi trường, triển khai, giả định: `README.md`.
 
-Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Quản trị tài khoản, nhật ký, cài đặt hệ thống và tổng quan hệ thống còn là trang chờ vì backend chưa có API. Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
+Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Hồ sơ cá nhân và khu quản trị hệ thống (tổng quan, tài khoản, sự kiện, nhật ký, cài đặt) dùng API đề xuất, hiện chỉ backend giả lập trả lời. Khi backend thật trả 404, khu quản trị hiện dữ liệu mẫu ở dev và staging (ADR 0013). Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
 `src/app`, `src/features`, `src/layouts`, `src/shared`, `src/shared/api`, `src/shared/auth`, `src/mock-data`.
 
 ## Lệnh
 
 - `pnpm dev` (cổng 3001, gọi `API_BASE_URL`), `pnpm dev:mock` (kèm backend giả lập ở cổng 4010, có sẵn dữ liệu), `pnpm build`. Tài khoản mẫu trong `README.md`.
 - `pnpm lint` | `pnpm typecheck` | `pnpm format`
-- Xong việc khi `pnpm lint && pnpm typecheck` đều qua và đã thử lại màn hình trên trình duyệt. Dự án chủ ý không có unit test hay E2E.
+- Xong việc khi `pnpm lint && pnpm typecheck` đều qua và đã thử lại màn hình trên Claude in Chrome. Dự án chủ ý không có unit test hay E2E.
+- Khi test chức năng, dùng Claude in Chrome (Chrome thật của người dùng), không dùng trình duyệt tích hợp hay bản sao dự án. Test trực tiếp trên app đang chạy ở <http://localhost:3001>. Nếu cần đăng nhập, dừng lại nhờ người dùng tự đăng nhập, chờ họ báo xong rồi test tiếp trên chính phiên đó.
 
 ## Quy tắc chung
 

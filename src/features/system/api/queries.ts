@@ -1,0 +1,29 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { systemKeys } from "@/shared/data/system";
+import { useAction } from "@/shared/hooks/use-action";
+
+import type { AccountInput, SettingsInput } from "../types/system";
+import { systemApi, type AccountStatusInput } from "./system-api";
+
+const invalidate = [systemKeys.all];
+
+export const useOverviewQuery = () => useQuery({ queryKey: systemKeys.overview, queryFn: systemApi.overview });
+export const useAccountsQuery = () => useQuery({ queryKey: systemKeys.accounts, queryFn: systemApi.accounts });
+export const useAccountQuery = (id: number) =>
+  useQuery({ queryKey: systemKeys.account(id), queryFn: () => systemApi.account(id) });
+export const useAuditLogQuery = () => useQuery({ queryKey: systemKeys.auditLog, queryFn: systemApi.auditLog });
+export const useSystemSettingsQuery = () => useQuery({ queryKey: systemKeys.settings, queryFn: systemApi.settings });
+
+export const useAddAccount = () =>
+  useAction({ invalidate, mutationFn: (values: AccountInput) => systemApi.addAccount(values) });
+export const useSetAccountStatus = (id: number) =>
+  useAction({ invalidate, mutationFn: (input: AccountStatusInput) => systemApi.setAccountStatus(id, input) });
+export const useSetAccountType = (id: number) =>
+  useAction({ invalidate, mutationFn: (type: "ADMIN" | "PERSONAL") => systemApi.setAccountType(id, type) });
+export const useResendInvitation = (id: number) =>
+  useAction({ invalidate, mutationFn: () => systemApi.resendInvitation(id) });
+export const useSaveSettings = () =>
+  useAction({ invalidate, mutationFn: (values: SettingsInput) => systemApi.saveSettings(values) });

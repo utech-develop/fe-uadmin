@@ -2,12 +2,14 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Booking, TourDetail, TourSummary } from "@/shared/api/contract";
+import type { Booking, CompanyTourDetail, TourDetail, TourSummary } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
-import { tourKeys } from "@/shared/data/tours";
+import { eventKeys } from "@/shared/data/events";
+import { salesKeys, toCompanyTour, tourKeys } from "@/shared/data/tours";
 import { useAction } from "@/shared/hooks/use-action";
 
 import type { BookingStatusChange, DepartureInput, GuideInput, LookupInput } from "../types/tours";
+import type { QuoteInput, QuoteOutcome } from "../types/sales";
 import { toursApi } from "./tours-api";
 
 const guideKeys = { all: ["guides"] as const, categories: ["guides", "categories"] as const };
@@ -37,17 +39,27 @@ export function useRecentTours() {
   return { recent: data ?? [], put, setSummary };
 }
 
-/** A published tour from the backend, or a draft saved during this visit. */
+/**
+ * Any tour of the company with how it is sold. Where the backend cannot
+ * return a draft, falls back to a draft saved during this visit.
+ */
 export function useTourDetail(slug: string) {
   const { recent } = useRecentTours();
-  const draft = recent.find((item) => item.tour.slug === slug);
   const query = useQuery({
-    queryKey: tourKeys.detail(slug),
-    queryFn: () => toursApi.detail(slug),
-    enabled: !draft,
+    queryKey: tourKeys.companyDetail(slug),
+    queryFn: () => toursApi.companyDetail(slug),
     retry: false,
   });
-  return { ...query, data: draft ?? query.data, error: draft ? null : query.error, isDraft: Boolean(draft) };
+  const saved = recent.find((item) => item.tour.slug === slug);
+  const draft: CompanyTourDetail | undefined = saved ? { ...saved, tour: toCompanyTour(saved.tour) } : undefined;
+  const useDraft = draft !== undefined && !query.data;
+  return {
+    ...query,
+    data: useDraft ? draft : query.data,
+    error: useDraft ? null : query.error,
+    isPending: useDraft ? false : query.isPending,
+    isDraft: useDraft,
+  };
 }
 
 export function useSubmitTour() {
@@ -58,7 +70,7 @@ export function useSubmitTour() {
       setSummary(tour);
       return tour;
     },
-    invalidate: [tourKeys.catalogue],
+    invalidate: [tourKeys.all],
   });
 }
 
@@ -75,14 +87,14 @@ export const useSaveDeparture = (tourId: number) =>
       input.id === undefined
         ? toursApi.addDeparture(tourId, input.values)
         : toursApi.updateDeparture(tourId, input.id, input.values),
-    invalidate: [tourKeys.departures(tourId), tourKeys.catalogue],
+    invalidate: [tourKeys.all],
   });
 
 export const useSetDepartureStatus = (tourId: number) =>
   useAction({
     mutationFn: (input: { id: number; status: DepartureStatus }) =>
       toursApi.setDepartureStatus(tourId, input.id, input.status),
-    invalidate: [tourKeys.departures(tourId), tourKeys.catalogue],
+    invalidate: [tourKeys.all],
   });
 
 /** Bookings looked up during this visit; the backend has no list of a company's bookings. */
@@ -128,3 +140,42 @@ export const useSaveGuide = () =>
     mutationFn: (input: { id?: number; values: GuideInput }) => toursApi.saveGuide(input.values, input.id),
     invalidate: [guideKeys.all],
   });
+
+export const useSetTourVisibility = () =>
+  useAction({
+    mutationFn: (input: { tourId: number; hidden: boolean }) => toursApi.setVisibility(input.tourId, input.hidden),
+    invalidate: [tourKeys.all],
+  });
+
+export const useDepartureGroup = (tourId: number) =>
+  useAction({
+    mutationFn: (departureId: number) => toursApi.departureGroup(tourId, departureId),
+    invalidate: [tourKeys.all, eventKeys.all],
+  });
+
+/** Every change to a booking moves seats, so departures and dashboards reload too. */
+export const useBookingStatus = () =>
+  useAction({
+    mutationFn: (input: { booking: Booking; status: BookingStatusChange; reason?: string }) =>
+      toursApi.setBookingStatus(input.booking, input.status, input.reason ?? ""),
+    invalidate: [tourKeys.all, salesKeys.bookings],
+  });
+
+export const useTicketBooking = () =>
+  useAction({ mutationFn: toursApi.ticketBooking, invalidate: [tourKeys.all, salesKeys.bookings, eventKeys.all] });
+
+export const useSendQuote = (quoteId: number) =>
+  useAction({
+    mutationFn: (input: QuoteInput) => toursApi.sendQuote(quoteId, input),
+    invalidate: [salesKeys.quotes],
+  });
+
+export const useQuoteStatus = (quoteId: number) =>
+  useAction({
+    mutationFn: (input: { outcome: QuoteOutcome; reason?: string }) =>
+      toursApi.setQuoteStatus(quoteId, input.outcome, input.reason),
+    invalidate: [salesKeys.quotes],
+  });
+
+export const useQuoteGroup = (quoteId: number) =>
+  useAction({ mutationFn: () => toursApi.quoteGroup(quoteId), invalidate: [salesKeys.quotes, eventKeys.all] });
