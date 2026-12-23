@@ -4,4 +4,6 @@ export const siteConfig = {
   shortName: "Ovenote",
   defaultTimeZone: "Asia/Ho_Chi_Minh",
   currency: "VND",
+  /** Public travel portal where published tours are listed. */
+  portalUrl: "https://unou.vn",
 } as const;

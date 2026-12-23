@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { ApiError } from "@/shared/api/api-error";
+import type { VerificationDraft } from "@/shared/api/contract";
 import { api } from "@/shared/api/client";
 import type { Company, CompanySetting, Employee, LeaveRequest, Schedule, Subscription } from "@/shared/api/contract";
 import type { SettingKind } from "@/shared/api/enums";
@@ -99,3 +101,21 @@ export function settingName(settings: CompanySetting[] | undefined, id: number |
 
 /** Papers approved by an administrator. Only then may a company publish tours. */
 export const isVerified = (status: string | null | undefined) => status === "VERIFIED" || status === "APPROVED";
+
+export const needsVerification = (status: string | null | undefined) =>
+  status === "UNVERIFIED" || status === "PENDING" || status === "REJECTED" || !status;
+export const verificationKey = [...companyKeys.all, "verification"] as const;
+/** Draft of the caller's company; null when the backend has no verification API. */
+export const useVerificationQuery = (enabled = true) =>
+  useQuery({
+    queryKey: verificationKey,
+    queryFn: async () => {
+      try {
+        return await api.get<VerificationDraft>("companies/me/verification");
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    enabled,
+  });

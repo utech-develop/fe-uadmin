@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useNow } from "@/shared/hooks/use-now";
 import { Button } from "@/shared/ui/button";
 import { CoverImage } from "@/shared/ui/cover-image";
+import { EventTimingBadge } from "@/shared/ui/event-timing-badge";
 import { QueryState } from "@/shared/ui/feedback/query-state";
 import { Field, FieldLabel } from "@/shared/ui/field";
 import { FormDialog } from "@/shared/ui/form/form-dialog";
@@ -22,6 +24,7 @@ const FAILED = { data: undefined, error: new Error("sample"), refetch: () => voi
 export function WorkflowSection() {
   const [form, setForm] = useState(false);
   const [reason, setReason] = useState(false);
+  const now = useNow();
   return (
     <Showcase id="workflow" title="Luồng thao tác">
       <Sample name="FormDialog, ReasonDialog, ImportDialog" className="flex-row flex-wrap items-center">
@@ -76,6 +79,12 @@ export function WorkflowSection() {
         <StatusBadge name="taskStatus" value="DOING" />
         <StatusBadge name="taskStatus" value="DONE" />
         <StatusBadge name="bookingStatus" value="CONFIRMED" />
+      </Sample>
+      <Sample name="EventTimingBadge" className="flex-row flex-wrap items-center">
+        {[-3, 0, 1, 5].map((days) => {
+          const at = (offset: number) => new Date(now + (days * 24 + offset) * 3_600_000).toISOString();
+          return <EventTimingBadge key={days} event={{ status: "ACTIVE", startAt: at(-1), endAt: at(1) }} now={now} />;
+        })}
       </Sample>
       <Sample name="QueryState: đang tải, lỗi">
         <QueryState query={NOTHING_YET} rows={2}>

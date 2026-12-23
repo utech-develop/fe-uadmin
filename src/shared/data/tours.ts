@@ -1,11 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
+import { ApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/client";
-import type { Destination, TourDeparture, TourPage, TourSummary, TravelCategory } from "@/shared/api/contract";
+import type {
+  Company,
+  CompanyBooking,
+  CompanyTour,
+  Destination,
+  QuoteRequest,
+  TourDeparture,
+  TourPage,
+  TourSummary,
+  TravelCategory,
+} from "@/shared/api/contract";
 
-import { usePermission } from "@/shared/auth/use-permission";
+import type { KnownPermission } from "@/shared/auth/types";
+import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
 
 import { useCompanyQuery } from "./company";
 
@@ -16,6 +28,9 @@ export const tourKeys = {
   recent: ["tours", "recent"] as const,
   detail: (slug: string) => ["tours", "detail", slug] as const,
   departures: (tourId: number) => ["tours", "departures", tourId] as const,
+  /** Proposed endpoint: every tour of the company, drafts included. */
+  company: ["tours", "company"] as const,
+  companyDetail: (slug: string) => ["tours", "company", slug] as const,
   categories: ["tours", "categories"] as const,
   destinations: ["destinations"] as const,
 };
@@ -57,6 +72,24 @@ export function useTourDeparturesQuery(tourId: number | undefined) {
   });
 }
 
+const departuresOptions = (tourId: number) => ({
+  queryKey: tourKeys.departures(tourId),
+  queryFn: () => api.get<TourDeparture[]>(`tours/${tourId}/departures`),
+});
+
+/** Departures of several tours at once, by tour id; tours still loading are missing from the map. */
+export function useDeparturesOf(tourIds: number[]) {
+  return useQueries({
+    queries: tourIds.map(departuresOptions),
+    combine: (results) => ({
+      byTour: new Map(
+        results.flatMap((result, index) => (result.data ? [[tourIds[index], result.data] as const] : [])),
+      ),
+      isPending: results.some((result) => result.isPending),
+    }),
+  });
+}
+
 export function useTourCategoriesQuery() {
   return useQuery({
     queryKey: tourKeys.categories,
@@ -70,5 +103,62 @@ export function useDestinationsQuery() {
     queryKey: tourKeys.destinations,
     queryFn: () => api.get<Destination[]>("destinations"),
     staleTime: 10 * 60_000,
+  });
+}
+
+/** Bookings and quotes change together with departures, so their keys sit under `tourKeys.all` too. */
+export const salesKeys = {
+  bookings: ["tours", "sales", "bookings"] as const,
+  quotes: ["tours", "sales", "quotes"] as const,
+};
+
+const isMissing = (error: unknown) => error instanceof ApiError && error.isNotFound;
+
+/** What the real backend can say about a tour, until it lists the company's own tours. */
+export const toCompanyTour = (tour: TourSummary): CompanyTour => ({
+  ...tour,
+  ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
+  ...{ transport: null, reviewNote: null, updatedAt: null, destinationNames: [], imageCount: 0, coverImage: null },
+});
+
+async function readCompanyTours(): Promise<CompanyTour[]> {
+  try {
+    return await api.get<CompanyTour[]>("tours/companies/me");
+  } catch (error) {
+    if (!isMissing(error)) throw error;
+    const [catalogue, company] = await Promise.all([readCatalogue(), api.get<Company>("companies/me")]);
+    return catalogue.filter((tour) => tour.companyId === company.id).map(toCompanyTour);
+  }
+}
+
+/** Company screens only: personal accounts have no company to read. */
+function useForCompany(permission: KnownPermission) {
+  const isAllowed = usePermission(permission);
+  return useCurrentUser().user?.accountType === "org" && isAllowed;
+}
+
+/** Every tour of the caller's company. Falls back to its published tours where the backend has no such list. */
+export function useCompanyToursQuery() {
+  const enabled = useForCompany("tour:read");
+  return useQuery({ queryKey: tourKeys.company, queryFn: readCompanyTours, enabled });
+}
+
+export function useCompanyBookingsQuery() {
+  const enabled = useForCompany("booking:manage");
+  return useQuery({
+    queryKey: salesKeys.bookings,
+    queryFn: () => api.get<CompanyBooking[]>("bookings/companies/me"),
+    enabled,
+    retry: (count, error) => !isMissing(error) && count < 2,
+  });
+}
+
+export function useQuotesQuery() {
+  const enabled = useForCompany("booking:manage");
+  return useQuery({
+    queryKey: salesKeys.quotes,
+    queryFn: () => api.get<QuoteRequest[]>("quotes/companies/me"),
+    enabled,
+    retry: (count, error) => !isMissing(error) && count < 2,
   });
 }

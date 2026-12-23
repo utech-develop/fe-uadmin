@@ -1,5 +1,5 @@
 /** Counters shown next to menu items. */
-export type BadgeKey = "notifications" | "attendance" | "organizations";
+export type BadgeKey = "notifications" | "attendance" | "organizations" | "bookings" | "quotes";
 
 export type ShellActivity = {
   id: string;
