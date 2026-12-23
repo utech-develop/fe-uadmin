@@ -172,16 +172,6 @@ export function EventParticipantsPage() {
   return (
     <>
       <Toolbar>
-        <SegmentedControl
-          label={t("filterPeople")}
-          options={SHOW.map((value) => ({
-            value: value as string,
-            label: value ? t(`people_${value}`) : tCommon("all"),
-            count: groups[value].length,
-          }))}
-          value={show}
-          onValueChange={(value) => setFilters({ show: value })}
-        />
         <SearchInput
           label={t("searchPerson")}
           placeholder={t("searchPersonPlaceholder")}
@@ -234,6 +224,16 @@ export function EventParticipantsPage() {
           {addButtons}
         </ToolbarActions>
       </Toolbar>
+      <SegmentedControl
+        label={t("filterPeople")}
+        options={SHOW.map((value) => ({
+          value: value as string,
+          label: value ? t(`people_${value}`) : tCommon("all"),
+          count: groups[value].length,
+        }))}
+        value={show}
+        onValueChange={(value) => setFilters({ show: value })}
+      />
       <DataTable
         caption={t("tabParticipants")}
         columns={columns}

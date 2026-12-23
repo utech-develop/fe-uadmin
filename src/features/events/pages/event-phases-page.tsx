@@ -1,10 +1,12 @@
 "use client";
 
-import { ListPlusIcon, PlusIcon, UserPlusIcon } from "lucide-react";
+import { LayoutListIcon, ListPlusIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import type { EventTask } from "@/shared/api/contract";
-import { usePermission } from "@/shared/auth/use-permission";
+import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
 import { settingName, useEmployeesQuery, useSettingsQuery } from "@/shared/data/company";
 import { Person } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
@@ -14,13 +16,17 @@ import { EmptyState } from "@/shared/ui/feedback/states";
 import { ItemList } from "@/shared/ui/item-list";
 import { PageColumns } from "@/shared/ui/page-columns";
 import { Panel, PanelHeader } from "@/shared/ui/panel";
+import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { StackedBar } from "@/shared/ui/stacked-bar";
-import { todayIso, formatDate } from "@/shared/utils/format";
+import { addDays, dayKey, formatDate, todayIso } from "@/shared/utils/format";
 
-import { useMembersQuery, usePhasesQuery, useSetTaskStatus, useTasksQuery } from "../api/queries";
+import { useAddPhase, useMembersQuery, usePhasesQuery, useSetTaskStatus, useTasksQuery } from "../api/queries";
 import { useEvent } from "../components/event-layout";
 import { MemberDialog, PhaseDialog, TaskDialog } from "../components/task-dialogs";
 import { isTaskLate, TaskRow } from "../components/task-row";
+
+const FILTERS = ["all", "me", "unassigned", "late"] as const;
+type Filter = (typeof FILTERS)[number];
 
 /** Phases of the preparation, the tasks in each and the team. */
 export function EventPhasesPage() {
@@ -33,6 +39,9 @@ export function EventPhasesPage() {
   const employees = useEmployeesQuery();
   const settings = useSettingsQuery();
   const setStatus = useSetTaskStatus(event.id);
+  const createPhase = useAddPhase(event.id);
+  const { user } = useCurrentUser();
+  const [filter, setFilter] = useState<Filter>("all");
 
   const phases = [...(phasesQuery.data ?? [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   const tasks = tasksQuery.data ?? [];
@@ -41,10 +50,44 @@ export function EventPhasesPage() {
   const lateCount = tasks.filter((task) => isTaskLate(task, now)).length;
   const today = todayIso();
 
+  // The session does not carry the employee id; the e-mail is what both records share.
+  const email = user?.email?.toLowerCase();
+  const me = email ? employees.data?.find((person) => person.email?.toLowerCase() === email) : undefined;
+  const passes = (task: EventTask, by: Filter) =>
+    by === "all" ||
+    (by === "me" && me !== undefined && task.assigneeId === me.id) ||
+    (by === "unassigned" && task.assigneeId === null) ||
+    (by === "late" && isTaskLate(task, now));
+
   const groups = [
     ...phases.map((phase) => ({ phase, list: tasks.filter((task) => task.phaseId === phase.id) })),
     { phase: null, list: tasks.filter((task) => !phases.some((phase) => phase.id === task.phaseId)) },
   ].filter(({ phase, list }) => phase || list.length);
+  const shownGroups =
+    filter === "all"
+      ? groups
+      : groups
+          .map((group) => ({ ...group, list: group.list.filter((task) => passes(task, filter)) }))
+          .filter(({ list }) => list.length);
+
+  /** Preparation, the days themselves and wrap-up, dated around the event. */
+  async function addTemplate() {
+    const start = event.startAt ? dayKey(event.startAt) : today;
+    const end = event.endAt ? dayKey(event.endAt) : start;
+    const plan = [
+      { name: t("template_before"), startDate: addDays(start, -7), endDate: start },
+      { name: t("template_during"), startDate: start, endDate: end },
+      { name: t("template_after"), startDate: end, endDate: addDays(end, 3) },
+    ];
+    try {
+      for (const [index, phase] of plan.entries()) {
+        await createPhase.run({ values: { ...phase, description: "" }, sortOrder: index + 1 });
+      }
+      toast.success(t("templateAdded"));
+    } catch {
+      // `run` has shown why; phases already saved stay and the rest can be added by hand.
+    }
+  }
 
   const byDue = (a: EventTask, b: EventTask) =>
     Number(a.status === "DONE") - Number(b.status === "DONE") || (a.dueAt ?? "~").localeCompare(b.dueAt ?? "~");
@@ -61,6 +104,13 @@ export function EventPhasesPage() {
       }
     />
   ) : null;
+  const templateButton =
+    canEdit && phasesQuery.data && !phases.length ? (
+      <Button variant="outline" disabled={createPhase.isPending} onClick={() => void addTemplate()}>
+        <LayoutListIcon aria-hidden="true" />
+        {t("templateUse")}
+      </Button>
+    ) : null;
   const addTask = (phaseId = "", small = false) =>
     canEdit ? (
       <TaskDialog
@@ -125,6 +175,7 @@ export function EventPhasesPage() {
           badges={lateCount ? <Badge variant="destructive">{t("lateCount", { count: lateCount })}</Badge> : undefined}
           actions={
             <>
+              {groups.length ? templateButton : null}
               {addPhase}
               {groups.length ? addTask() : null}
             </>
@@ -143,10 +194,22 @@ export function EventPhasesPage() {
           </div>
         ) : null}
       </Panel>
+      {tasks.length ? (
+        <SegmentedControl
+          label={t("filterTasks")}
+          value={filter}
+          onValueChange={setFilter}
+          options={FILTERS.filter((value) => value !== "me" || me).map((value) => ({
+            value,
+            label: t(`tasks_${value}`),
+            count: tasks.filter((task) => passes(task, value)).length,
+          }))}
+        />
+      ) : null}
       <QueryState<unknown> query={phasesQuery.error ? phasesQuery : tasksQuery} rows={5}>
         {() =>
-          groups.length ? (
-            groups.map(({ phase, list }) => {
+          shownGroups.length ? (
+            shownGroups.map(({ phase, list }) => {
               const isCurrent = Boolean(
                 phase?.startDate && phase.startDate <= today && (phase.endDate ?? "9999") >= today,
               );
@@ -184,9 +247,31 @@ export function EventPhasesPage() {
                 </Panel>
               );
             })
+          ) : groups.length ? (
+            <Panel>
+              <EmptyState
+                title={t("noTasksMatch")}
+                action={
+                  <Button variant="outline" onClick={() => setFilter("all")}>
+                    {t("showAllTasks")}
+                  </Button>
+                }
+              />
+            </Panel>
           ) : (
             <Panel>
-              <EmptyState title={t("noPhases")} description={t("noPhasesHint")} action={addTask()} />
+              <EmptyState
+                title={t("noPhases")}
+                description={t("noPhasesHint")}
+                action={
+                  canEdit ? (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {templateButton}
+                      {addTask()}
+                    </div>
+                  ) : undefined
+                }
+              />
             </Panel>
           )
         }

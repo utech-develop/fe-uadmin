@@ -29,7 +29,7 @@ import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { StackedBar } from "@/shared/ui/stacked-bar";
 import { StatGroup } from "@/shared/ui/stat-group";
 import { Toolbar } from "@/shared/ui/toolbar";
-import { daysFromToday } from "@/shared/utils/format";
+import { dayKey, daysFromToday, todayIso } from "@/shared/utils/format";
 import { downloadXlsx } from "@/shared/utils/xlsx";
 
 import { tasksOptions } from "../api/queries";
@@ -40,6 +40,16 @@ const RANGES = ["30", "90", "365"] as const;
 type Range = (typeof RANGES)[number];
 /** Below this share of people present or on time a bar is called out. */
 const WEAK_RATE = 85;
+const MONTHS = 6;
+
+/** `YYYY-MM` of this month and the ones before it, oldest first. */
+function recentMonths(today: string): string[] {
+  const [year, month] = today.split("-").map(Number);
+  return Array.from({ length: MONTHS }, (_, index) =>
+    new Date(Date.UTC(year, month - MONTHS + index, 1)).toISOString().slice(0, 7),
+  );
+}
+
 const percent = (part: number, total: number) => (total ? Math.round((part / total) * 1000) / 10 : 0);
 
 /** Attendance, stops where people are late, and workload, over the events that started in the chosen period. */
@@ -115,6 +125,28 @@ export function StatsPage() {
     .sort((a, b) => b.total - a.total);
   const peopleTotal = ids.reduce((all, id) => all + (people.byEvent.get(id)?.length ?? 0), 0);
   const lateTasks = tasks.filter((task) => isTaskLate(task, now)).length;
+  const started = (query.data ?? []).filter((event) => ["live", "done"].includes(eventTiming(event, now)));
+  const perMonth = recentMonths(todayIso()).map((month) => ({
+    month,
+    count: started.filter((event) => event.startAt !== null && dayKey(event.startAt).startsWith(month)).length,
+  }));
+  const monthPanel = (
+    <Panel>
+      <PanelHeader title={t("eventsByMonth")} description={t("eventsByMonthHint", { count: MONTHS })} />
+      <PanelBody>
+        <BarList
+          label={t("eventsByMonth")}
+          max={Math.max(1, ...perMonth.map((row) => row.count))}
+          bars={perMonth.map(({ month, count }) => ({
+            id: month,
+            label: t("monthOf", { month: month.slice(5), year: month.slice(0, 4) }),
+            value: count,
+            valueText: t("eventCount", { count }),
+          }))}
+        />
+      </PanelBody>
+    </Panel>
+  );
   const isLoading = ids.length > 0 && (stops.isPending || people.isPending || stats.isPending);
 
   return (
@@ -154,9 +186,12 @@ export function StatsPage() {
       <QueryState query={isLoading ? { ...query, data: undefined } : query} rows={6}>
         {() =>
           events.length === 0 ? (
-            <Panel>
-              <EmptyState title={t("statsEmpty")} description={t("statsEmptyHint")} />
-            </Panel>
+            <>
+              <Panel>
+                <EmptyState title={t("statsEmpty")} description={t("statsEmptyHint")} />
+              </Panel>
+              {monthPanel}
+            </>
           ) : (
             <>
               <StatGroup
@@ -284,6 +319,7 @@ export function StatsPage() {
                     )}
                   </PanelBody>
                 </Panel>
+                {monthPanel}
               </PageColumns>
             </>
           )
