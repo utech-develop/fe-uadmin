@@ -30,6 +30,7 @@ export async function requestOtp(phone: string) {
           : undefined,
     };
   } catch (error) {
+    if (isApiError(error) && error.status === 404) return { error: "unknownPhone" } as const;
     if (isApiError(error) && error.status === 429) return { error: "tooMany" } as const;
     return { error: "sendFailed" } as const;
   }

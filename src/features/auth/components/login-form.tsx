@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { useNow } from "@/shared/hooks/use-now";
+import { Link } from "@/shared/i18n/navigation";
 import { Button } from "@/shared/ui/button";
 import { Callout } from "@/shared/ui/callout";
 import { FieldGroup } from "@/shared/ui/field";
@@ -17,12 +18,14 @@ import { maskPhone } from "@/shared/utils/format";
 import { rules } from "@/shared/utils/validation";
 
 import { requestOtp } from "../api/request-otp";
+import { keepSignupPhone } from "./signup-phone";
 import { useLogin } from "./use-login";
 
 const OTP_TOAST_ID = "admin-development-otp";
 
 type Challenge = { phone: string; expiresAt: number; resendAt: number };
-type LoginError = "invalidPhone" | "tooMany" | "sendFailed" | "invalidCode" | "sessionExpired" | "unavailable";
+type LoginError =
+  "unknownPhone" | "invalidPhone" | "tooMany" | "sendFailed" | "invalidCode" | "sessionExpired" | "unavailable";
 
 export function LoginForm({ mock }: { mock: boolean }) {
   const t = useTranslations("auth.login");
@@ -100,7 +103,19 @@ export function LoginForm({ mock }: { mock: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       {error && (
-        <Callout role="alert" tone="destructive">
+        <Callout
+          role="alert"
+          tone="destructive"
+          action={
+            error === "unknownPhone" ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/register" onClick={() => keepSignupPhone(phoneForm.getValues("phone"))}>
+                  {t("registerPhone")}
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        >
           {t(error)}
         </Callout>
       )}

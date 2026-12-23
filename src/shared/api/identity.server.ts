@@ -21,6 +21,7 @@ export function backendIdentity(user: CurrentUser): BackendIdentity | null {
   );
   return {
     userId: overrides.get(account.username) ?? account.backendUserId,
-    companyId: user.accountType === "org" ? (env.BACKEND_COMPANY_ID ?? MOCK_COMPANY_ID) : null,
+    companyId:
+      user.accountType === "org" ? (account.backendCompanyId ?? env.BACKEND_COMPANY_ID ?? MOCK_COMPANY_ID) : null,
   };
 }

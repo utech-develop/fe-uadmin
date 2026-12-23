@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
+import { Callout } from "@/shared/ui/callout";
+import { LinkTabs } from "@/shared/ui/link-tabs";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel, PanelBody } from "@/shared/ui/panel";
 
@@ -9,6 +11,7 @@ import { ForgotPasswordForm } from "../components/forgot-password-form";
 import { DemoLoginForm } from "../components/demo-login-form";
 import { LoginForm } from "../components/login-form";
 import { ResetPasswordForm } from "../components/reset-password-form";
+import { SignupForm } from "../components/signup-form";
 
 function CardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -19,10 +22,24 @@ function CardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   );
 }
 
+async function AuthTabs() {
+  const t = await getTranslations("auth.signup");
+  return (
+    <LinkTabs
+      label={t("tabsLabel")}
+      tabs={[
+        { href: "/login", label: t("tabLogin") },
+        { href: "/register", label: t("tabRegister") },
+      ]}
+    />
+  );
+}
+
 export async function LoginPage({ hint }: { hint?: ReactNode }) {
   const t = await getTranslations("auth.login");
   return (
     <>
+      <AuthTabs />
       <CardHeader title={t("title")} subtitle={t("subtitle")} />
       <Suspense>
         <LoginForm mock={Boolean(hint)} />
@@ -36,6 +53,24 @@ export async function LoginPage({ hint }: { hint?: ReactNode }) {
           </Suspense>
         </details>
       ) : null}
+    </>
+  );
+}
+
+/** Company sign-up. `available` is false while only the mock accounts can sign up. */
+export async function RegisterPage({ available }: { available: boolean }) {
+  const t = await getTranslations("auth.signup");
+  return (
+    <>
+      <AuthTabs />
+      <CardHeader title={t("title")} subtitle={t("subtitle")} />
+      {available ? (
+        <Suspense>
+          <SignupForm />
+        </Suspense>
+      ) : (
+        <Callout tone="info">{t("unavailable")}</Callout>
+      )}
     </>
   );
 }

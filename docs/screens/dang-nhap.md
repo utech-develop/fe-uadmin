@@ -8,6 +8,7 @@ Khách mở `/login` trực tiếp hoặc qua liên kết nội bộ cần xác 
 
 ## Nghiệm thu
 
+- Banner dùng ảnh Mã Pí Lèng. Trên desktop ảnh nằm bên trái biểu mẫu; dưới 901px ảnh nằm phía trên. Biểu tượng và tên Ovenote hiển thị trực tiếp trên ảnh. Phần giới thiệu có nền riêng để dễ đọc.
 - Sai định dạng số hoặc mã hiển thị lỗi tại ô nhập. Mã sai giữ người dùng tại bước xác minh.
 - Ở dev và staging, khi backend trả `developmentCode` gồm 6 chữ số, toast hiển thị mã cho người dùng nhập. Toast báo gửi mã thành công dùng nền trắng, biểu tượng và thanh thời gian xanh lá. Người dùng nhập mã vào ô OTP. Gửi lại cập nhật toast với mã mới.
 - Gửi lại thành công xoá mã đang nhập và bắt đầu thời hạn mới. Đổi số đưa người dùng về bước đầu.

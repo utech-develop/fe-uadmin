@@ -1,7 +1,8 @@
-import { pageMetadata, PlaceholderPage } from "@/layouts";
+import { ProfilePage } from "@/features/auth";
+import { pageMetadata } from "@/layouts";
 
 export const generateMetadata = () => pageMetadata("accountProfile");
 
 export default function Page() {
-  return <PlaceholderPage page="accountProfile" />;
+  return <ProfilePage />;
 }
