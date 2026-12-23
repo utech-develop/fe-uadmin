@@ -68,7 +68,8 @@ export function createSeed() {
   ].map(([code, fullName, accessRole, status, department, position], index) => ({
     ...{ id: index + 1, companyId: 1, code, fullName, accessRole, status },
     phone: `090000010${index + 1}`,
-    email: `${code.toLowerCase()}@example.com`,
+    // The first four are the demo accounts, so "my tasks" finds them.
+    email: `${["owner", "manager", "operator", "guide"][index] ?? code.toLowerCase()}@example.com`,
     departmentId: setting("DEPARTMENT", department),
     positionId: setting("POSITION", position),
   }));
@@ -323,6 +324,7 @@ export function createSeed() {
   const requests = [
     [5, "LEAVE", at(9, "08:00"), at(10, "17:30"), "Việc gia đình", "PENDING"],
     [7, "CORRECTION", at(-1, "08:00"), at(-1, "17:30"), "Quên chấm ra, về lúc 17:35", "PENDING"],
+    [5, "LEAVE", at(3, "08:00"), at(4, "17:30"), "Khám sức khoẻ", "APPROVED"],
     [3, "LATE", at(-3, "08:00"), at(-3, "09:00"), "Xe hỏng giữa đường", "APPROVED"],
   ].map(([employeeId, kind, fromAt, toAt, reason, status]) =>
     row({ employeeId, kind, fromAt, toAt, reason, status, approveNote: null }),

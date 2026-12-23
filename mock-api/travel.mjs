@@ -1,4 +1,5 @@
 import { conflict, dateTimes, fail, find, need, newId, now, oneOf, paged, pick } from "./http.mjs";
+import { recountSeats } from "./workspace.mjs";
 
 /** OpenAPI group `travel-admin` and the catalogue reads the admin app needs. */
 export function travelRoutes(db) {
@@ -20,6 +21,8 @@ export function travelRoutes(db) {
     if (db.tours.some((tour) => tour.slug === body.slug && tour !== current)) conflict();
     return {
       ...pick(body, "slug", "title", "durationDays", "durationNights", "departFrom", "transport", "cancelPolicy"),
+      ...pick(body, "description", "pickup", "saleMode", "minGroupSize", "referencePrice", "summary"),
+      updatedAt: now(),
       categoryName: db.tourCategories.find((item) => item.id === body.categoryId)?.name ?? null,
       companyId: Number(companyId),
     };
@@ -126,7 +129,11 @@ export function travelRoutes(db) {
       tour.status = body.approved ? "PUBLISHED" : "REJECTED";
       return tourSummary(tour);
     },
-    "GET tours/:id/departures": ({ id }) => db.departures.filter((item) => item.tourId === Number(id)),
+    // `eventCode` is a proposal (docs/api/backend-contract.md): the group made from this departure.
+    "GET tours/:id/departures": ({ id }) =>
+      db.departures
+        .filter((item) => item.tourId === Number(id))
+        .map((item) => ({ ...item, eventCode: db.events.find((row) => row.departureId === item.id)?.code ?? null })),
     "POST tours/:id/departures": ({ id, body }) => {
       find(db.tours, id, "Tour");
       const departure = { id: newId(), tourId: Number(id), ...departureBody(body), seatsHeld: 0, status: "OPEN" };
@@ -169,8 +176,13 @@ export function travelRoutes(db) {
       const booking = db.bookings.find((item) => item.code === code) ?? fail(404, "Booking not found");
       if (booking.status === "CANCELLED") fail(422, "Booking status cannot change");
       booking.status = body.status;
-      if (body.status === "CONFIRMED") booking.confirmedAt = now();
+      if (body.status === "CONFIRMED") {
+        booking.confirmedAt = now();
+        booking.holdExpiresAt = new Date(Date.now() + 86_400_000).toISOString();
+      }
       if (body.status === "PAID") booking.paidAt = now();
+      if (body.status === "CANCELLED") booking.cancelReason = body.reason ?? null;
+      recountSeats(db);
       return booking;
     },
 

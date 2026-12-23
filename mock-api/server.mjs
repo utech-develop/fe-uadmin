@@ -3,16 +3,14 @@
  *
  * It answers the endpoints of `src/shared/api/bff-rules.ts` with the shapes,
  * value lists and error format of the real service, and keeps changes in
- * memory until it stops. Like the real one it does not list tour drafts or
- * bookings. All people and numbers are invented.
+ * memory until it stops. `workspace.mjs` adds the endpoints the prototype
+ * needs and the real one lacks (own tours, bookings, quotes), and
+ * `system.mjs` those of the administrator screens; they are proposals. All people and numbers are invented.
  */
 import { createServer } from "node:http";
 
-import { adminAuthRoutes } from "./admin-auth.mjs";
 import { Problem } from "./http.mjs";
-import { organizationRoutes } from "./organization.mjs";
-import { createSeed } from "./seed.mjs";
-import { travelRoutes } from "./travel.mjs";
+import { createMockBackend } from "./router.mjs";
 
 const PREFIX = "/api/v1/";
 const TITLES = {
@@ -22,27 +20,7 @@ const TITLES = {
   422: "Business rule violation",
 };
 
-const db = createSeed();
-const table = Object.entries({ ...adminAuthRoutes(), ...travelRoutes(db), ...organizationRoutes(db) }).map(
-  ([key, handler]) => {
-    const [method, path] = key.split(" ");
-    return { method, parts: path.split("/"), handler };
-  },
-);
-
-function match(method, segments) {
-  for (const { method: wanted, parts, handler } of table) {
-    if (wanted !== method || parts.length !== segments.length) continue;
-    const params = {};
-    const fits = parts.every((part, index) => {
-      if (!part.startsWith(":")) return part === segments[index];
-      params[part.slice(1)] = decodeURIComponent(segments[index]);
-      return true;
-    });
-    if (fits) return { handler, params };
-  }
-  return null;
-}
+const backend = createMockBackend();
 
 async function readBody(request) {
   const chunks = [];
@@ -54,7 +32,10 @@ async function readBody(request) {
 function uploadedFile(buffer, type) {
   const boundary = /boundary=(?:"([^"]+)"|(\S+))/.exec(type).slice(1).find(Boolean);
   const start = buffer.indexOf("\r\n\r\n") + 4;
-  return buffer.subarray(start, buffer.indexOf(`\r\n--${boundary}`, start));
+  const file = buffer.subarray(start, buffer.indexOf(`\r\n--${boundary}`, start));
+  // The part header carries the original name; handlers that need it read `file.filename`.
+  file.filename = /filename="([^"]*)"/.exec(buffer.subarray(0, start).toString("utf8"))?.[1] ?? "file";
+  return file;
 }
 
 export function startMockApi(port) {
@@ -67,15 +48,14 @@ export function startMockApi(port) {
       response.end(JSON.stringify(data));
     };
     try {
-      const found = url.pathname.startsWith(PREFIX)
-        ? match(request.method, url.pathname.slice(PREFIX.length).split("/"))
-        : null;
-      if (!found) return send(404, { title: TITLES[404], status: 404, detail: "No static resource" });
+      const path = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) : null;
+      if (path === null || !backend.match(request.method, path))
+        return send(404, { title: TITLES[404], status: 404, detail: "No static resource" });
       const raw = await readBody(request);
       const type = request.headers["content-type"] ?? "";
       const body = type.includes("json") && raw.length ? JSON.parse(raw) : {};
       const file = type.startsWith("multipart/") ? uploadedFile(raw, type) : undefined;
-      send(200, found.handler({ ...found.params, query: url.searchParams, body, file, request }) ?? null);
+      send(200, backend.answer({ method: request.method, path, query: url.searchParams, body, file, request }));
     } catch (error) {
       if (!(error instanceof Problem)) console.error(error);
       const { status = 500, detail, errors } = error;

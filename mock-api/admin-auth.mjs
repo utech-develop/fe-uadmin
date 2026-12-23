@@ -1,13 +1,14 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { fail } from "./http.mjs";
 
-export function adminAuthRoutes() {
-  const account = { id: 1, phone: "0900000001", fullName: "Quản trị mẫu", accountType: "ADMIN" };
+/** Signs in the first sample account, with the name and phone it has now. */
+export function adminAuthRoutes(db) {
+  const account = db.accounts[0];
   const sessions = new Map();
   let challenge;
   return {
     "POST auth/admin/otp": ({ body }) => {
-      if (body.phone !== account.phone) fail(400, "Số điện thoại mẫu không hợp lệ");
+      if (body.phone !== account.phone) fail(404, "Số điện thoại chưa có tài khoản");
       const code = String(randomInt(1000000)).padStart(6, "0");
       challenge = { code, expiresAt: Date.now() + 120000 };
       return { expiresInSeconds: 120, developmentCode: code };
