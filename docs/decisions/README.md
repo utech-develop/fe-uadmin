@@ -2,20 +2,21 @@
 
 Mỗi file ghi một quyết định: vì sao chọn, đổi lại thì mất gì, khi nào nên xem lại. Đọc file liên quan trước khi đề xuất "sửa" những chỗ trông như sai.
 
-| #                                           | Quyết định                                                    | Trạng thái             |
-| ------------------------------------------- | ------------------------------------------------------------- | ---------------------- |
-| [0001](0001-next-auth-v4.md)                | Dùng next-auth v4 thay vì Auth.js v5, cookie có tiền tố riêng | Đã chấp nhận           |
-| [0002](0002-nonce-csp-dynamic-rendering.md) | CSP dùng nonce, render động, chưa bật Cache Components        | Đã chấp nhận           |
-| [0003](0003-proxy-next-intl-headers.md)     | `proxy.ts` gọi next-intl với request gốc rồi chèn header      | Đã chấp nhận           |
-| [0004](0004-eslint9-typescript6.md)         | Giữ ESLint 9 và TypeScript 6                                  | Đã chấp nhận           |
-| [0005](0005-feature-boundaries.md)          | Chia theo feature, lint chặn import chéo                      | Đã chấp nhận           |
-| [0006](0006-locale-routing.md)              | Tiếng Việt không tiền tố URL, tiếng Anh `/en`                 | Đã chấp nhận           |
-| [0007](0007-mock-data.md)                   | Dùng dữ liệu mẫu trực tiếp, production từ chối tài khoản mẫu  | Thay một phần bởi 0009 |
-| [0008](0008-one-app-two-areas.md)           | Một app cho hai khu vực, một bảng quyền                       | Đã chấp nhận           |
-| [0009](0009-backend-through-bff.md)         | Gọi backend thật qua BFF, server điền định danh               | Đã chấp nhận           |
-| [0010](0010-admin-auth.md)                  | Xác thực quản trị qua backend                                 | Đã chấp nhận           |
-| [0011](0011-admin-otp.md)                   | Xác minh quản trị bằng OTP qua SMS                            | Đã chấp nhận           |
-| [0012](0012-development-otp.md)             | Hiện mã thử nghiệm do backend cấp ở dev và staging            | Đã chấp nhận           |
+| #                                           | Quyết định                                                            | Trạng thái             |
+| ------------------------------------------- | --------------------------------------------------------------------- | ---------------------- |
+| [0001](0001-next-auth-v4.md)                | Dùng next-auth v4 thay vì Auth.js v5, cookie có tiền tố riêng         | Đã chấp nhận           |
+| [0002](0002-nonce-csp-dynamic-rendering.md) | CSP dùng nonce, render động, chưa bật Cache Components                | Đã chấp nhận           |
+| [0003](0003-proxy-next-intl-headers.md)     | `proxy.ts` gọi next-intl với request gốc rồi chèn header              | Đã chấp nhận           |
+| [0004](0004-eslint9-typescript6.md)         | Giữ ESLint 9 và TypeScript 6                                          | Đã chấp nhận           |
+| [0005](0005-feature-boundaries.md)          | Chia theo feature, lint chặn import chéo                              | Đã chấp nhận           |
+| [0006](0006-locale-routing.md)              | Tiếng Việt không tiền tố URL, tiếng Anh `/en`                         | Đã chấp nhận           |
+| [0007](0007-mock-data.md)                   | Dùng dữ liệu mẫu trực tiếp, production từ chối tài khoản mẫu          | Thay một phần bởi 0009 |
+| [0008](0008-one-app-two-areas.md)           | Một app cho hai khu vực, một bảng quyền                               | Đã chấp nhận           |
+| [0009](0009-backend-through-bff.md)         | Gọi backend thật qua BFF, server điền định danh                       | Đã chấp nhận           |
+| [0010](0010-admin-auth.md)                  | Xác thực quản trị qua backend                                         | Đã chấp nhận           |
+| [0011](0011-admin-otp.md)                   | Xác minh quản trị bằng OTP qua SMS                                    | Đã chấp nhận           |
+| [0012](0012-development-otp.md)             | Hiện mã thử nghiệm do backend cấp ở dev và staging                    | Đã chấp nhận           |
+| [0013](0013-du-lieu-mau-khu-quan-tri.md)    | Dữ liệu mẫu cho khu quản trị ở dev và staging khi backend chưa có API | Đã chấp nhận           |
 
 Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0010 thay phần đăng nhập mặc định của 0007 và giữ tài khoản mẫu cho backend local. ADR 0001 đến 0008 ghi ngày 15/12/2026, 0009 ghi ngày 17/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
 
