@@ -241,10 +241,6 @@
     "title": "People",
     "description": "Staff, timesheets and assignments of your organisation."
   },
-  "placeholder": {
-    "title": "This screen is not built yet",
-    "description": "Its layout, menu item and permissions are ready. The content will follow the specification."
-  },
   "auth": {
     "art": {
       "artTitle": "Is everyone in your group here?",

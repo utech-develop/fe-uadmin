@@ -241,10 +241,6 @@
     "title": "Quản lý nhân sự",
     "description": "Nhân viên, bảng công và lịch phân công của doanh nghiệp."
   },
-  "placeholder": {
-    "title": "Màn hình đang chờ dựng",
-    "description": "Layout, menu và phân quyền của trang này đã sẵn sàng. Nội dung sẽ được bổ sung theo đặc tả."
-  },
   "auth": {
     "art": {
       "artTitle": "Đoàn của bạn đã đủ người chưa?",

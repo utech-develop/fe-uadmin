@@ -1,27 +1,37 @@
 # Tổng quan hệ thống
 
-Xem số liệu tổ chức, tài khoản và sự kiện toàn hệ thống.
+Xem số liệu tổ chức, tài khoản, sự kiện, SMS và việc cần xử lý.
 
-| Route hoặc phạm vi | Người dùng và quyền  | Hiện trạng |
-| ------------------ | -------------------- | ---------- |
-| `/admin`           | system.overview:read | Trang chờ  |
+| Route hoặc phạm vi | Người dùng và quyền  | Hiện trạng  |
+| ------------------ | -------------------- | ----------- |
+| `/admin`           | system.overview:read | API đề xuất |
 
 ## Luồng sử dụng
 
-Mở từ mục tương ứng trong menu hoặc bằng URL trực tiếp khi đủ quyền.
-
-`PageHeader` hiển thị tiêu đề và mô tả theo locale. `PlaceholderPage` hiển thị `Panel` và `EmptyState` báo đang xây dựng. Chuỗi lấy từ `src/locales/vi.json` và `src/locales/en.json`. Vùng nghiệp vụ chưa gọi API, chưa có dữ liệu bản ghi hay thao tác lưu. Khối dự kiến trong thiết kế gồm `StatGroup`, `ItemList`, biểu đồ cột (2).
+Bốn chỉ số: tổ chức, tài khoản cá nhân, sự kiện đang mở, SMS tháng này. Ba chỉ số đầu mở danh sách tương ứng. Bên dưới là 6 hoạt động gần nhất và khối “Cần xử lý” gồm hồ sơ chờ duyệt, SMS từ 80% hạn mức, số điện thoại bị khoá tạm vì nhập sai OTP.
 
 ## Nghiệm thu
 
 [SYS-4.3-01](../requirements/unou-system-features.md#sys-4.3-01)
 
-Phiên đủ quyền → mở `/admin` → thấy tiêu đề và nội dung đang xây dựng. Phiên thiếu quyền → nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+Đã kiểm thử ngày 22/12/2026 trên trình duyệt với backend giả lập:
 
-Kịch bản theo yêu cầu sản phẩm, chưa kiểm thử:
+- Mở `/admin` → thấy đủ bốn chỉ số, hoạt động gần đây và ba việc cần xử lý.
+- Màn 375px không tràn ngang; bản tiếng Anh hiện đủ chuỗi.
+- Giả lập API trả 404 → hiện lời báo chưa dùng được.
 
-- SYS-4.3-01 — Quản trị viên mở tổng quan → thấy số liệu toàn hệ thống.
+Đã kiểm thử ngày 22/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật, dữ liệu mẫu:
 
-## Căn cứ và phần cần chốt
+- Mở `/admin` → bốn chỉ số (11 tổ chức, 6 cá nhân, 11 sự kiện, SMS 82%), 6 hoạt động gần đây, 3 việc cần xử lý kèm mã số thuế và số tin đã dùng.
+- Mở `/en/admin` → hiện bản tiếng Anh.
 
-Đã đối chiếu mã nguồn. [Mã nguồn](<../../src/app/[locale]/(app)/admin/page.tsx>). Tham chiếu thiết kế ghi trong repo: `#quan-tri`. Cần xác nhận chỉ số và kỳ tổng hợp toàn hệ thống. [Đánh giá prototype](../danh-gia-prototype.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+## Giới hạn và phần cần chốt
+
+- API là đề xuất. Ở dev và staging, backend trả 404 thì BFF trả dữ liệu mẫu ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)). Ở production màn hiện “Màn này chưa dùng được”.
+- Cần chốt định nghĩa “sự kiện đang mở” và mốc tính lượt điểm danh trong ngày.
+
+## Căn cứ
+
+[Mã nguồn](../../src/features/system/pages/overview-page.tsx). Tham chiếu prototype: `#quan-tri`. [Hợp đồng backend](../api/backend-contract.md#api-đề-xuất) · [Độ phủ FE](../requirements/fe-coverage.md).
