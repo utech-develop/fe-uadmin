@@ -1,6 +1,6 @@
 # Chi tiết tổ chức
 
-Duyệt giấy tờ, xem gói, nhân viên, thanh toán và hoá đơn của một doanh nghiệp.
+Duyệt giấy tờ, khoá hoặc mở, đổi hạn mức SMS, xem gói, nhân viên, sự kiện, thanh toán và hoá đơn của một doanh nghiệp.
 
 | Route hoặc phạm vi          | Người dùng và quyền                                            | Hiện trạng |
 | --------------------------- | -------------------------------------------------------------- | ---------- |
@@ -8,7 +8,7 @@ Duyệt giấy tờ, xem gói, nhân viên, thanh toán và hoá đơn của m�
 
 ## Luồng sử dụng
 
-Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối phải nêu lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
+Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối và khoá phải nêu lý do. Tổ chức đang khoá có khung cảnh báo kèm lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
 
 ## Nghiệm thu
 
@@ -20,11 +20,23 @@ Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối phải nê
 - Từ chối không nhập lý do → bị chặn; có lý do → lưu được.
 - Ghi nhận thanh toán và thêm số hoá đơn VAT.
 
+Đã kiểm thử ngày 22/12/2026 trên trình duyệt với backend giả lập:
+
+- Mở tổ chức đang khoá → thấy lý do và nút mở khoá.
+- Khoá không nhập lý do → bị chặn; có lý do → hiện “Đã khoá”; mở khoá → về trạng thái cũ.
+- Đổi hạn mức SMS → số trong khung thông tin đổi theo, có dòng trong nhật ký.
+
+Đã kiểm thử ngày 22/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật, dữ liệu mẫu:
+
+- Xác minh tổ chức mẫu đang chờ → “Đã xác minh”, giấy tờ thành “Đã duyệt”, chấm báo trên menu mất.
+- Đổi hạn mức SMS từ 10.000 thành 3.000 → thẻ thông tin và số còn lại đổi theo.
+- Khoá tổ chức có lý do → hiện “Đã khoá”, lý do và nút “Mở khoá”.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
 ## Giới hạn và phần cần chốt
 
-- Backend chưa có API khoá hoặc mở doanh nghiệp.
+- Khoá, mở khoá, đổi hạn mức SMS và danh sách sự kiện dùng API đề xuất. Backend trả 404 thì các phần này ẩn đi. Tổ chức mẫu (mã từ 900.000.000) có đủ các phần ở dev và staging ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)).
 
 ## Căn cứ
 

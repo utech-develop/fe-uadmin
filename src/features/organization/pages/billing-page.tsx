@@ -103,7 +103,7 @@ function SmsPanel({ onBuy }: { onBuy: (quantity: number) => void }) {
       <PanelHeader title={t("buySms")} description={t("buySmsHint")} />
       <PanelBody>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-          <ChipGroup label={t("smsPacks")}>
+          <ChipGroup label={t("smsPacks")} className="min-h-10 items-center">
             {SMS_PACKS.map((pack) => (
               <Chip key={pack} selected={quantity === pack} onClick={() => setText(String(pack))}>
                 {t("messages", { count: pack })}

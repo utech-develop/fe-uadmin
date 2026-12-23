@@ -3,3 +3,5 @@ export { AdminOrganizationsPage } from "./pages/admin-list-page";
 export { BillingPage } from "./pages/billing-page";
 export { ProfilePage } from "./pages/profile-page";
 export { SettingsPage } from "./pages/settings-page";
+export { VerificationGate } from "./pages/verification-home";
+export { VerificationPage } from "./pages/verification-page";

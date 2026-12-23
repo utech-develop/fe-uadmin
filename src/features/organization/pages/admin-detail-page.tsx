@@ -6,12 +6,15 @@ import { useState } from "react";
 
 import type { Company, Invoice, Payment } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
+import { isMissingEndpoint, useAdminEventsQuery } from "@/shared/data/system";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
+import { useNow } from "@/shared/hooks/use-now";
 import { InitialsAvatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Callout } from "@/shared/ui/callout";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { DescriptionList } from "@/shared/ui/description-list";
+import { EventTimingBadge } from "@/shared/ui/event-timing-badge";
 import { QueryState } from "@/shared/ui/feedback/query-state";
 import { EmptyState } from "@/shared/ui/feedback/states";
 import { ReasonDialog } from "@/shared/ui/form/reason-dialog";
@@ -22,10 +25,12 @@ import { PageColumns } from "@/shared/ui/page-columns";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel, PanelBody, PanelHeader } from "@/shared/ui/panel";
 import { PhoneLink } from "@/shared/ui/phone-link";
+import { ProgressBar } from "@/shared/ui/progress-bar";
 import { StatusBadge } from "@/shared/ui/status-badge";
-import { maskPhone } from "@/shared/utils/format";
+import { formatDate, maskPhone } from "@/shared/utils/format";
 
 import {
+  useAdminStateQuery,
   useCompanyOf,
   useDocumentsQuery,
   useEmployeesOf,
@@ -34,6 +39,7 @@ import {
   useVerifyCompany,
 } from "../api/queries";
 import { InvoiceDialog, SettleDialog } from "../components/admin-billing-dialogs";
+import { LockOrganizationButton, SmsQuotaDialog } from "../components/admin-organization-dialogs";
 import { InvoicesPanel, PaymentsPanel } from "../components/billing-tables";
 import { DocumentsPanel } from "../components/documents-panel";
 import { SubscriptionPanel } from "../components/subscription-panel";
@@ -140,6 +146,57 @@ function EmployeesPanel({ company }: { company: number }) {
   );
 }
 
+function EventsPanel({ company }: { company: number }) {
+  const t = useTranslations("adminCompany");
+  const now = useNow();
+  const query = useAdminEventsQuery();
+  const [limit, setLimit] = useState(PAGE);
+  const canRead = usePermission("system.event:read");
+  // Older backends have no list of events across companies.
+  if (!canRead || isMissingEndpoint(query.error)) return null;
+  const events = (query.data ?? [])
+    .filter((item) => item.companyId === company)
+    .sort((a, b) => (b.startAt ?? "").localeCompare(a.startAt ?? ""));
+  return (
+    <Panel>
+      <PanelHeader title={t("events")} count={query.data ? events.length : undefined} />
+      <QueryState query={query}>
+        {() =>
+          events.length ? (
+            <>
+              <ItemList>
+                {events.slice(0, limit).map((event) => (
+                  <ItemRow
+                    key={event.id}
+                    title={event.name}
+                    detail={[
+                      event.code,
+                      formatDate(event.startAt),
+                      t("participantCount", { count: event.participants }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    trailing={<EventTimingBadge event={event} now={now} />}
+                  />
+                ))}
+              </ItemList>
+              {events.length > PAGE ? (
+                <LoadMore
+                  shown={Math.min(limit, events.length)}
+                  total={events.length}
+                  onLoadMore={() => setLimit(limit + PAGE)}
+                />
+              ) : null}
+            </>
+          ) : (
+            <EmptyState title={t("noEvents")} />
+          )
+        }
+      </QueryState>
+    </Panel>
+  );
+}
+
 function BillingPanels({ company }: { company: number }) {
   const t = useTranslations("adminCompany");
   const [settling, setSettling] = useState<Payment | null>(null);
@@ -194,15 +251,29 @@ function CompanyBody({ company }: { company: Company }) {
   const tPages = useTranslations("pages");
   const canReview = usePermission("system.organization:manage");
   const canBill = usePermission("system.billing:manage");
+  // Undefined while loading and with a backend that cannot lock companies yet.
+  const { data: state } = useAdminStateQuery(company.id);
+  const isLocked = state?.status === "LOCKED";
   return (
     <>
       <PageHeader
         breadcrumb={[{ label: tPages("organizations.title"), href: "/admin/organizations" }, { label: company.name }]}
         media={<OrgLogo name={company.name} src={safeUrl(company.logoUrl)} size="sm" />}
         title={company.name}
-        badges={<StatusBadge name="verifyStatus" value={company.verifyStatus} />}
+        badges={
+          <>
+            <StatusBadge name="verifyStatus" value={company.verifyStatus} />
+            {isLocked ? <StatusBadge name="accountStatus" value="LOCKED" /> : null}
+          </>
+        }
         description={t("companyNumber", { id: company.id })}
+        actions={canReview && state ? <LockOrganizationButton organization={state} /> : undefined}
       />
+      {isLocked ? (
+        <Callout tone="destructive" title={t("isLocked")}>
+          {t("isLockedHint", { reason: state.lockReason ?? "—" })}
+        </Callout>
+      ) : null}
       {canReview && company.verifyStatus === "PENDING" ? <ReviewPanel company={company} /> : null}
       {company.verifyStatus === "REJECTED" && company.verifyNote ? (
         <Callout tone="destructive" title={t("rejectedNote")}>
@@ -224,8 +295,31 @@ function CompanyBody({ company }: { company: Company }) {
                     },
                     { label: t("email"), value: <span className="break-all">{company.email || "—"}</span> },
                     { label: t("address"), value: company.address || "—" },
+                    ...(state?.createdAt ? [{ label: t("registered"), value: formatDate(state.createdAt) }] : []),
                   ]}
                 />
+                {state ? (
+                  <div className="flex flex-col gap-2 border-t pt-4">
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">{t("smsQuota")}</span>
+                      <span className="tabular-nums">
+                        {t("smsUsage", { used: state.smsUsed, quota: state.smsQuota })}
+                      </span>
+                    </div>
+                    <ProgressBar
+                      value={state.smsUsed}
+                      max={state.smsQuota}
+                      label={t("smsQuota")}
+                      valueText={t("smsUsage", { used: state.smsUsed, quota: state.smsQuota })}
+                      tone={state.smsUsed >= state.smsQuota * 0.8 ? "warning" : "primary"}
+                    />
+                    {canReview ? (
+                      <div className="mt-1">
+                        <SmsQuotaDialog organization={state} />
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 {company.description ? (
                   <p className="border-t pt-4 whitespace-pre-line text-foreground-soft">{company.description}</p>
                 ) : null}
@@ -237,6 +331,7 @@ function CompanyBody({ company }: { company: Company }) {
         <DocumentsPanel company={company.id} />
         <UsagePanel company={company.id} />
         <EmployeesPanel company={company.id} />
+        <EventsPanel company={company.id} />
       </PageColumns>
       {canBill ? <BillingPanels company={company.id} /> : null}
     </>
