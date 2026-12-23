@@ -6,8 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { ApiError } from "@/shared/api/api-error";
 import type { Booking } from "@/shared/api/contract";
-import { usePublishedToursQuery, useTourDeparturesQuery } from "@/shared/data/tours";
+import { useCompanyBookingsQuery, usePublishedToursQuery, useTourDeparturesQuery } from "@/shared/data/tours";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
 import { useNow } from "@/shared/hooks/use-now";
 import { Button } from "@/shared/ui/button";
@@ -28,6 +29,7 @@ import { TextLink } from "@/shared/ui/text-link";
 import { formatCurrency, formatDate, formatDateTime } from "@/shared/utils/format";
 
 import { useBookings } from "../api/queries";
+import { BookingTable } from "../components/booking-table";
 import { createLookupSchema, type BookingStatusChange, type LookupInput } from "../types/tours";
 
 const CLOSED = ["CANCELLED", "EXPIRED"];
@@ -176,8 +178,8 @@ function BookingCard({
   );
 }
 
-/** Bookings by code and phone. The backend has no list of a company's bookings yet. */
-export function BookingPage() {
+/** Bookings by code and phone, for a backend that cannot list a company's bookings. */
+function BookingLookup() {
   const t = useTranslations("bookings");
   const tv = useTranslations("validation");
   const tPages = useTranslations("pages");
@@ -280,6 +282,19 @@ export function BookingPage() {
           </Panel>
         )}
       </PageColumns>
+    </>
+  );
+}
+
+/** Bookings from the Unou portal, newest first, to confirm, mark paid and put into a group. */
+export function BookingPage() {
+  const tPages = useTranslations("pages");
+  const query = useCompanyBookingsQuery();
+  if (query.error instanceof ApiError && query.error.isNotFound) return <BookingLookup />;
+  return (
+    <>
+      <PageHeader title={tPages("bookings.title")} description={tPages("bookings.description")} />
+      <BookingTable />
     </>
   );
 }

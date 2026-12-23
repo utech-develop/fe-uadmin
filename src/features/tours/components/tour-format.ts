@@ -1,9 +1,8 @@
-import type { TourDetail, TravelCategory } from "@/shared/api/contract";
+import type { CompanyTourDetail, TravelCategory } from "@/shared/api/contract";
 
 import { TOUR_DEFAULTS, type TourInput } from "../types/tours";
 
-/** Form values of an existing tour. The description is not returned by the backend, so it starts empty. */
-export function toTourInput(detail: TourDetail, categories: TravelCategory[]): TourInput {
+export function toTourInput(detail: CompanyTourDetail, categories: TravelCategory[]): TourInput {
   const { tour } = detail;
   const primary = detail.destinations.find((item) => item.primary);
   const items = (kind: string) =>
@@ -11,17 +10,28 @@ export function toTourInput(detail: TourDetail, categories: TravelCategory[]): T
   return {
     ...TOUR_DEFAULTS,
     title: tour.title,
+    summary: tour.summary ?? "",
+    pickup: tour.pickup ?? "",
+    description: tour.description ?? "",
+    saleMode: tour.saleMode === "BOTH" || tour.saleMode === "PRIVATE" ? tour.saleMode : "JOIN",
+    minGroupSize: tour.minGroupSize ?? 2,
+    referencePrice: tour.referencePrice ?? undefined,
     slug: tour.slug,
     categoryId: String(categories.find((item) => item.name === tour.categoryName)?.id ?? ""),
-    durationDays: tour.durationDays ?? 1,
+    durationDays: Math.max(1, tour.durationDays ?? 0, detail.itinerary.length),
     durationNights: tour.durationNights ?? 0,
     departFrom: tour.departFrom ?? "",
     transport: detail.transport ?? "",
     cancelPolicy: detail.cancelPolicy ?? "",
-    days: detail.itinerary.map((day) => ({
-      title: day.title,
-      stops: day.stops.map((stop) => ({ atTime: stop.atTime?.slice(0, 5) ?? "", title: stop.title })),
-    })),
+    days: Array.from({ length: Math.max(1, tour.durationDays ?? 0, detail.itinerary.length) }, (_, index) => {
+      const day = detail.itinerary[index];
+      return day
+        ? {
+            title: day.title,
+            stops: day.stops.map((stop) => ({ atTime: stop.atTime?.slice(0, 5) ?? "", title: stop.title })),
+          }
+        : { title: "", stops: [] };
+    }),
     primaryDestinationId: primary ? String(primary.id) : "",
     otherDestinationIds: detail.destinations.filter((item) => !item.primary).map((item) => String(item.id)),
     images: detail.images.map((image) => ({ url: image.url ?? "", alt: image.alt ?? "" })),

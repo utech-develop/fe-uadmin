@@ -34,35 +34,54 @@ export const toLines = (text: string): string[] =>
 
 /** Information, programme, photos and what is included: everything the edit page also changes. */
 export function createTourSchema(t: ValidationT) {
-  return z.object({
-    title: rules.requiredText(t, 250),
-    slug: rules.slug(t, 160),
-    categoryId: z.string(),
-    durationDays: rules.int(t, 1, MAX_TOUR_DAYS),
-    durationNights: rules.int(t, 0, MAX_TOUR_DAYS),
-    departFrom: rules.requiredText(t, 120),
-    transport: rules.optionalText(t, 200),
-    description: rules.optionalText(t, 10_000),
-    cancelPolicy: rules.optionalText(t, 4000),
-    days: z.array(
-      z.object({
-        title: rules.requiredText(t, 200),
-        stops: z.array(z.object({ atTime: z.string().min(1, t("required")), title: rules.requiredText(t, 250) })),
-      }),
-    ),
-    primaryDestinationId: rules.requiredSelect(t),
-    otherDestinationIds: z.array(z.string()),
-    images: z.array(z.object({ url: rules.httpsUrl(t), alt: rules.optionalText(t, 250) })),
-    included: lines(t),
-    excluded: lines(t),
-    departures: z.array(createDepartureSchema(t)),
-  });
+  return z
+    .object({
+      title: rules.requiredText(t, 250),
+      slug: rules.slug(t, 160),
+      categoryId: z.string(),
+      saleMode: z.enum(["JOIN", "PRIVATE", "BOTH"]),
+      minGroupSize: rules.int(t, 2, 10000).optional(),
+      referencePrice: rules.optionalAmount(t),
+      pickup: rules.optionalText(t, 200),
+      summary: rules.optionalText(t, 200),
+      durationDays: rules.int(t, 1, MAX_TOUR_DAYS),
+      durationNights: rules.int(t, 0, MAX_TOUR_DAYS),
+      departFrom: rules.requiredText(t, 120),
+      transport: rules.optionalText(t, 200),
+      description: rules.optionalText(t, 10_000),
+      cancelPolicy: rules.optionalText(t, 4000),
+      days: z.array(
+        z.object({
+          title: rules.requiredText(t, 200),
+          stops: z.array(z.object({ atTime: z.string().min(1, t("required")), title: rules.requiredText(t, 250) })),
+        }),
+      ),
+      primaryDestinationId: rules.requiredSelect(t),
+      otherDestinationIds: z.array(z.string()),
+      images: z.array(z.object({ url: rules.httpsUrl(t), alt: rules.optionalText(t, 250) })),
+      included: lines(t),
+      excluded: lines(t),
+      departures: z.array(createDepartureSchema(t)),
+    })
+    .superRefine((v, ctx) => {
+      if (v.durationNights > v.durationDays)
+        ctx.addIssue({ code: "custom", path: ["durationNights"], message: t("max", { max: v.durationDays }) });
+    })
+    .refine((v) => v.saleMode === "JOIN" || v.minGroupSize !== undefined, {
+      path: ["minGroupSize"],
+      message: t("required"),
+    });
 }
 export type TourInput = z.infer<ReturnType<typeof createTourSchema>>;
 export const TOUR_DEFAULTS: TourInput = {
   title: "",
   slug: "",
   categoryId: "",
+  saleMode: "JOIN",
+  minGroupSize: 2,
+  referencePrice: undefined,
+  pickup: "",
+  summary: "",
   durationDays: 1,
   durationNights: 0,
   departFrom: "",

@@ -25,7 +25,7 @@ export function TourCreatePage() {
   return (
     <>
       <PageHeader
-        breadcrumb={[{ label: t("title"), href: "/tours" }, { label: t("create") }]}
+        breadcrumb={[{ label: t("listTitle"), href: "/tours" }, { label: t("create") }]}
         title={tPages("tourCreate.title")}
         description={tPages("tourCreate.description")}
       />
@@ -40,7 +40,7 @@ export function TourCreatePage() {
                 description={t("notVerifiedHint")}
                 action={
                   <Button asChild>
-                    <Link href="/organization/profile">{t("openProfile")}</Link>
+                    <Link href="/verification">{t("openProfile")}</Link>
                   </Button>
                 }
               />
@@ -65,14 +65,16 @@ export function TourEditPage({ slug }: { slug: string }) {
     <>
       <PageHeader
         breadcrumb={[
-          { label: t("title"), href: "/tours" },
+          { label: t("listTitle"), href: "/tours" },
           { label: detail.data?.tour.title ?? slug, href: `/tours/${slug}` },
           { label: t("edit") },
         ]}
         title={t("editTitle")}
         description={detail.data?.tour.title}
       />
-      <Callout tone="warning">{t("descriptionNote")}</Callout>
+      {detail.data && !("description" in detail.data.tour) ? (
+        <Callout tone="warning">{t("descriptionNote")}</Callout>
+      ) : null}
       <QueryState query={query} rows={6}>
         {(data) => <TourForm existing={data.detail} defaultValues={toTourInput(data.detail, data.categories)} />}
       </QueryState>

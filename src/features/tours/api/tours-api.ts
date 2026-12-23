@@ -1,7 +1,12 @@
 import { api } from "@/shared/api/client";
+import { ApiError } from "@/shared/api/api-error";
 import type {
   Booking,
+  CompanyBooking,
+  CompanyTour,
+  CompanyTourDetail,
   Destination,
+  QuoteRequest,
   GuideArticle,
   TourDeparture,
   TourDetail,
@@ -18,6 +23,7 @@ import {
   type LookupInput,
   type TourInput,
 } from "../types/tours";
+import type { QuoteInput, QuoteOutcome } from "../types/sales";
 
 const orNull = (value: string) => value || null;
 const idOrNull = (value: string) => (value ? Number(value) : null);
@@ -33,6 +39,11 @@ function infoBody(input: TourInput) {
     transport: orNull(input.transport),
     cancelPolicy: orNull(input.cancelPolicy),
     description: orNull(input.description),
+    summary: orNull(input.summary),
+    pickup: orNull(input.pickup),
+    saleMode: input.saleMode,
+    minGroupSize: input.saleMode === "JOIN" ? null : input.minGroupSize,
+    referencePrice: input.saleMode === "JOIN" ? null : (input.referencePrice ?? null),
   };
 }
 
@@ -94,6 +105,36 @@ export type SavedTour = { tour: TourSummary; departures: TourDeparture[] };
 export const toursApi = {
   detail: (slug: string) => api.get<TourDetail>(`tours/${encodeURIComponent(slug)}`),
 
+  /** Proposed endpoint: any tour of the company. Falls back to the public page of a published tour. */
+  async companyDetail(slug: string): Promise<CompanyTourDetail> {
+    try {
+      return await api.get<CompanyTourDetail>(`tours/companies/me/${encodeURIComponent(slug)}`);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.isNotFound)) throw error;
+      const detail = await toursApi.detail(slug);
+      return {
+        ...detail,
+        tour: {
+          ...detail.tour,
+          ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
+          ...{
+            transport: detail.transport,
+            reviewNote: null,
+            updatedAt: null,
+            imageCount: detail.images.length,
+            coverImage: detail.images[0]?.url ?? null,
+          },
+          destinationNames: detail.destinations.map((item) => item.name),
+        },
+      };
+    }
+  },
+  setVisibility: (tourId: number, hidden: boolean) =>
+    api.patch<CompanyTour>(`tours/${tourId}/companies/me/visibility`, { hidden }),
+  /** Makes the group (event) of a departure, with the tour's programme as its stops. */
+  departureGroup: (tourId: number, departureId: number) =>
+    api.post<TourDeparture>(`tours/${tourId}/companies/me/departures/${departureId}/event`),
+
   /** Creates or updates, then sends the content, then the new departures one by one. */
   async save(
     input: TourInput,
@@ -131,6 +172,27 @@ export const toursApi = {
       { status, reason: orNull(reason) },
       { phone: booking.contactPhone ?? "" },
     ),
+
+  /** Paid booking → its guests join the departure's group and get their QR tickets. */
+  ticketBooking: (booking: Booking) =>
+    api.post<CompanyBooking>(
+      `bookings/${encodeURIComponent(booking.code)}/ticket?phone=${encodeURIComponent(booking.contactPhone ?? "")}`,
+    ),
+
+  sendQuote: (quoteId: number, input: QuoteInput) =>
+    api.post<QuoteRequest>(`quotes/companies/me/${quoteId}/versions`, {
+      pricing: input.pricing,
+      adultPrice: input.pricing === "PER_PERSON" ? (input.adultPrice ?? null) : null,
+      childPrice: input.pricing === "PER_PERSON" ? (input.childPrice ?? null) : null,
+      totalAmount: input.pricing === "TOTAL" ? (input.totalAmount ?? null) : null,
+      departDate: input.departDate,
+      validUntil: input.validUntil,
+      depositPercent: input.depositPercent,
+      note: orNull(input.note.trim()),
+    }),
+  setQuoteStatus: (quoteId: number, outcome: QuoteOutcome, reason = "") =>
+    api.patch<QuoteRequest>(`quotes/companies/me/${quoteId}/status`, { status: outcome, reason: orNull(reason) }),
+  quoteGroup: (quoteId: number) => api.post<QuoteRequest>(`quotes/companies/me/${quoteId}/event`),
 
   guides: () => api.get<GuideArticle[]>("guides"),
   guide: (slug: string) => api.get<GuideArticle>(`guides/${encodeURIComponent(slug)}`),
