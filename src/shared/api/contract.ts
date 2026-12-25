@@ -43,6 +43,27 @@ export type VerificationDraft = {
   verifyNote: string | null;
 };
 
+/** One round of asking to be verified: what the company sent, frozen at that time. */
+export type VerificationRound = {
+  id: number;
+  companyId: number;
+  roundNo: number;
+  /** `DRAFT` until the company sends it. */
+  status: "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED";
+  currentStep: number;
+  /** JSON text of the form, in the shape the form had when it was saved. */
+  snapshotJson: string | null;
+};
+
+/** Paper of the latest round. */
+export type VerificationDocument = {
+  fileId: number;
+  fileName: string;
+  kind: string;
+  docNo: string | null;
+  status: string;
+};
+
 export type CompanySetting = {
   id: number;
   kind: string;

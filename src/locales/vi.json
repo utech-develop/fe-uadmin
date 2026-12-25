@@ -571,7 +571,8 @@
       "BUSINESS_REG": "Giấy đăng ký doanh nghiệp",
       "TRAVEL_LICENSE": "Giấy phép kinh doanh lữ hành",
       "OWNER_ID": "Giấy tờ người đại diện",
-      "OTHER": "Giấy tờ khác"
+      "OTHER": "Giấy tờ khác",
+      "REP_ID": "Giấy tờ người đại diện"
     },
     "verifyStatus": {
       "VERIFIED": "Đã xác minh",
@@ -1753,7 +1754,15 @@
     "changeQuota": "Đổi hạn mức SMS",
     "quotaTitle": "Hạn mức SMS của {name}",
     "quotaLabel": "SMS mỗi tháng (tin)",
-    "quotaSaved": "Đã đổi hạn mức SMS của {name}."
+    "quotaSaved": "Đã đổi hạn mức SMS của {name}.",
+    "submittedTitle": "Hồ sơ doanh nghiệp đã gửi",
+    "submittedRound": "Lần gửi thứ {round}",
+    "noSubmittedInfo": "Hồ sơ không kèm thông tin nào.",
+    "otherInfo": "Thông tin khác",
+    "files": "Giấy tờ đã nộp",
+    "noFiles": "Hồ sơ không có giấy tờ nào.",
+    "docNumber": "Số {number}",
+    "openFile": "Mở {name}"
   },
   "sales": {
     "title": "Danh sách giữ chỗ",

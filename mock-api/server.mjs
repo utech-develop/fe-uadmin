@@ -55,7 +55,14 @@ export function startMockApi(port) {
       const type = request.headers["content-type"] ?? "";
       const body = type.includes("json") && raw.length ? JSON.parse(raw) : {};
       const file = type.startsWith("multipart/") ? uploadedFile(raw, type) : undefined;
-      send(200, backend.answer({ method: request.method, path, query: url.searchParams, body, file, request }));
+      const answer = backend.answer({
+        ...{ method: request.method, path, query: url.searchParams, body, file, request },
+      });
+      if (answer?.file instanceof Uint8Array) {
+        response.writeHead(200, { "Content-Type": answer.type, "Content-Disposition": answer.disposition });
+        return response.end(answer.file);
+      }
+      send(200, answer);
     } catch (error) {
       if (!(error instanceof Problem)) console.error(error);
       const { status = 500, detail, errors } = error;

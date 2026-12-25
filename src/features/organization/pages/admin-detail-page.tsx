@@ -36,25 +36,42 @@ import {
   useEmployeesOf,
   usePlansQuery,
   useSubscriptionOf,
+  useVerificationDocuments,
+  useVerificationRound,
   useVerifyCompany,
 } from "../api/queries";
 import { InvoiceDialog, SettleDialog } from "../components/admin-billing-dialogs";
 import { LockOrganizationButton, SmsQuotaDialog } from "../components/admin-organization-dialogs";
 import { InvoicesPanel, PaymentsPanel } from "../components/billing-tables";
 import { DocumentsPanel } from "../components/documents-panel";
+import { SubmittedProfilePanel } from "../components/submitted-profile-panel";
 import { SubscriptionPanel } from "../components/subscription-panel";
-import { latestDocument, REQUIRED_DOCUMENTS, safeUrl } from "../types/organization";
+import { REQUIRED_DOCUMENTS, safeUrl } from "../types/organization";
 
-/** Approve or reject, with a warning when papers are missing. */
-function ReviewPanel({ company }: { company: Company }) {
+function MissingPapers({ kinds }: { kinds: string[] | undefined }) {
   const t = useTranslations("adminCompany");
   const kindLabel = useEnumLabel("documentKind");
+  const missing = kinds ? REQUIRED_DOCUMENTS.filter((kind) => !kinds.includes(kind)) : [];
+  return missing.length ? (
+    <PanelBody>
+      <Callout tone="warning">{t("missing", { names: missing.map((kind) => kindLabel(kind)).join(", ") })}</Callout>
+    </PanelBody>
+  ) : null;
+}
+
+function MissingRoundPapers({ company }: { company: number }) {
+  return <MissingPapers kinds={useVerificationDocuments(company).data?.map((item) => item.kind)} />;
+}
+
+function MissingLinkedPapers({ company }: { company: number }) {
+  return <MissingPapers kinds={useDocumentsQuery(company).data?.map((item) => item.kind)} />;
+}
+
+/** Approve or reject, with a warning when papers are missing. `isRound`: the company sent the verification form. */
+function ReviewPanel({ company, isRound }: { company: Company; isRound: boolean }) {
+  const t = useTranslations("adminCompany");
   const verify = useVerifyCompany(company.id);
-  const documents = useDocumentsQuery(company.id);
   const [isRejecting, setIsRejecting] = useState(false);
-  const missing = documents.data
-    ? REQUIRED_DOCUMENTS.filter((kind) => !latestDocument(documents.data, kind)).map((kind) => kindLabel(kind))
-    : [];
   return (
     <Panel accent>
       <PanelHeader
@@ -76,7 +93,7 @@ function ReviewPanel({ company }: { company: Company }) {
               label={t("rejectReason")}
               submitLabel={t("reject")}
               isPending={verify.isPending}
-              onSubmit={(note) => verify.run({ approved: false, note }, t("rejected", { name: company.name }))}
+              onSubmit={(note) => verify.run({ approved: false, note, isRound }, t("rejected", { name: company.name }))}
             />
             <ConfirmDialog
               trigger={
@@ -88,16 +105,12 @@ function ReviewPanel({ company }: { company: Company }) {
               title={t("approveTitle", { name: company.name })}
               description={t("approveHint")}
               confirmLabel={t("approve")}
-              onConfirm={() => verify.run({ approved: true, note: "" }, t("approved", { name: company.name }))}
+              onConfirm={() => verify.run({ approved: true, note: "", isRound }, t("approved", { name: company.name }))}
             />
           </>
         }
       />
-      {missing.length ? (
-        <PanelBody>
-          <Callout tone="warning">{t("missing", { names: missing.join(", ") })}</Callout>
-        </PanelBody>
-      ) : null}
+      {isRound ? <MissingRoundPapers company={company.id} /> : <MissingLinkedPapers company={company.id} />}
     </Panel>
   );
 }
@@ -254,6 +267,8 @@ function CompanyBody({ company }: { company: Company }) {
   // Undefined while loading and with a backend that cannot lock companies yet.
   const { data: state } = useAdminStateQuery(company.id);
   const isLocked = state?.status === "LOCKED";
+  const round = useVerificationRound(company.id);
+  const sentRound = round.data && round.data.status !== "DRAFT" ? round.data : null;
   return (
     <>
       <PageHeader
@@ -274,7 +289,12 @@ function CompanyBody({ company }: { company: Company }) {
           {t("isLockedHint", { reason: state.lockReason ?? "—" })}
         </Callout>
       ) : null}
-      {canReview && company.verifyStatus === "PENDING" ? <ReviewPanel company={company} /> : null}
+      {canReview && company.verifyStatus === "PENDING" ? (
+        // Which endpoint decides depends on the round, so there are no buttons until it is known.
+        <QueryState query={round} rows={1}>
+          {() => <ReviewPanel company={company} isRound={sentRound?.status === "SUBMITTED"} />}
+        </QueryState>
+      ) : null}
       {company.verifyStatus === "REJECTED" && company.verifyNote ? (
         <Callout tone="destructive" title={t("rejectedNote")}>
           {company.verifyNote}
@@ -328,7 +348,10 @@ function CompanyBody({ company }: { company: Company }) {
           </>
         }
       >
-        <DocumentsPanel company={company.id} />
+        {sentRound ? (
+          <SubmittedProfilePanel company={company.id} round={sentRound} showReason={!company.verifyNote} />
+        ) : null}
+        <DocumentsPanel company={company.id} linkedOnly={Boolean(sentRound)} />
         <UsagePanel company={company.id} />
         <EmployeesPanel company={company.id} />
         <EventsPanel company={company.id} />

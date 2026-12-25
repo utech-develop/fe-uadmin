@@ -40,17 +40,15 @@ export function toApiError(status: number, problem: Problem | null): ApiError {
   });
 }
 
-/** One call to the backend. Every failure becomes an `ApiError`; no answer at all is a 502. */
-export async function backendRequest<T = unknown>(request: BackendRequest): Promise<T> {
+async function send(request: BackendRequest, timeoutMs: number): Promise<Response> {
   const base = getServerEnv().API_BASE_URL;
   if (!base) throw new ApiError({ status: 503, code: "NO_BACKEND", message: "API_BASE_URL is not set" });
 
   const url = new URL(`${base.replace(/\/+$/, "")}/${request.path}`);
   if (request.query) url.search = request.query.toString();
 
-  let response: Response;
   try {
-    response = await fetch(url, {
+    return await fetch(url, {
       method: request.method,
       headers: {
         Accept: "application/json",
@@ -61,12 +59,14 @@ export async function backendRequest<T = unknown>(request: BackendRequest): Prom
       body: request.form ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.timeout(request.form ? 60_000 : 15_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new ApiError({ status: 502, code: "BACKEND_UNREACHABLE", message: "The backend did not answer" });
   }
+}
 
+async function readJson(response: Response): Promise<unknown> {
   const text = await response.text();
   let data: unknown = null;
   try {
@@ -75,5 +75,32 @@ export async function backendRequest<T = unknown>(request: BackendRequest): Prom
     // An HTML error page or a proxy message: the status says enough.
   }
   if (!response.ok) throw toApiError(response.status, data as Problem | null);
-  return data as T;
+  return data;
+}
+
+/** One call to the backend. Every failure becomes an `ApiError`; no answer at all is a 502. */
+export async function backendRequest<T = unknown>(request: BackendRequest): Promise<T> {
+  return (await readJson(await send(request, request.form ? 60_000 : 15_000))) as T;
+}
+
+export type BackendFile = {
+  /** A stream from the backend, or the bytes of a sample file. */
+  file: ReadableStream<Uint8Array<ArrayBuffer>> | Uint8Array<ArrayBuffer>;
+  type: string;
+  /** `Content-Disposition` as the backend wrote it, with the file name. */
+  disposition: string;
+};
+
+/** Like `backendRequest`, for endpoints that answer with a file. */
+export async function backendDownload(request: BackendRequest): Promise<BackendFile> {
+  const response = await send(request, 60_000);
+  if (!response.ok || !response.body) {
+    await readJson(response);
+    throw toApiError(404, null);
+  }
+  return {
+    file: response.body,
+    type: response.headers.get("content-type") ?? "",
+    disposition: response.headers.get("content-disposition") ?? "attachment",
+  };
 }

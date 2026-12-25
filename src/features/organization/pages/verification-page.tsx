@@ -30,6 +30,7 @@ import { cn } from "@/shared/utils/cn";
 import { formatTime } from "@/shared/utils/format";
 
 import { useSaveVerification, useSubmitVerification, useVerificationFile, useVerificationQuery } from "../api/queries";
+import { useProfileItems } from "../components/profile-items";
 import {
   BANKS,
   COMPANY_SIZES,
@@ -601,60 +602,19 @@ function SubmitStep({ draft, company }: StepProps) {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState(false);
   const pending = company.verifyStatus === "PENDING";
-  const v = (key: string) => {
-    const value = draft.values[key];
-    return typeof value === "string" && value.trim() ? value : null;
-  };
+  const profile = useProfileItems(draft.values);
   const show = (value: ReactNode) => value || <span className="text-muted-foreground">—</span>;
-  const join = (...values: (string | null)[]) => values.filter(Boolean).join(" · ") || null;
   const sections: { step: VerifyStep; items: { label: string; value: ReactNode }[] }[] = [
     {
       step: "legal",
       items: [
         { label: t("companyName"), value: company.name },
         { label: t("types"), value: draft.types.map((type) => tType(type as OrgType)).join(", ") },
-        { label: t("taxCode"), value: show(v("taxCode") && digitsOf(v("taxCode") ?? "")) },
-        { label: t("legalName"), value: show(v("legalName")) },
-        { label: t("shortName"), value: show(v("shortName")) },
-        { label: t("foundedYear"), value: show(v("foundedYear")) },
-        { label: t("size"), value: show(v("size") && t(`sizes.${v("size")}` as "sizes.S")) },
-        { label: t("address"), value: show([v("street"), v("ward"), v("province")].filter(Boolean).join(", ")) },
+        ...profile.legal,
       ],
     },
-    {
-      step: "contact",
-      items: [
-        { label: t("repName"), value: show(join(v("repName"), v("repTitle"))) },
-        { label: t("repPhone"), value: show(v("repPhone")) },
-        { label: t("companyPhone"), value: show(v("phone")) },
-        { label: t("companyEmail"), value: show(v("email")) },
-        { label: t("hotline"), value: show(v("hotline")) },
-        { label: t("website"), value: show(v("website")) },
-        { label: t("social"), value: show(join(v("facebook"), v("zalo"))) },
-        { label: t("hours"), value: show(v("hours")) },
-      ],
-    },
-    {
-      step: "about",
-      items: [
-        { label: t("intro"), value: show(v("intro")) },
-        { label: t("strengths"), value: show(v("strengths")) },
-        {
-          label: t("bankAccount"),
-          value: show(
-            v("bank") && join(v("bank"), digitsOf(v("accountNo") ?? ""), (v("accountName") ?? "").toUpperCase()),
-          ),
-        },
-        {
-          label: t("invoice"),
-          value:
-            draft.values.invoiceSame === false
-              ? show(join(v("invoiceName"), digitsOf(v("invoiceTax") ?? "")))
-              : t("invoiceSame"),
-        },
-        { label: t("invoiceEmail"), value: show(v("invoiceEmail")) },
-      ],
-    },
+    { step: "contact", items: profile.contact },
+    { step: "about", items: profile.about },
     {
       step: "documents",
       items: VERIFY_FILES.map((kind) => ({

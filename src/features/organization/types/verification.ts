@@ -187,3 +187,15 @@ export const firstTodo = (draft: VerificationDraft): VerifyStep =>
   VERIFY_STEPS.find((step) => step !== "submit" && !stepDone(draft, step)) ?? "submit";
 export { needsVerification } from "@/shared/data/company";
 export const digitsOf = digits;
+
+/** Answers saved with a verification round. The backend keeps them as text and does not check their shape. */
+export function parseSnapshot(json: string | null): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(json ?? "");
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}

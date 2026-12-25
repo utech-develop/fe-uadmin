@@ -36,6 +36,9 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 
 4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App đã đọc trường này; thiếu thì tài khoản doanh nghiệp đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
 
+5. Kho tệp chưa cấu hình: ngày 25/12/2026 `GET companies/{id}/verification/documents/{fileId}` trả 422 "Chưa cấu hình đầy đủ thông tin R2". Doanh nghiệp chưa tải được giấy tờ lên và quản trị viên chưa mở được.
+6. Thông báo lỗi của nhóm `verification` bị vỡ mã hoá chữ. App không hiện các câu này mà dùng câu chung theo mã lỗi.
+
 ## Đăng nhập và đăng ký
 
 Chỉ server của app gọi các API này, trình duyệt không gọi được qua BFF. Đã đối chiếu mã nguồn backend ngày 24/12/2026.
@@ -43,10 +46,10 @@ Chỉ server của app gọi các API này, trình duyệt không gọi được
 | Endpoint                                        | Ghi chú                                                                                                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `POST auth/admin/otp`, `POST auth/admin/verify` | Nhận `SUPER_ADMIN`, `BUSINESS_OWNER`, `INDIVIDUAL`. Số chưa có tài khoản trả 401                                                                                                     |
+| `POST auth/admin/session/refresh`               | `refreshToken`. Trả cặp token mới kèm hồ sơ; token cũ hỏng ngay, sai trả 401                                                                                                         |
 | `POST signups`                                  | `accountType`, `fullName`, `phone`, `email`, `termsAccepted`; doanh nghiệp thêm `companyName`, `companyType`; cá nhân có thể gửi `inviteCode`. Trả `signupId`, `otpExpiresInSeconds` |
 | `POST signups/{id}/confirm`                     | `code`. Tạo tài khoản, không trả token. Trùng email hoặc số điện thoại trả 409                                                                                                       |
 
-| `POST auth/admin/session/refresh` | `refreshToken`. Trả cặp token mới kèm hồ sơ; token cũ hỏng ngay, sai trả 401 |
 `companyType` nhận `TRAVEL_DOMESTIC`, `TRAVEL_INTL`, `AGENCY`, `EVENT`, `OTHER`. Lỗi nghiệp vụ trả 422 kèm câu tiếng Việt trong `detail`.
 
 Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup`) đã được backend sửa bằng migration `V10` ngày 25/12/2026.
@@ -58,7 +61,7 @@ Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup
 | Tour của công ty, gồm bản nháp và tour chờ duyệt         | Dùng API đề xuất; thiếu thì danh sách chỉ có tour đã đăng của công ty                                |
 | Tour chờ duyệt cho quản trị viên, xem nội dung tour nháp | Quản trị viên nhập mã số tour, chỉ thấy lịch khởi hành để đối chiếu                                  |
 | Danh sách đặt chỗ của công ty                            | Dùng API đề xuất; thiếu thì tra từng đặt chỗ bằng mã và số điện thoại                                |
-| Báo giá tour riêng, xác minh doanh nghiệp                | Dùng API đề xuất; thiếu thì trang báo chưa hỗ trợ                                                    |
+| Báo giá tour riêng; phía doanh nghiệp gửi hồ sơ xác minh | Dùng API đề xuất; thiếu thì trang báo chưa hỗ trợ                                                    |
 | Danh sách mọi doanh nghiệp, khoá hoặc mở doanh nghiệp    | Dùng API đề xuất; thiếu thì hiện danh sách chờ duyệt, hoặc mở bằng mã số                             |
 | Sửa, huỷ, xoá sự kiện; lưu nháp; sửa người tham gia      | Không có nút tương ứng                                                                               |
 | Sửa, xoá điểm dừng, giai đoạn, việc, thành viên          | Chỉ thêm; việc đổi được trạng thái                                                                   |

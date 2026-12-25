@@ -69,10 +69,20 @@ export const useSaveSetting = () =>
 export const useOrder = () =>
   useAction({ invalidate, mutationFn: (input: OrderInput) => organizationApi.order(input) });
 
+export const useVerificationRound = (company: number) =>
+  useQuery({
+    queryKey: keyOf(company, "verification-round"),
+    queryFn: () => organizationApi.verificationRound(company),
+  });
+export const useVerificationDocuments = (company: number) =>
+  useQuery({
+    queryKey: keyOf(company, "verification-documents"),
+    queryFn: () => organizationApi.verificationDocuments(company),
+  });
 export const useVerifyCompany = (company: number) =>
   useAction({
     invalidate: invalidateSystem,
-    mutationFn: (input: { approved: boolean; note: string }) => organizationApi.verify(company, input),
+    mutationFn: (input: Parameters<typeof organizationApi.verify>[1]) => organizationApi.verify(company, input),
   });
 
 /** Locking and quota of a company. The error is a 404 while the backend has no such endpoint. */

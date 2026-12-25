@@ -8,7 +8,7 @@ Duyệt giấy tờ, khoá hoặc mở, đổi hạn mức SMS, xem gói, nhân 
 
 ## Luồng sử dụng
 
-Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối và khoá phải nêu lý do. Tổ chức đang khoá có khung cảnh báo kèm lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
+Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. “Giấy tờ đã nộp” liệt kê tệp của lần gửi mới nhất, mở ở tab mới; “Hồ sơ doanh nghiệp đã gửi” hiện thông tin doanh nghiệp đã điền. Doanh nghiệp chưa gửi hồ sơ theo mẫu mới thì trang chỉ có khung “Giấy tờ” với các liên kết. Từ chối và khoá phải nêu lý do. Tổ chức đang khoá có khung cảnh báo kèm lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
 
 ## Nghiệm thu
 
@@ -32,10 +32,22 @@ Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. Từ chối và khoá 
 - Đổi hạn mức SMS từ 10.000 thành 3.000 → thẻ thông tin và số còn lại đổi theo.
 - Khoá tổ chức có lý do → hiện “Đã khoá”, lý do và nút “Mở khoá”.
 
+Đã kiểm thử ngày 25/12/2026 trên Claude in Chrome, bản build chạy ở `localhost:3002`, đăng nhập quản trị viên bằng backend thật:
+
+- Tổ chức mẫu đang chờ → thấy hai giấy tờ và đủ thông tin đã gửi; tệp trả về là PDF.
+- Từ chối không nhập lý do → báo lỗi tại ô; có lý do → gọi `verification/review`, trạng thái “Bị từ chối”, hiện lý do.
+- Xác minh → gọi `verification/review`, hồ sơ và giấy tờ thành “Đã duyệt”.
+- Doanh nghiệp thật chưa gửi hồ sơ → trang mở bình thường, không có thanh duyệt.
+
+Chưa kiểm thử duyệt một hồ sơ thật: backend chưa có hồ sơ nào được gửi và chưa cấu hình kho tệp.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
 ## Giới hạn và phần cần chốt
 
+- Khi lần gửi mới nhất đang chờ, app gọi `PATCH verification/review`. Giấy tờ thêm bằng liên kết, không có lần gửi, vẫn dùng `PATCH verification`.
+- `GET verification` chưa trả lý do từ chối nên app lấy từ ghi chú của giấy tờ.
+- Duyệt xong, backend không chép thông tin đã gửi (mã số thuế, địa chỉ) sang hồ sơ doanh nghiệp.
 - Khoá, mở khoá, đổi hạn mức SMS và danh sách sự kiện dùng API đề xuất. Backend trả 404 thì các phần này ẩn đi. Tổ chức mẫu (mã từ 900.000.000) có đủ các phần ở dev và staging ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)).
 
 ## Căn cứ

@@ -1,3 +1,4 @@
+import { isApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/client";
 import type {
   AdminOrganization,
@@ -10,7 +11,9 @@ import type {
   Payment,
   Plan,
   Subscription,
+  VerificationDocument,
   VerificationDraft,
+  VerificationRound,
 } from "@/shared/api/contract";
 import type { BillingCycle, PaymentMethod } from "@/shared/api/enums";
 
@@ -40,8 +43,22 @@ export const organizationApi = {
   documents: (company: CompanyRef) => api.getAll<CompanyDocument>(`companies/${company}/documents`),
   addDocument: (values: DocumentInput) =>
     api.post<IdResponse>("companies/me/documents", { ...values, expiryDate: values.expiryDate || null }),
-  verify: (company: number, { approved, note }: { approved: boolean; note: string }) =>
-    api.patch<IdResponse>(`companies/${company}/verification`, { approved, note: note || null }),
+  /** Latest round of a company, or null when it never started one. */
+  verificationRound: (company: number) =>
+    api.get<VerificationRound>(`companies/${company}/verification`).catch((error: unknown) => {
+      if (isApiError(error) && (error.status === 404 || error.status === 422)) return null;
+      throw error;
+    }),
+  verificationDocuments: (company: number) =>
+    api.get<VerificationDocument[]>(`companies/${company}/verification/documents`),
+  verificationFileUrl: (company: number, file: number) =>
+    api.fileUrl(`companies/${company}/verification/documents/${file}`),
+  /** Decides on the round that was sent, or on papers added by link when there is no round. */
+  verify: (company: number, { approved, note, isRound }: { approved: boolean; note: string; isRound: boolean }) =>
+    api.patch<unknown>(`companies/${company}/verification${isRound ? "/review" : ""}`, {
+      approved,
+      note: note || null,
+    }),
 
   // Proposed verification draft: only the mock backend answers these yet.
   saveVerification: (body: { values?: Record<string, unknown>; step?: string; skipped?: boolean }) =>

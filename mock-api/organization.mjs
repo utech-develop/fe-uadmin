@@ -1,6 +1,7 @@
 import { inflateRawSync } from "node:zlib";
 
 import { conflict, dateTimes, fail, find, need, newId, now, oneOf, paged, pick } from "./http.mjs";
+import { roundOf } from "./verification.mjs";
 
 /** First sheet of an .xlsx as text. */
 function readSheet(buffer) {
@@ -35,6 +36,20 @@ export function organizationRoutes(db) {
       ...pick(body, "code", "fullName", "phone", "email", "departmentId", "positionId"),
     });
     return { employeeId: id, token: `moi-${id}-demo` };
+  }
+
+  function review(id, body) {
+    const row = company(id);
+    if (row.verifyStatus !== "PENDING") fail(422, "Hồ sơ không chờ duyệt");
+    if (!body.approved && !body.note) fail(422, "Cần nhập lý do từ chối");
+    row.verifyStatus = body.approved ? "VERIFIED" : "REJECTED";
+    row.verifyNote = body.note ?? null;
+    for (const item of ofCompany(db.documents, id).filter((doc) => doc.status === "PENDING")) {
+      Object.assign(item, { status: body.approved ? "APPROVED" : "REJECTED", reviewNote: body.note ?? null });
+    }
+    const action = body.approved ? "Duyệt tổ chức" : "Từ chối tổ chức";
+    db.log(body.actorUserId, "ACCOUNT", action, [row.name, body.note].filter(Boolean).join(" · "));
+    return { id: row.id };
   }
 
   function settled(id, request) {
@@ -89,18 +104,14 @@ export function organizationRoutes(db) {
       if (owner.verifyStatus !== "VERIFIED") owner.verifyStatus = "PENDING";
       return { id: row.id };
     },
-    "PATCH companies/:company/verification": ({ company: id, body }) => {
-      const row = company(id);
-      if (row.verifyStatus !== "PENDING") fail(422, "Hồ sơ không chờ duyệt");
-      if (!body.approved && !body.note) fail(422, "Cần nhập lý do từ chối");
-      row.verifyStatus = body.approved ? "VERIFIED" : "REJECTED";
-      row.verifyNote = body.note ?? null;
-      for (const item of ofCompany(db.documents, id).filter((doc) => doc.status === "PENDING")) {
-        Object.assign(item, { status: body.approved ? "APPROVED" : "REJECTED", reviewNote: body.note ?? null });
-      }
-      const action = body.approved ? "Duyệt tổ chức" : "Từ chối tổ chức";
-      db.log(body.actorUserId, "ACCOUNT", action, [row.name, body.note].filter(Boolean).join(" · "));
-      return { id: row.id };
+    /** For papers added by link. A round of the verification form is decided at `/review`. */
+    "PATCH companies/:company/verification": ({ company: id, body }) => review(id, body),
+    "PATCH companies/:company/verification/review": ({ company: id, body }) => {
+      const round = db.verifications.find((item) => item.companyId === Number(id) && item.status === "SUBMITTED");
+      if (!round) fail(422, "Hồ sơ không chờ duyệt.");
+      review(id, body);
+      round.status = body.approved ? "APPROVED" : "REJECTED";
+      return roundOf(round);
     },
 
     "GET companies/:company/employees": ({ company: id, query }) => paged(ofCompany(db.employees, id), query),

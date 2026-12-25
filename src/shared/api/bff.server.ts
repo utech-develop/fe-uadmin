@@ -6,7 +6,7 @@ import type { CurrentUser } from "@/shared/auth/types";
 import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 
 import { ApiError, isApiError } from "./api-error";
-import { backendRequest } from "./backend.server";
+import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
 import type { Booking, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
@@ -16,6 +16,9 @@ const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Text ids are slugs and codes; everything else is a number. */
 const TEXT_PARAMS = new Set(["slug", "code", "kind"]);
+
+/** Opened in a tab under this app's own address, so nothing that could run a script. */
+const VIEWABLE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 const refuse = (status: number, code: string, message: string) => new ApiError({ status, code, message });
 const notFound = () => refuse(404, "NOT_FOUND", "Not found");
@@ -106,6 +109,19 @@ function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentU
     .join("/");
 }
 
+function fileResponse({ file, type, disposition }: BackendFile): Response {
+  const mimeType = type.split(";")[0].trim().toLowerCase();
+  const isViewable = VIEWABLE_TYPES.includes(mimeType);
+  return new Response(file, {
+    headers: {
+      "Cache-Control": "private, no-store",
+      "Content-Type": isViewable ? mimeType : "application/octet-stream",
+      "Content-Disposition": isViewable ? disposition.replace(/^\s*attachment/i, "inline") : disposition,
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 async function forward(request: Request, segments: string[]): Promise<unknown> {
   const session = await getRenewedSessionToken();
   const user = session?.user;
@@ -164,8 +180,12 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     if (!key) throw refuse(503, "NO_SETTLEMENT_KEY", "BACKEND_SETTLEMENT_KEY is not set");
     headers["X-Settlement-Key"] = key;
   }
-  const send = () => backendRequest({ method: rule.method, path, query, body, form, headers });
-  return useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send();
+  const send = () =>
+    (rule.download ? backendDownload : backendRequest<unknown>)({
+      ...{ method: rule.method, path, query, body, form, headers },
+    });
+  const result = await (useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send());
+  return rule.download ? fileResponse(result as BackendFile) : result;
 }
 
 /**
@@ -175,7 +195,8 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
 export async function handleBffRequest(request: Request, segments: string[]): Promise<Response> {
   const headers = { "Cache-Control": "no-store" };
   try {
-    return Response.json((await forward(request, segments)) ?? null, { headers });
+    const result = await forward(request, segments);
+    return result instanceof Response ? result : Response.json(result ?? null, { headers });
   } catch (error) {
     if (isApiError(error)) {
       const { status, code, message, fieldErrors, hasServerMessage } = error;

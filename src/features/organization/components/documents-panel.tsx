@@ -108,24 +108,25 @@ function ExpiryNote({ document }: { document: CompanyDocument }) {
   return t("expiresOn", { date });
 }
 
-/** Verification papers of a company, newest first. The company adds them, an administrator opens them. */
-export function DocumentsPanel({ company }: { company: CompanyRef }) {
+/**
+ * Verification papers of a company, newest first. The company adds them, an administrator opens them.
+ * `linkedOnly` leaves out files of a verification round, for a page that shows the round itself.
+ */
+export function DocumentsPanel({ company, linkedOnly = false }: { company: CompanyRef; linkedOnly?: boolean }) {
   const t = useTranslations("organization");
   const kindLabel = useEnumLabel("documentKind");
   const canAdd = usePermission("organization:manage") && company === "me";
   const query = useDocumentsQuery(company);
+  const shown = linkedOnly ? query.data?.filter((item) => item.fileUrl) : query.data;
+  if (linkedOnly && !shown?.length) return null;
   return (
     <Panel>
-      <PanelHeader
-        title={t("documents")}
-        count={query.data?.length}
-        actions={canAdd ? <DocumentDialog /> : undefined}
-      />
+      <PanelHeader title={t("documents")} count={shown?.length} actions={canAdd ? <DocumentDialog /> : undefined} />
       <QueryState query={query} rows={2}>
         {(documents) =>
           documents.length ? (
             <ItemList>
-              {[...documents]
+              {[...(shown ?? [])]
                 .sort((a, b) => b.id - a.id)
                 .map((document) => {
                   const url = safeUrl(document.fileUrl);

@@ -34,6 +34,7 @@ export const EMPLOYEE_STATUSES = ["ACTIVE", "ON_LEAVE", "LOCKED", "LEFT"] as con
 /** X full day, H half day, M late, T on tour, P approved leave, V absent without leave. */
 export const WORK_MARKS = ["X", "H", "M", "T", "P", "V"] as const;
 export const SCHEDULE_KINDS = ["EVENT", "SHIFT", "BUSY"] as const;
+/** For papers added by link. Files of a verification round use `REP_ID` for the representative instead of `OWNER_ID`. */
 export const DOCUMENT_KINDS = ["BUSINESS_REG", "TRAVEL_LICENSE", "OWNER_ID", "OTHER"] as const;
 export const PAYMENT_METHODS = ["VIETQR", "CARD"] as const;
 export const BILLING_CYCLES = ["MONTH", "YEAR"] as const;

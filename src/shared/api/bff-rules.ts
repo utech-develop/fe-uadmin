@@ -25,15 +25,17 @@ export type BffRule = {
   /** Adds X-Settlement-Key from the server environment. */
   settlement?: true;
   multipart?: true;
+  /** Answers with a file to open in a browser tab, not with JSON. */
+  download?: true;
 };
 
 // Server-only authentication endpoints. Never expose them through the browser BFF.
 export const ADMIN_AUTH_PATHS = {
   requestOtp: "auth/admin/otp",
   verifyOtp: "auth/admin/verify",
+  refresh: "auth/admin/session/refresh",
   logout: "auth/admin/session/logout",
   me: "auth/admin/me",
-  refresh: "auth/admin/session/refresh",
 } as const;
 
 /** Server-only sign-up endpoints: details first, then the phone code creates the account. */
@@ -126,8 +128,22 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "GET", path: "companies/:company/documents", user: "organization:read", admin: "system.organization:read" },
   { method: "POST", path: "companies/:company/documents", user: "organization:manage", actorBody },
   { method: "PATCH", path: "companies/:company/verification", admin: "system.organization:manage", actorBody },
+  { method: "PATCH", path: "companies/:company/verification/review", admin: "system.organization:manage", actorBody },
+  { method: "GET", path: "companies/:company/verification/documents", admin: "system.organization:read" },
+  {
+    method: "GET",
+    path: "companies/:company/verification/documents/:file",
+    admin: "system.organization:read",
+    download: true,
+  },
+  // Administrators read the latest round here. Companies still expect the proposed draft of the mock backend.
+  {
+    method: "GET",
+    path: "companies/:company/verification",
+    user: "organization:read",
+    admin: "system.organization:read",
+  },
   // Proposed: verification draft of the caller's company; only the mock backend answers these yet.
-  { method: "GET", path: "companies/:company/verification", user: "organization:read" },
   { method: "PUT", path: "companies/:company/verification", user: "organization:manage", actorBody },
   { method: "POST", path: "companies/:company/verification", user: "organization:manage", actorBody },
   {

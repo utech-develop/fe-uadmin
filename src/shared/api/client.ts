@@ -70,6 +70,8 @@ export const api = {
     form.set("file", file);
     return request<T>("POST", path, { body: form });
   },
+  /** Address of a file for a link that opens a new tab. */
+  fileUrl: (path: string) => `/api/bff/${path}`,
   /** Organisation lists come in pages of at most 100 without a total: read until a short page. */
   async getAll<T>(path: string, query?: ApiQuery): Promise<T[]> {
     const rows: T[] = [];

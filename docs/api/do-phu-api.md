@@ -2,18 +2,18 @@
 
 Đã đối chiếu mã nguồn với [OpenAPI tổng](https://api.lienketstudio.io.vn/v3/api-docs) và [danh sách nhóm Swagger](https://api.lienketstudio.io.vn/v3/api-docs/swagger-config). Mỗi cặp HTTP method và mẫu đường dẫn tính một lần. Đường dẫn trong bảng đã lược tiền tố chung `/api/v1`.
 
-**75/97 endpoint (77,3%)** có chỗ gọi trong FE. Bao gồm 71 endpoint qua [BFF](../../src/shared/api/bff-rules.ts) và 4 endpoint xác thực gọi từ server. Riêng 4 nhóm admin là **66/72 (91,7%)**. Hai API đọc tour chỉ có trong OpenAPI tổng. Đây là kết quả đối chiếu tĩnh, chưa kiểm thử đầu cuối với dữ liệu thật trong đợt đánh giá này.
+**80/101 endpoint (79,2%)** trong bảng có chỗ gọi trong FE. Ngày 25/12/2026 Swagger có 116 endpoint; các endpoint mới chưa ghép (báo giá, ảnh tour, thông báo, xác minh phía doanh nghiệp) chưa có trong bảng. Bao gồm 75 endpoint qua [BFF](../../src/shared/api/bff-rules.ts) và 5 endpoint xác thực gọi từ server. Riêng 4 nhóm admin là **71/76 (93,4%)**. Hai API đọc tour chỉ có trong OpenAPI tổng. Đây là kết quả đối chiếu tĩnh, chưa kiểm thử đầu cuối với dữ liệu thật trong đợt đánh giá này.
 
 ## Danh mục endpoint
 
-### auth-admin (4/5)
+### auth-admin (5/5)
 
 | Method | Đường dẫn                     | Tình trạng / chỗ gọi                                     |
 | ------ | ----------------------------- | -------------------------------------------------------- |
 | GET    | `/auth/admin/me`              | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 | POST   | `/auth/admin/otp`             | [Đã ghép](../../src/features/auth/api/request-otp.ts)    |
 | POST   | `/auth/admin/session/logout`  | [Đã ghép](../../src/shared/auth/auth-options.server.ts)  |
-| POST   | `/auth/admin/session/refresh` | Chưa ghép                                                |
+| POST   | `/auth/admin/session/refresh` | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 | POST   | `/auth/admin/verify`          | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 
 ### travel-admin (32/33)
@@ -54,40 +54,44 @@
 | PATCH  | `/tours/{tourId}/departures/{departureId}/status`            | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | POST   | `/tours/{tourId}/submit`                                     | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 
-### organization-admin (30/30)
+### organization-admin (34/34)
 
-| Method | Đường dẫn                                                  | Tình trạng / chỗ gọi                                               |
-| ------ | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| GET    | `/companies/pending`                                       | [Đã ghép](../../src/shared/data/company.ts)                        |
-| GET    | `/companies/{companyId}`                                   | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| PUT    | `/companies/{companyId}`                                   | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| GET    | `/companies/{companyId}/attendance`                        | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/attendance/today`                  | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/documents`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| POST   | `/companies/{companyId}/documents`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| GET    | `/companies/{companyId}/employees`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| POST   | `/companies/{companyId}/employees`                         | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| POST   | `/companies/{companyId}/employees/import`                  | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/employees/{employeeId}`            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| PATCH  | `/companies/{companyId}/employees/{employeeId}`            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| PUT    | `/companies/{companyId}/employees/{employeeId}/attendance` | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/employees/{employeeId}/tasks`      | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/invoices`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| PATCH  | `/companies/{companyId}/invoices/{id}`                     | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| POST   | `/companies/{companyId}/orders`                            | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| POST   | `/companies/{companyId}/orders/{id}/settlement`            | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| GET    | `/companies/{companyId}/payments`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| GET    | `/companies/{companyId}/policy`                            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| PUT    | `/companies/{companyId}/policy`                            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/requests`                          | [Đã ghép](../../src/shared/data/company.ts)                        |
-| PATCH  | `/companies/{companyId}/requests/{id}`                     | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/schedules`                         | [Đã ghép](../../src/features/hr/api/queries.ts)                    |
-| POST   | `/companies/{companyId}/schedules`                         | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| DELETE | `/companies/{companyId}/schedules/{id}`                    | [Đã ghép](../../src/features/hr/api/hr-api.ts)                     |
-| GET    | `/companies/{companyId}/settings`                          | [Đã ghép](../../src/shared/data/company.ts)                        |
-| PUT    | `/companies/{companyId}/settings`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| GET    | `/companies/{companyId}/subscription`                      | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
-| PATCH  | `/companies/{companyId}/verification`                      | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
+| Method | Đường dẫn                                                  | Tình trạng / chỗ gọi                                                               |
+| ------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| GET    | `/companies/pending`                                       | [Đã ghép](../../src/shared/data/company.ts)                                        |
+| GET    | `/companies/{companyId}`                                   | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| PUT    | `/companies/{companyId}`                                   | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/attendance`                        | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/attendance/today`                  | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/documents`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| POST   | `/companies/{companyId}/documents`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/employees`                         | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| POST   | `/companies/{companyId}/employees`                         | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| POST   | `/companies/{companyId}/employees/import`                  | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/employees/{employeeId}`            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| PATCH  | `/companies/{companyId}/employees/{employeeId}`            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| PUT    | `/companies/{companyId}/employees/{employeeId}/attendance` | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/employees/{employeeId}/tasks`      | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/invoices`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| PATCH  | `/companies/{companyId}/invoices/{id}`                     | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| POST   | `/companies/{companyId}/orders`                            | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| POST   | `/companies/{companyId}/orders/{id}/settlement`            | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/payments`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/policy`                            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| PUT    | `/companies/{companyId}/policy`                            | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/requests`                          | [Đã ghép](../../src/shared/data/company.ts)                                        |
+| PATCH  | `/companies/{companyId}/requests/{id}`                     | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/schedules`                         | [Đã ghép](../../src/features/hr/api/queries.ts)                                    |
+| POST   | `/companies/{companyId}/schedules`                         | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| DELETE | `/companies/{companyId}/schedules/{id}`                    | [Đã ghép](../../src/features/hr/api/hr-api.ts)                                     |
+| GET    | `/companies/{companyId}/settings`                          | [Đã ghép](../../src/shared/data/company.ts)                                        |
+| PUT    | `/companies/{companyId}/settings`                          | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/subscription`                      | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| PATCH  | `/companies/{companyId}/verification`                      | [Đã ghép](../../src/features/organization/api/organization-api.ts)                 |
+| GET    | `/companies/{companyId}/verification`                      | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
+| PATCH  | `/companies/{companyId}/verification/review`               | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
+| GET    | `/companies/{companyId}/verification/documents`            | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
+| GET    | `/companies/{companyId}/verification/documents/{fileId}`   | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
 
 ### system-admin (0/4)
 

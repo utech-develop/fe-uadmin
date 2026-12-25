@@ -571,7 +571,8 @@
       "BUSINESS_REG": "Business registration",
       "TRAVEL_LICENSE": "Travel business licence",
       "OWNER_ID": "Owner ID document",
-      "OTHER": "Other document"
+      "OTHER": "Other document",
+      "REP_ID": "Representative's ID document"
     },
     "verifyStatus": {
       "VERIFIED": "Verified",
@@ -1753,7 +1754,15 @@
     "changeQuota": "Change SMS quota",
     "quotaTitle": "SMS quota of {name}",
     "quotaLabel": "SMS per month (messages)",
-    "quotaSaved": "Changed the SMS quota of {name}."
+    "quotaSaved": "Changed the SMS quota of {name}.",
+    "submittedTitle": "Submitted company details",
+    "submittedRound": "Submission {round}",
+    "noSubmittedInfo": "The submission has no details.",
+    "otherInfo": "Other details",
+    "files": "Submitted documents",
+    "noFiles": "The submission has no documents.",
+    "docNumber": "No. {number}",
+    "openFile": "Open {name}"
   },
   "sales": {
     "title": "Seat holds",
