@@ -6,12 +6,15 @@ import { ADMIN_AUTH_PATHS } from "@/shared/api/bff-rules";
 import { backendRequest } from "@/shared/api/backend.server";
 import { isApiError } from "@/shared/api/api-error";
 
-import { SYSTEM_PERMISSIONS, type CurrentUser } from "./types";
+import { OWNER_PERMISSIONS, PERSONAL_PERMISSIONS, SYSTEM_PERMISSIONS, type CurrentUser } from "./types";
 
 const account = z.object({
   id: z.number().int().positive(),
   fullName: z.string(),
-  accountType: z.string(),
+  /** `CUSTOMER` belongs to the public website and cannot open this app. */
+  accountType: z.enum(["SUPER_ADMIN", "BUSINESS_OWNER", "INDIVIDUAL"]),
+  /** Company of a `BUSINESS_OWNER`. The real backend does not send it yet (docs/api/backend-contract.md). */
+  companyId: z.number().int().positive().nullish(),
 });
 const authResult = z.object({
   accessToken: z.string().min(1),
@@ -20,8 +23,40 @@ const authResult = z.object({
   tokenType: z.string().regex(/^Bearer$/i),
   account,
 });
+const company = z.object({ name: z.string() });
 
-export async function authenticateAdmin(phone: string, code: string) {
+type Access = Pick<CurrentUser, "accountType" | "organization" | "permissions">;
+
+async function readCompany(companyId: number, headers: Record<string, string>): Promise<CurrentUser["organization"]> {
+  const id = String(companyId);
+  try {
+    return { id, name: company.parse(await backendRequest({ method: "GET", path: `companies/${id}`, headers })).name };
+  } catch {
+    // The name is only a label: a company that cannot be read now must not stop the sign-in.
+    return { id, name: "" };
+  }
+}
+
+/** What each backend account type may do here (ADR 0014). */
+async function accessOf(profile: z.infer<typeof account>, headers: Record<string, string>): Promise<Access> {
+  switch (profile.accountType) {
+    case "SUPER_ADMIN":
+      return { accountType: "admin", organization: null, permissions: [...SYSTEM_PERMISSIONS] };
+    case "INDIVIDUAL":
+      return { accountType: "personal", organization: null, permissions: [...PERSONAL_PERMISSIONS] };
+    case "BUSINESS_OWNER":
+      // Without a company id every company screen would fail, and new events would belong to nobody's company.
+      return profile.companyId
+        ? {
+            accountType: "org",
+            organization: await readCompany(profile.companyId, headers),
+            permissions: [...OWNER_PERMISSIONS],
+          }
+        : { accountType: "org", organization: null, permissions: ["overview:read"] };
+  }
+}
+
+export async function authenticateByOtp(phone: string, code: string) {
   if (!/^0\d{9}$/.test(phone) || !/^[0-9]{6}$/.test(code)) return null;
   try {
     const startedAt = Date.now();
@@ -32,22 +67,15 @@ export async function authenticateAdmin(phone: string, code: string) {
         body: { phone, code, platform: "WEB" },
       }),
     );
-    const profile = account.parse(
-      await backendRequest({
-        method: "GET",
-        path: ADMIN_AUTH_PATHS.me,
-        headers: { Authorization: `Bearer ${result.accessToken}` },
-      }),
-    );
-    if (profile.id !== result.account.id || profile.accountType.toUpperCase() !== "ADMIN") return null;
+    const headers = { Authorization: `Bearer ${result.accessToken}` };
+    const profile = account.parse(await backendRequest({ method: "GET", path: ADMIN_AUTH_PATHS.me, headers }));
+    if (profile.id !== result.account.id) return null;
     const currentUser: CurrentUser = {
+      ...(await accessOf(profile, headers)),
       id: String(profile.id),
       name: profile.fullName,
       email: "",
-      accountType: "admin",
       orgRole: null,
-      organization: null,
-      permissions: [...SYSTEM_PERMISSIONS],
       canChangePassword: false,
     };
     return {

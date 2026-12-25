@@ -254,7 +254,7 @@
     },
     "login": {
       "title": "Đăng nhập",
-      "subtitle": "Dùng tài khoản được cấp để vào trang quản trị.",
+      "subtitle": "Dùng số điện thoại đã đăng ký để vào trang quản trị.",
       "metaTitle": "Đăng nhập",
       "send": "Gửi mã xác thực",
       "sending": "Đang gửi mã…",
@@ -285,7 +285,7 @@
       "unavailable": "Hệ thống đăng nhập đang gián đoạn. Vui lòng thử lại sau.",
       "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "mockHint": "Bản demo: đăng nhập bằng {usernames}. Mật khẩu chung: {password}",
-      "unknownPhone": "Số này chưa có tài khoản.",
+      "unknownPhone": "Số này chưa có tài khoản doanh nghiệp hoặc cá nhân.",
       "registerPhone": "Đăng ký bằng số này"
     },
     "forgot": {

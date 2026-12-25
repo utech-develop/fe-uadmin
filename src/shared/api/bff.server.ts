@@ -118,7 +118,9 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   if (rule.path === "sales/me/demo-approval" && !usesMockAuth()) throw notFound();
   const permission = user.accountType === "admin" ? rule.admin : rule.user;
   if (!permission || !hasPermission(user, permission)) throw refuse(403, "FORBIDDEN", "Not allowed");
-  const identity = session.backend ? { userId: Number(user.id), companyId: null } : backendIdentity(user);
+  const identity = session.backend
+    ? { userId: Number(user.id), companyId: user.organization ? Number(user.organization.id) : null }
+    : backendIdentity(user);
   const headers: Record<string, string> = session.backend
     ? { Authorization: `Bearer ${session.backend.accessToken}` }
     : {};

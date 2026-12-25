@@ -5,15 +5,22 @@ import { z } from "zod";
 import { isApiError } from "@/shared/api/api-error";
 import { backendRequest } from "@/shared/api/backend.server";
 import { ADMIN_AUTH_PATHS } from "@/shared/api/bff-rules";
-import { getServerEnv } from "@/shared/config/env.server";
+
+import { developmentCode } from "./development-code.server";
 
 const resultSchema = z.object({
   expiresInSeconds: z.number().int().positive(),
   developmentCode: z.string().nullish(),
 });
 
-export async function requestOtp(phone: string) {
-  if (typeof phone !== "string" || !/^0\d{9}$/.test(phone)) return { error: "invalidPhone" } as const;
+type OtpError = "invalidPhone" | "unknownPhone" | "tooMany" | "sendFailed";
+export type OtpRequest =
+  | { error?: undefined; expiresInSeconds: number; developmentCode?: string }
+  /** `message` is the backend's own Vietnamese text, when it sent one. */
+  | { error: OtpError; message?: string };
+
+export async function requestOtp(phone: string): Promise<OtpRequest> {
+  if (typeof phone !== "string" || !/^0\d{9}$/.test(phone)) return { error: "invalidPhone" };
   try {
     const result = resultSchema.parse(
       await backendRequest({
@@ -22,16 +29,12 @@ export async function requestOtp(phone: string) {
         body: { phone },
       }),
     );
-    return {
-      expiresInSeconds: result.expiresInSeconds,
-      developmentCode:
-        getServerEnv().APP_ENV !== "production" && /^\d{6}$/.test(result.developmentCode ?? "")
-          ? result.developmentCode
-          : undefined,
-    };
+    return { expiresInSeconds: result.expiresInSeconds, developmentCode: developmentCode(result.developmentCode) };
   } catch (error) {
-    if (isApiError(error) && error.status === 404) return { error: "unknownPhone" } as const;
-    if (isApiError(error) && error.status === 429) return { error: "tooMany" } as const;
-    return { error: "sendFailed" } as const;
+    if (!isApiError(error)) return { error: "sendFailed" };
+    // The backend answers 401 when the number has no account that may open this app.
+    if (error.status === 401 || error.status === 404) return { error: "unknownPhone" };
+    if (error.status === 429) return { error: "tooMany" };
+    return { error: "sendFailed", message: error.hasServerMessage ? error.message : undefined };
   }
 }

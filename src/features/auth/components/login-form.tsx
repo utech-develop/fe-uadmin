@@ -21,7 +21,7 @@ import { requestOtp } from "../api/request-otp";
 import { keepSignupPhone } from "./signup-phone";
 import { useLogin } from "./use-login";
 
-const OTP_TOAST_ID = "admin-development-otp";
+const OTP_TOAST_ID = "login-development-otp";
 
 type Challenge = { phone: string; expiresAt: number; resendAt: number };
 type LoginError =
@@ -35,6 +35,8 @@ export function LoginForm({ mock }: { mock: boolean }) {
   const [error, setError] = useState<LoginError | null>(() =>
     search.get("error") === "SessionRequired" ? "sessionExpired" : search.has("error") ? "unavailable" : null,
   );
+  /** The backend's own words, more exact than the translated `error`. */
+  const [serverMessage, setServerMessage] = useState<string>();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [sending, startSending] = useTransition();
   const now = useNow(1000);
@@ -59,11 +61,13 @@ export function LoginForm({ mock }: { mock: boolean }) {
 
   function send(phone: string) {
     setError(null);
+    setServerMessage(undefined);
     startSending(async () => {
       try {
         const result = await requestOtp(phone);
         if (result.error) {
           setError(result.error);
+          setServerMessage(result.message);
           return;
         }
         const sentAt = Date.now();
@@ -93,6 +97,7 @@ export function LoginForm({ mock }: { mock: boolean }) {
   async function verify({ code }: { code: string }) {
     if (!challenge || remaining === 0) return;
     setError(null);
+    setServerMessage(undefined);
     const failure = await login({ phone: challenge.phone, code });
     if (failure)
       setError(
@@ -116,7 +121,7 @@ export function LoginForm({ mock }: { mock: boolean }) {
             ) : undefined
           }
         >
-          {t(error)}
+          {serverMessage ?? t(error)}
         </Callout>
       )}
       {challenge ? (

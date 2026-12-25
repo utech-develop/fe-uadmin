@@ -12,7 +12,7 @@ import { mockUserStore, type MockUser } from "@/mock-data/users.server";
 import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 import { authCookies } from "@/shared/config/session-cookie";
 
-import { authenticateAdmin } from "./backend-login.server";
+import { authenticateByOtp } from "./backend-login.server";
 import { LOGIN_PATH, safeCallbackUrl } from "./paths";
 import { isActiveSession } from "./permissions";
 import type { CurrentUser } from "./types";
@@ -67,7 +67,7 @@ export function getAuthOptions(): NextAuthOptions {
     providers: [
       CredentialsProvider({
         id: "credentials",
-        name: "Admin sign-in",
+        name: "Phone sign-in",
         credentials: {
           phone: { type: "tel" },
           code: { type: "text" },
@@ -76,7 +76,7 @@ export function getAuthOptions(): NextAuthOptions {
           signupToken: { type: "text" },
         },
         async authorize(credentials) {
-          if (credentials?.phone && credentials.code) return authenticateAdmin(credentials.phone, credentials.code);
+          if (credentials?.phone && credentials.code) return authenticateByOtp(credentials.phone, credentials.code);
           if (usesMockAuth() && credentials?.signupToken) {
             const signedUp = redeemSignupToken(credentials.signupToken);
             return signedUp ? { id: signedUp.id, currentUser: signedUp } : null;

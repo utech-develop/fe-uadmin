@@ -254,7 +254,7 @@
     },
     "login": {
       "title": "Sign in",
-      "subtitle": "Use the account you were given to open the admin site.",
+      "subtitle": "Use your registered phone number to open the admin site.",
       "metaTitle": "Sign in",
       "send": "Send verification code",
       "sending": "Sending code…",
@@ -285,7 +285,7 @@
       "unavailable": "Sign-in is unavailable right now. Please try again later.",
       "sessionExpired": "Your session has expired. Please sign in again.",
       "mockHint": "Demo: sign in as {usernames}. Shared password: {password}",
-      "unknownPhone": "This number has no account yet.",
+      "unknownPhone": "This number has no company or individual account yet.",
       "registerPhone": "Sign up with this number"
     },
     "forgot": {
