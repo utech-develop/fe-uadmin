@@ -92,10 +92,15 @@ function NamePanel({ profile }: { profile: UserProfile }) {
 
 function ProfileBody({ profile, canEdit }: { profile: UserProfile; canEdit: boolean }) {
   const t = useTranslations("auth.profile");
+  const tShell = useTranslations("shell");
   const typeLabel = useEnumLabel("systemAccountType");
   const roleLabel = useEnumLabel("employeeRole");
+  // Without a role it is the company's own account, not a member of it (ADR 0014).
+  const isCompany = profile.accountType === "ORG" && !profile.orgRole;
   const note =
-    profile.accountType === "ORG" || profile.accountType === "ADMIN" ? t(`note_${profile.accountType}`) : null;
+    !isCompany && (profile.accountType === "ORG" || profile.accountType === "ADMIN")
+      ? t(`note_${profile.accountType}`)
+      : null;
   return (
     <PageColumns
       aside={
@@ -104,7 +109,9 @@ function ProfileBody({ profile, canEdit }: { profile: UserProfile; canEdit: bool
             <InitialsAvatar name={profile.fullName} tone="accent" className="size-11 text-base" />
             <div className="min-w-0">
               <p className="truncate font-semibold">{profile.fullName}</p>
-              <p className="text-[13px] text-muted-foreground">{typeLabel(profile.accountType)}</p>
+              <p className="text-[13px] text-muted-foreground">
+                {isCompany ? tShell("accountType_org") : typeLabel(profile.accountType)}
+              </p>
             </div>
           </div>
           <PanelBody>
