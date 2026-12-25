@@ -45,26 +45,23 @@ export function createChangePasswordSchema(t: ValidationT) {
 }
 export type ChangePasswordValues = z.infer<ReturnType<typeof createChangePasswordSchema>>;
 
-/** Company sign-up: the basics only, the rest comes at verification. */
+/** Sign-up: the basics only, a company adds the rest at verification. Lengths follow the backend. */
 export function createSignupSchema(t: ValidationT) {
   return z
     .object({
-      fullName: rules.requiredText(t, 100),
+      accountType: z.enum(["BUSINESS_OWNER", "INDIVIDUAL"]),
+      fullName: rules.requiredText(t, 120),
       phone: rules.phoneVn(t),
-      email: rules.email(t),
-      kind: z.enum(["org", "sale"]),
-      invite: z.string().trim(),
-      companyName: z
-        .string()
-        .trim()
-        .max(200, t("maxLength", { max: 200 })),
-      companyTypes: z.array(z.enum(ORG_TYPES)),
+      email: rules.email(t).pipe(z.string().max(200, t("maxLength", { max: 200 }))),
+      companyName: rules.optionalText(t, 200),
+      companyType: z.union([z.literal(""), z.enum(ORG_TYPES)]),
+      inviteCode: rules.optionalText(t, 20),
+      termsAccepted: z.boolean().refine(Boolean, t("acceptTerms")),
     })
-    .superRefine((v, ctx) => {
-      if (v.kind === "org") {
-        if (!v.companyName) ctx.addIssue({ code: "custom", path: ["companyName"], message: t("required") });
-        if (!v.companyTypes.length) ctx.addIssue({ code: "custom", path: ["companyTypes"], message: t("pickOne") });
-      }
+    .superRefine((values, ctx) => {
+      if (values.accountType !== "BUSINESS_OWNER") return;
+      if (!values.companyName) ctx.addIssue({ code: "custom", path: ["companyName"], message: t("required") });
+      if (!values.companyType) ctx.addIssue({ code: "custom", path: ["companyType"], message: t("requiredSelect") });
     });
 }
 export type SignupInput = z.infer<ReturnType<typeof createSignupSchema>>;

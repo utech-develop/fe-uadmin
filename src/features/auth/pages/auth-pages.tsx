@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
-import { Callout } from "@/shared/ui/callout";
 import { LinkTabs } from "@/shared/ui/link-tabs";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel, PanelBody } from "@/shared/ui/panel";
@@ -57,20 +56,13 @@ export async function LoginPage({ hint }: { hint?: ReactNode }) {
   );
 }
 
-/** Company sign-up. `available` is false while only the mock accounts can sign up. */
-export async function RegisterPage({ available }: { available: boolean }) {
+export async function RegisterPage() {
   const t = await getTranslations("auth.signup");
   return (
     <>
       <AuthTabs />
       <CardHeader title={t("title")} subtitle={t("subtitle")} />
-      {available ? (
-        <Suspense>
-          <SignupForm />
-        </Suspense>
-      ) : (
-        <Callout tone="info">{t("unavailable")}</Callout>
-      )}
+      <SignupForm />
     </>
   );
 }

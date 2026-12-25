@@ -15,8 +15,8 @@ export const DEPARTURE_STATUSES = ["OPEN", "CLOSED", "CANCELLED"] as const;
 export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "CANCELLED", "EXPIRED"] as const;
 /** Proposed (mock backend only): how a tour is sold, and the life of a private tour quote. */
 /** What a company does, picked at sign-up. Travel agencies must send their travel licence. */
-export const ORG_TYPES = ["DOMESTIC", "INTERNATIONAL", "EVENT", "OTHER"] as const;
-export const TRAVEL_ORG_TYPES: readonly string[] = ["DOMESTIC", "INTERNATIONAL"];
+export const ORG_TYPES = ["TRAVEL_DOMESTIC", "TRAVEL_INTL", "AGENCY", "EVENT", "OTHER"] as const;
+export const TRAVEL_ORG_TYPES: readonly string[] = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];
 export const SALE_MODES = ["JOIN", "PRIVATE", "BOTH"] as const;
 export const QUOTE_STATUSES = ["NEW", "QUOTED", "ACCEPTED", "DEPOSITED", "DONE", "LOST"] as const;
 export const QUOTE_PRICING = ["PER_PERSON", "TOTAL"] as const;

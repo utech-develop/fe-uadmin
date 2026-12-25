@@ -27,14 +27,6 @@ function findMockUser(username: string, password: string): CurrentUser | null {
   return user ? toCurrentUser(user) : null;
 }
 
-/** The one-time token handed out right after sign-up. */
-function redeemSignupToken(token: string): CurrentUser | null {
-  const entry = mockUserStore.signinTokens.get(token);
-  mockUserStore.signinTokens.delete(token);
-  const user = entry && entry.expiresAt > Date.now() && mockUserStore.users.find((item) => item.id === entry.userId);
-  return user ? { ...toCurrentUser(user), canChangePassword: false } : null;
-}
-
 /** The name after the user edited the profile, read from the backend and never from the browser. */
 async function readProfileName({ user, backend }: JWT): Promise<string> {
   const userId = backend ? user.id : backendIdentity(user)?.userId;
@@ -73,14 +65,9 @@ export function getAuthOptions(): NextAuthOptions {
           code: { type: "text" },
           username: { type: "text" },
           password: { type: "password" },
-          signupToken: { type: "text" },
         },
         async authorize(credentials) {
           if (credentials?.phone && credentials.code) return authenticateByOtp(credentials.phone, credentials.code);
-          if (usesMockAuth() && credentials?.signupToken) {
-            const signedUp = redeemSignupToken(credentials.signupToken);
-            return signedUp ? { id: signedUp.id, currentUser: signedUp } : null;
-          }
           if (!usesMockAuth() || !credentials?.username || !credentials.password) return null;
           const user = findMockUser(credentials.username, credentials.password);
           return user ? { id: user.id, currentUser: user } : null;

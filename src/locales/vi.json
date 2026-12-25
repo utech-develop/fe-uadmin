@@ -326,7 +326,6 @@
       "metaTitle": "Đăng ký",
       "title": "Tạo tài khoản",
       "subtitle": "Chọn loại tài khoản và xác nhận số điện thoại bằng OTP.",
-      "unavailable": "Đăng ký trực tuyến chưa mở: backend chưa có API đăng ký. Liên hệ Ovenote để được cấp tài khoản.",
       "stepInfo": "Bước 1/2 · Thông tin cơ bản",
       "stepCode": "Bước 2/2 · Xác nhận số điện thoại",
       "fullName": "Họ và tên",
@@ -335,8 +334,6 @@
       "email": "Email",
       "companyName": "Tên doanh nghiệp",
       "companyNamePlaceholder": "VD: Công ty Du lịch Biển Xanh",
-      "companyTypes": "Loại hình",
-      "pickMany": "(chọn một hoặc nhiều)",
       "laterHint": "Mã số thuế, địa chỉ và giấy tờ điền sau, ở bước xác minh trong trang quản trị.",
       "continue": "Tiếp tục",
       "sending": "Đang gửi mã…",
@@ -350,22 +347,21 @@
       "editInfo": "Sửa thông tin",
       "resend": "Gửi lại mã",
       "demoCode": "Mã OTP mô phỏng: {code}",
-      "created": "Đã tạo tài khoản. Xác minh doanh nghiệp để bắt đầu hoạt động.",
+      "created": "Đã tạo tài khoản. Đăng nhập bằng số điện thoại vừa đăng ký.",
       "haveAccount": "Đã có tài khoản?",
       "toLogin": "Đăng nhập",
       "invalid": "Thông tin chưa hợp lệ. Kiểm tra lại các ô.",
-      "phoneTaken": "Số này đã có tài khoản. Chọn Đăng nhập ở trên.",
-      "invalidCode": "Mã OTP không đúng. Kiểm tra lại tin nhắn.",
-      "expired": "Mã đã hết hạn hoặc đăng ký đã bị huỷ. Gửi lại mã để tiếp tục.",
-      "tooMany": "Bạn đã nhập sai quá nhiều lần. Gửi lại mã mới.",
       "failed": "Chưa tạo được tài khoản. Vui lòng thử lại.",
       "kind": "Loại tài khoản",
       "org": "Doanh nghiệp",
-      "sale": "Sale – cộng tác viên",
       "invite": "Mã mời (không bắt buộc)",
-      "inviteHint": "Nhập mã do doanh nghiệp cấp hoặc tham gia sau. Mã mẫu XANH24.",
-      "badInvite": "Không tìm thấy doanh nghiệp có mã này.",
-      "saleCreated": "Đã tạo tài khoản sale."
+      "inviteHint": "Nhập mã nếu bạn được một doanh nghiệp mời.",
+      "companyType": "Loại hình doanh nghiệp",
+      "companyTypePlaceholder": "Chọn loại hình",
+      "terms": "Tôi đồng ý với điều khoản sử dụng của Ovenote",
+      "duplicate": "Số điện thoại hoặc email này đã được dùng. Sửa thông tin rồi thử lại.",
+      "individual": "Cá nhân",
+      "badInvite": "Không tìm thấy doanh nghiệp có mã này."
     },
     "profile": {
       "account": "Tài khoản",
@@ -463,7 +459,7 @@
     "hotline": "Hotline gồm 8–15 chữ số, có thể bắt đầu bằng dấu +.",
     "notPast": "Ngày này đã qua.",
     "beforeDeparture": "Hạn báo giá phải trước ngày đi.",
-    "pickOne": "Chọn ít nhất một mục."
+    "acceptTerms": "Bạn cần đồng ý với điều khoản sử dụng."
   },
   "ui": {
     "breadcrumb": "Đường dẫn",
@@ -660,8 +656,9 @@
       "BOTH": "Ghép đoàn và tour riêng"
     },
     "orgType": {
-      "DOMESTIC": "Lữ hành nội địa",
-      "INTERNATIONAL": "Lữ hành quốc tế",
+      "TRAVEL_DOMESTIC": "Lữ hành nội địa",
+      "TRAVEL_INTL": "Lữ hành quốc tế",
+      "AGENCY": "Đại lý du lịch",
       "EVENT": "Tổ chức sự kiện",
       "OTHER": "Khác"
     },

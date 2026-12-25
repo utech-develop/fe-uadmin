@@ -77,28 +77,10 @@ export const MOCK_COMPANY_ID = 1;
 
 const XANH_TRAVEL = { id: "o1", name: "Công ty Du lịch Xanh Travel" };
 
-/** A sign-up waiting for its phone to be confirmed. */
-export type PendingSignup = {
-  kind: "org" | "sale";
-  invite: string;
-  fullName: string;
-  phone: string;
-  email: string;
-  companyName: string;
-  companyTypes: string[];
-  code: string;
-  expiresAt: number;
-  attempts: number;
-};
-
 type UserStore = {
   users: MockUser[];
   /** reset token → user id */
   resetTokens: Map<string, string>;
-  /** phone → sign-up waiting for its code */
-  signups: Map<string, PendingSignup>;
-  /** one-time sign-in token issued right after sign-up → user id */
-  signinTokens: Map<string, { userId: string; expiresAt: number }>;
 };
 
 function createStore(): UserStore {
@@ -181,8 +163,6 @@ function createStore(): UserStore {
       },
     ],
     resetTokens: new Map(),
-    signups: new Map(),
-    signinTokens: new Map(),
   };
 }
 
@@ -191,28 +171,6 @@ function createStore(): UserStore {
 const globalForUsers = globalThis as unknown as { __mockUsersV2?: UserStore };
 
 export const mockUserStore: UserStore = (globalForUsers.__mockUsersV2 ??= createStore());
-
-/** Adds a sales partner or company owner. The password is random: they sign in with a one-time token. */
-export function addSignedUpUser(
-  signup: PendingSignup,
-  backend: { userId: number; companyId: number | null },
-): MockUser {
-  const user: MockUser = {
-    id: `u${backend.userId}`,
-    backendUserId: backend.userId,
-    backendCompanyId: backend.companyId ?? undefined,
-    username: signup.phone,
-    password: crypto.randomUUID(),
-    name: signup.fullName,
-    email: signup.email,
-    accountType: signup.kind,
-    organization: signup.kind === "org" ? { id: "o" + backend.companyId, name: signup.companyName } : null,
-    orgRole: signup.kind === "org" ? "owner" : null,
-    permissions: signup.kind === "org" ? OWNER : ["overview:read", "sale:read"],
-  };
-  mockUserStore.users.push(user);
-  return user;
-}
 
 /** Usernames for the hint on the login page. */
 export const MOCK_USERNAMES = mockUserStore.users.map((user) => user.username);

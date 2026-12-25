@@ -35,8 +35,11 @@ export const ADMIN_AUTH_PATHS = {
   me: "auth/admin/me",
 } as const;
 
-/** Server-only sign-up endpoint. Proposed: only the mock backend answers it yet. */
-export const SIGNUP_PATHS = { register: "auth/register" } as const;
+/** Server-only sign-up endpoints: details first, then the phone code creates the account. */
+export const SIGNUP_PATHS = {
+  start: "signups",
+  confirm: (signupId: number) => `signups/${signupId}/confirm`,
+} as const;
 
 const actorBody = "actorUserId";
 const actorQuery = "actorUserId";

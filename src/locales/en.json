@@ -326,7 +326,6 @@
       "metaTitle": "Sign up",
       "title": "Create an account",
       "subtitle": "Choose an account type and verify your phone number.",
-      "unavailable": "Online sign-up is not open: the backend has no sign-up API yet. Contact Ovenote for an account.",
       "stepInfo": "Step 1/2 · Basics",
       "stepCode": "Step 2/2 · Confirm your phone",
       "fullName": "Full name",
@@ -335,8 +334,6 @@
       "email": "Email",
       "companyName": "Company name",
       "companyNamePlaceholder": "e.g. Blue Sea Travel",
-      "companyTypes": "Business type",
-      "pickMany": "(one or more)",
       "laterHint": "Tax code, address and papers come later, at verification inside the app.",
       "continue": "Continue",
       "sending": "Sending the code…",
@@ -350,22 +347,21 @@
       "editInfo": "Edit details",
       "resend": "Send a new code",
       "demoCode": "Simulated OTP code: {code}",
-      "created": "Account created. Verify the company to get started.",
+      "created": "Account created. Sign in with the phone number you just registered.",
       "haveAccount": "Already have an account?",
       "toLogin": "Sign in",
       "invalid": "Some details are not valid. Check the fields.",
-      "phoneTaken": "This number already has an account. Sign in above.",
-      "invalidCode": "Wrong code. Check the message.",
-      "expired": "The code has expired or the sign-up was dropped. Send a new code.",
-      "tooMany": "Too many wrong codes. Send a new one.",
       "failed": "Could not create the account. Please try again.",
       "kind": "Account type",
       "org": "Company",
-      "sale": "Sales partner",
       "invite": "Invite code (optional)",
-      "inviteHint": "Enter a company code or join later. Demo code XANH24.",
-      "badInvite": "Unknown invitation code.",
-      "saleCreated": "Sales account created."
+      "inviteHint": "Enter the code if a company invited you.",
+      "companyType": "Business type",
+      "companyTypePlaceholder": "Choose a type",
+      "terms": "I agree to the Ovenote terms of use",
+      "duplicate": "This phone number or email is already in use. Edit the details and try again.",
+      "individual": "Individual",
+      "badInvite": "Unknown invitation code."
     },
     "profile": {
       "account": "Account",
@@ -463,7 +459,7 @@
     "hotline": "Use 8–15 digits; it may start with +.",
     "notPast": "This date has passed.",
     "beforeDeparture": "The quote must expire before the departure date.",
-    "pickOne": "Pick at least one."
+    "acceptTerms": "You need to accept the terms of use."
   },
   "ui": {
     "breadcrumb": "Breadcrumb",
@@ -660,8 +656,9 @@
       "BOTH": "Shared groups and private tours"
     },
     "orgType": {
-      "DOMESTIC": "Domestic travel",
-      "INTERNATIONAL": "International travel",
+      "TRAVEL_DOMESTIC": "Domestic travel",
+      "TRAVEL_INTL": "International travel",
+      "AGENCY": "Travel agency",
       "EVENT": "Events",
       "OTHER": "Other"
     },

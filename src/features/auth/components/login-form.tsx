@@ -18,7 +18,7 @@ import { maskPhone } from "@/shared/utils/format";
 import { rules } from "@/shared/utils/validation";
 
 import { requestOtp } from "../api/request-otp";
-import { keepSignupPhone } from "./signup-phone";
+import { keepPhone, readPhone } from "./kept-phone";
 import { useLogin } from "./use-login";
 
 const OTP_TOAST_ID = "login-development-otp";
@@ -42,7 +42,7 @@ export function LoginForm({ mock }: { mock: boolean }) {
   const now = useNow(1000);
   const phoneForm = useForm<{ phone: string }>({
     resolver: zodResolver(z.object({ phone: rules.phoneVn(tv) })),
-    defaultValues: { phone: "" },
+    defaultValues: { phone: readPhone() },
   });
   const codeForm = useForm<{ code: string }>({
     resolver: zodResolver(z.object({ code: z.string().regex(/^\d{6}$/, t("sixDigits")) })),
@@ -114,7 +114,7 @@ export function LoginForm({ mock }: { mock: boolean }) {
           action={
             error === "unknownPhone" ? (
               <Button asChild variant="outline" size="sm">
-                <Link href="/register" onClick={() => keepSignupPhone(phoneForm.getValues("phone"))}>
+                <Link href="/register" onClick={() => keepPhone(phoneForm.getValues("phone"))}>
                   {t("registerPhone")}
                 </Link>
               </Button>
