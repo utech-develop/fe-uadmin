@@ -100,14 +100,16 @@ export function SignupForm() {
       router.push("/login");
     });
 
+  // Next to the button that caused it: the top of the form may be scrolled out of view.
+  const errorMessage = error ? (
+    <Callout role="alert" tone="destructive">
+      {error}
+    </Callout>
+  ) : null;
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] font-semibold text-muted-foreground">{challenge ? t("stepCode") : t("stepInfo")}</p>
-      {error ? (
-        <Callout role="alert" tone="destructive">
-          {error}
-        </Callout>
-      ) : null}
       {challenge ? (
         <form onSubmit={codeForm.handleSubmit(confirm)} noValidate>
           <FieldGroup>
@@ -127,6 +129,7 @@ export function SignupForm() {
             <p className="text-sm text-muted-foreground">
               {remaining ? t("validFor", { seconds: remaining }) : t("codeExpired")}
             </p>
+            {errorMessage}
             <Button type="submit" size="lg" disabled={pending || remaining === 0}>
               {pending ? t("creating") : t("confirm")}
             </Button>
@@ -150,12 +153,14 @@ export function SignupForm() {
         </form>
       ) : (
         <form onSubmit={form.handleSubmit(send)} noValidate>
-          <FieldGroup>
+          {/* The margin keeps a focused field clear of the pinned button below. */}
+          <FieldGroup className="shell:[&_:is(input,button)]:scroll-mb-28">
             <Controller
               control={form.control}
               name="accountType"
               render={({ field }) => (
                 <OptionCards
+                  className="@min-[19rem]/field-group:grid-cols-2"
                   label={t("kind")}
                   options={[
                     { value: "BUSINESS_OWNER", title: t("org") },
@@ -212,10 +217,13 @@ export function SignupForm() {
               <TextField control={form.control} name="inviteCode" label={t("invite")} description={t("inviteHint")} />
             )}
             <CheckboxField control={form.control} name="termsAccepted" label={t("terms")} required />
+          </FieldGroup>
+          <div className="mt-4 flex flex-col gap-3 bg-background py-3 shell:sticky shell:bottom-0 shell:border-t">
+            {errorMessage}
             <Button type="submit" size="lg" disabled={pending}>
               {pending ? t("sending") : t("continue")}
             </Button>
-          </FieldGroup>
+          </div>
         </form>
       )}
       <p className="text-[13px] text-muted-foreground">

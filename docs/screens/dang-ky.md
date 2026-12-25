@@ -14,7 +14,8 @@ Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận s�
   - Cá nhân: có thể nhập mã mời của doanh nghiệp.
 - Bước 2/2: nhập mã OTP 6 số. Ở dev và staging, mã hiện qua toast khi backend trả `developmentCode`. "Sửa thông tin" quay lại bước 1, giữ nguyên các ô. "Gửi lại mã" tạo đơn mới thay đơn cũ.
 - Xác nhận xong: báo đã tạo tài khoản, chuyển sang `/login` với số điện thoại điền sẵn.
-- Lỗi nghiệp vụ (số đã có tài khoản, mã mời sai, mã OTP sai hoặc hết hạn) hiện nguyên câu tiếng Việt của backend. Trùng email hoặc số điện thoại lúc xác nhận có câu riêng.
+- Lỗi nghiệp vụ (số đã có tài khoản, mã mời sai, mã OTP sai hoặc hết hạn) hiện nguyên câu tiếng Việt của backend. Trùng email hoặc số điện thoại lúc xác nhận có câu riêng. Lỗi nằm ngay trên nút gửi.
+- Từ 901px: cột ảnh đứng yên khi cuộn, nút Tiếp tục ghim ở đáy màn hình. Màn hẹp hơn: ảnh nằm trên, cả trang cuộn, nút nằm cuối biểu mẫu.
 
 ## Nghiệm thu
 
@@ -27,6 +28,8 @@ Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận s�
 Đã kiểm thử ngày 24/12/2026 trên app nối backend thật: đăng ký một doanh nghiệp thử, xác nhận OTP, chuyển sang trang đăng nhập rồi đăng nhập được bằng số vừa đăng ký. Đăng ký bằng số đã có tài khoản hiện câu của backend và giữ nguyên các ô.
 
 Đã kiểm thử ngày 25/12/2026 trên app nối backend thật: đăng ký một tài khoản cá nhân thử không có mã mời, xác nhận OTP rồi đăng nhập được. Chưa kiểm thử mã mời và nút Gửi lại mã trên backend thật.
+
+Đã kiểm thử bố cục ngày 25/12/2026 trên Chrome, cửa sổ 1528×698: cuộn trang thì cột ảnh đứng yên, nút Tiếp tục luôn hiện; gửi biểu mẫu trống thì con trỏ về ô lỗi đầu tiên; chuyển ô bằng phím Tab không bị nút che; đăng ký bằng số đã có tài khoản hiện lỗi ngay trên nút. Đo thêm ở bề rộng 320, 360, 375, 905, 1280, 1366 và 1920px: không tràn ngang. Chưa kiểm thử vị trí lỗi ở bước nhập mã OTP.
 
 ## Giới hạn và phần cần chốt
 
