@@ -22,12 +22,12 @@ type TopbarProps = {
 
 export function Topbar({ locked, user, activities, children }: TopbarProps) {
   const t = useTranslations("shell");
-  // System administrators have neither search nor activity in the prototype.
-  const isWorkspace = !locked && user.accountType !== "admin" && user.accountType !== "sale";
+  // Search and activity are about events: accounts that cannot read events, administrators included, have neither.
+  const isWorkspace = !locked && canAccessPath(user, "/search");
   return (
     <header className="z-20 flex items-center gap-2 border-b bg-card px-4 py-2.5 shell:sticky shell:top-0 shell:gap-3 shell:px-7">
       {children}
-      {isWorkspace && canAccessPath(user, "/search") ? (
+      {isWorkspace ? (
         <Suspense fallback={<SearchInput label={t("search")} placeholder={t("searchPlaceholder")} disabled />}>
           <GlobalSearch />
         </Suspense>

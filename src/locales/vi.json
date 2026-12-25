@@ -1566,7 +1566,9 @@
     "expiredOn": "Đã hết hạn {date}",
     "openDocument": "Mở {name}",
     "noDocuments": "Chưa có giấy tờ nào",
-    "noDocumentsHint": "Thêm giấy đăng ký doanh nghiệp và giấy phép lữ hành để được xác minh."
+    "noDocumentsHint": "Thêm giấy đăng ký doanh nghiệp và giấy phép lữ hành để được xác minh.",
+    "noCompanyTitle": "Chưa mở được khu vực doanh nghiệp",
+    "noCompanyHint": "Bạn đã đăng nhập, nhưng hệ thống chưa trả về doanh nghiệp gắn với tài khoản này. Hãy liên hệ Ovenote, rồi đăng nhập lại sau khi được xử lý."
   },
   "settings": {
     "policy": "Quy định chấm công",

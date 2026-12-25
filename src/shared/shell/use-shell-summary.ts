@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import { useCurrentUser } from "@/shared/auth/use-permission";
+import { usePermission } from "@/shared/auth/use-permission";
 import { useEmployeesQuery, useLeaveRequestsQuery, usePendingCompaniesQuery } from "@/shared/data/company";
 import {
   eventTiming,
@@ -34,9 +34,7 @@ export function useShellSummary(): ShellSummary {
   const t = useTranslations("shell");
   const leaveLabel = useEnumLabel("leaveKind");
   const now = useNow();
-  const { user } = useCurrentUser();
-  const isWorkspace = user !== null && user.accountType !== "admin" && user.accountType !== "sale";
-  const events = useEventsQuery(isWorkspace);
+  const events = useEventsQuery(usePermission("event:read"));
   const requests = useLeaveRequestsQuery();
   const employees = useEmployeesQuery();
   const companies = usePendingCompaniesQuery();

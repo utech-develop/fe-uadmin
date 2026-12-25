@@ -1566,7 +1566,9 @@
     "expiredOn": "Expired {date}",
     "openDocument": "Open {name}",
     "noDocuments": "No papers yet",
-    "noDocumentsHint": "Add your business registration and travel licence to get verified."
+    "noDocumentsHint": "Add your business registration and travel licence to get verified.",
+    "noCompanyTitle": "The company area is not available yet",
+    "noCompanyHint": "You are signed in, but the system did not return the company of this account. Contact Ovenote, then sign in again once it is fixed."
   },
   "settings": {
     "policy": "Attendance policy",
