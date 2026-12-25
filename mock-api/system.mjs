@@ -184,20 +184,7 @@ export function seedSystem(db) {
 export function systemRoutes(db) {
   const phoneChanges = new Map();
 
-  /** People who signed up while the mock runs are accounts too. */
-  const accounts = () => {
-    for (const item of db.signups) {
-      if (db.accounts.some((row) => row.id === item.userId)) continue;
-      const isSale = item.kind === "sale";
-      db.accounts.push({
-        ...{ id: item.userId, fullName: item.fullName ?? item.phone, phone: item.phone, email: item.email ?? null },
-        ...{ accountType: isSale ? "SALE" : "ORG", companyId: item.companyId ?? null },
-        ...{ orgRole: isSale ? null : "OWNER", status: "ACTIVE", lockReason: null },
-        ...{ createdAt: item.createdAt ?? now(), lastLoginAt: item.createdAt ?? now() },
-      });
-    }
-    return db.accounts;
-  };
+  const accounts = () => db.accounts;
   const account = (id) => find(accounts(), id, "Account");
   const phoneTaken = (phone, exceptId) => accounts().some((row) => row.phone === phone && row.id !== exceptId);
   const stateOf = (company) => {

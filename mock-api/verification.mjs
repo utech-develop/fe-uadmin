@@ -1,15 +1,15 @@
 /**
- * Proposed endpoints for signing a company up and verifying it, as the
- * prototype draws them. The real backend has none of them yet
+ * Proposed endpoints for verifying a company and for sales partners, as the
+ * prototype draws them. The real backend answers other paths or none
  * (`docs/api/backend-contract.md`, "API đề xuất").
  */
-import { conflict, fail, find, need, newId, now, pick } from "./http.mjs";
+import { conflict, fail, find, now } from "./http.mjs";
 
 const STEPS = ["legal", "contact", "about", "documents"];
-const TRAVEL = ["DOMESTIC", "INTERNATIONAL"];
+const TRAVEL = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];
 const MAX_FILE = 10 * 1024 * 1024;
 
-const slugOf = (name) =>
+export const slugOf = (name) =>
   name
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -18,7 +18,7 @@ const slugOf = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-function blankDraft(company) {
+export function blankDraft(company) {
   return { companyId: company.id, values: {}, done: [], files: {}, skipped: false, savedAt: null, submittedAt: null };
 }
 
@@ -27,7 +27,7 @@ export function seedVerification(db) {
   const company = {
     ...{ id: 3, slug: "sen-vang-travel", name: "Sen Vàng Travel", taxCode: null, hotline: null, email: null },
     ...{ address: null, logoUrl: null, description: null, verifyStatus: "UNVERIFIED", verifyNote: null },
-    types: ["DOMESTIC", "EVENT"],
+    types: ["TRAVEL_DOMESTIC"],
   };
   db.companies.push(company);
   db.verifications = [blankDraft(company)];
@@ -101,29 +101,6 @@ export function verificationRoutes(db) {
       row.status = "active";
       return { status: row.status };
     },
-    /** Server only: creates the company and its owner after the phone is confirmed. */
-    "POST auth/register": ({ body }) => {
-      need(body, "fullName", "phone", "email");
-      if (db.signups.some((item) => item.phone === body.phone)) conflict();
-      if (body.kind === "sale") {
-        if (body.invite && body.invite !== "XANH24") fail(422, "Invalid invite");
-        const userId = newId();
-        db.signups.push({ userId, kind: "sale", phone: body.phone, status: body.invite ? "pending" : null });
-        return { userId, companyId: null };
-      }
-      need(body, "companyName", "companyTypes");
-      const owner = {
-        ...{ id: newId(), slug: `${slugOf(body.companyName)}-${Date.now() % 10000}`, name: body.companyName },
-        ...{ taxCode: null, hotline: null, email: body.email, address: null, logoUrl: null, description: null },
-        ...{ verifyStatus: "UNVERIFIED", verifyNote: null, types: body.companyTypes },
-      };
-      db.companies.push(owner);
-      db.verifications.push(blankDraft(owner));
-      const userId = newId();
-      db.signups.push({ userId, companyId: owner.id, ...pick(body, "fullName", "phone", "email"), createdAt: now() });
-      return { userId, companyId: owner.id };
-    },
-
     "GET companies/:company/verification": ({ company: id }) => view(id),
     /** Saves the draft; `step` marks that part as done, `skipped` starts the trial. */
     "PUT companies/:company/verification": ({ company: id, body }) => {
