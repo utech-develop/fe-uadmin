@@ -1,37 +1,39 @@
-# Đăng ký doanh nghiệp và cộng tác viên
+# Đăng ký doanh nghiệp và cá nhân
 
-Doanh nghiệp tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận số điện thoại bằng OTP rồi vào thẳng màn [xác minh](xac-minh-doanh-nghiep.md).
+Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận số điện thoại bằng OTP rồi [đăng nhập](dang-nhap.md). Doanh nghiệp bổ sung giấy tờ sau, ở màn [xác minh](xac-minh-doanh-nghiep.md).
 
-| Route hoặc phạm vi | Người dùng và quyền | Hiện trạng                 |
-| ------------------ | ------------------- | -------------------------- |
-| `/register`        | Khách               | Xác thực mẫu (API đề xuất) |
+| Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
+| ------------------ | ------------------- | ---------- |
+| `/register`        | Khách               | Đã nối API |
 
 ## Luồng sử dụng
 
-- Tab Đăng nhập / Đăng ký ở đầu cả hai trang.
-- Chọn doanh nghiệp hoặc Sale – cộng tác viên. Sale nhập thông tin cá nhân và có thể nhập mã mời ngay hoặc sau khi đăng nhập.
-- Bước 1/2 cho doanh nghiệp: họ tên, số điện thoại, email, tên doanh nghiệp, loại hình (chọn một hoặc nhiều). Mã số thuế, địa chỉ, giấy tờ để sau.
-- Bước 2/2: nhập mã OTP 6 số. Bản mẫu hiện mã qua toast. "Sửa thông tin" quay lại bước 1, giữ nguyên các ô.
-- Xác nhận xong: tạo doanh nghiệp trạng thái Chưa xác minh, đăng nhập luôn bằng token dùng một lần, mở `/`.
-- Số đã có tài khoản báo lỗi ngay ở ô số điện thoại.
+- Tab Đăng nhập / Đăng ký ở đầu cả hai trang. Số đã nhập ở trang đăng nhập được điền sẵn.
+- Bước 1/2: chọn Doanh nghiệp hoặc Cá nhân; nhập họ tên, số điện thoại, email; đồng ý điều khoản sử dụng.
+  - Doanh nghiệp: thêm tên và một loại hình. Mã số thuế, địa chỉ, giấy tờ để sau.
+  - Cá nhân: có thể nhập mã mời của doanh nghiệp.
+- Bước 2/2: nhập mã OTP 6 số. Ở dev và staging, mã hiện qua toast khi backend trả `developmentCode`. "Sửa thông tin" quay lại bước 1, giữ nguyên các ô. "Gửi lại mã" tạo đơn mới thay đơn cũ.
+- Xác nhận xong: báo đã tạo tài khoản, chuyển sang `/login` với số điện thoại điền sẵn.
+- Lỗi nghiệp vụ (số đã có tài khoản, mã mời sai, mã OTP sai hoặc hết hạn) hiện nguyên câu tiếng Việt của backend. Trùng email hoặc số điện thoại lúc xác nhận có câu riêng.
 
 ## Nghiệm thu
 
-[SYS-4.1-01](../requirements/unou-system-features.md#sys-4.1-01), [ORG-3.1-02](../requirements/unou-system-features.md#org-3.1-02)
+[SYS-4.1-03](../requirements/unou-system-features.md#sys-4.1-03), [ORG-3.1-02](../requirements/unou-system-features.md#org-3.1-02)
 
-Đã kiểm thử ngày 21/12/2026 trên trình duyệt, với backend giả lập:
+Đã kiểm thử ngày 24/12/2026 trên app nối backend thật: gửi biểu mẫu trống báo lỗi ở đủ các ô bắt buộc và ô điều khoản; đổi sang Cá nhân thì ẩn tên, loại hình và hiện mã mời; bấm "Đăng ký bằng số này" từ trang đăng nhập điền sẵn số điện thoại.
 
-- Bấm Tiếp tục khi để trống → mọi ô bắt buộc và ô loại hình báo lỗi.
-- Điền đủ, chọn Lữ hành nội địa → sang bước 2, toast hiện mã → nhập mã → vào `/` với lời chào và màn xác minh, nhãn Chưa xác minh.
+Đã kiểm thử ngày 24/12/2026 bằng cách gọi thẳng các route của backend giả lập, không qua giao diện: đăng ký doanh nghiệp và cá nhân rồi đăng nhập được, số đã có tài khoản và mã sai trả 422, trùng email trả 409.
 
-- Đã kiểm thử trên Edge với backend giả lập. Chọn Sale, nhập mã XANH24 và OTP, thấy trạng thái chờ duyệt. Bấm Mô phỏng duyệt, trang chủ hiện 4 tour có nút sao chép link.
+Đã kiểm thử ngày 24/12/2026 trên app nối backend thật: đăng ký một doanh nghiệp thử, xác nhận OTP, chuyển sang trang đăng nhập rồi đăng nhập được bằng số vừa đăng ký. Đăng ký bằng số đã có tài khoản hiện câu của backend và giữ nguyên các ô.
+
+Đã kiểm thử ngày 25/12/2026 trên app nối backend thật: đăng ký một tài khoản cá nhân thử không có mã mời, xác nhận OTP rồi đăng nhập được. Chưa kiểm thử mã mời và nút Gửi lại mã trên backend thật.
 
 ## Giới hạn và phần cần chốt
 
-- Backend chưa có API đăng ký. Khi không chạy chế độ mẫu, trang chỉ báo đăng ký chưa mở.
-- Bản mẫu hỗ trợ một mã XANH24. Link giới thiệu gắn tham số `ref`. Chưa có dịch vụ ghi nhận khách giới thiệu.
-- Mã OTP và hàng chờ đăng ký nằm trong bộ nhớ máy chủ Next ở chế độ mẫu, mất khi khởi động lại.
+- Backend không trả phiên sau khi xác nhận, nên người dùng nhận hai mã OTP: một để đăng ký, một để đăng nhập.
+- Chưa có trang điều khoản sử dụng để gắn liên kết vào ô đồng ý.
+- Trang chủ sale và mã mẫu `XANH24` thuộc luồng affiliate chưa chốt, hiện không có lối vào ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
 
 ## Căn cứ
 
-[Mã nguồn](<../../src/app/[locale]/(auth)/register/page.tsx>), [server action](../../src/features/auth/api/signup-actions.ts). Tham chiếu prototype: `#dang-ky`. [Hợp đồng backend](../api/backend-contract.md#api-đề-xuất) · [Độ phủ FE](../requirements/fe-coverage.md).
+[Mã nguồn](<../../src/app/[locale]/(auth)/register/page.tsx>), [server action](../../src/features/auth/api/signup-actions.ts). Tham chiếu prototype: `#dang-ky`. [Độ phủ FE](../requirements/fe-coverage.md).

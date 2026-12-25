@@ -7,7 +7,7 @@ Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` �
 | Màn và đặc tả                           | Route                      | Tác nhân hoặc quyền | Yêu cầu liên quan                   | Hiện trạng   |
 | --------------------------------------- | -------------------------- | ------------------- | ----------------------------------- | ------------ |
 | [Đăng nhập](dang-nhap.md)               | `/login`                   | Khách               | FE-AUTH-001, SYS-4.1-01, SYS-4.1-02 | Đã nối API   |
-| [Đăng ký và trang chủ sale](dang-ky.md) | `/register`                | Khách               | SYS-4.1-01, SYS-4.1-03, ORG-3.1-02  | Xác thực mẫu |
+| [Đăng ký](dang-ky.md)                   | `/register`                | Khách               | SYS-4.1-03, ORG-3.1-02              | Đã nối API   |
 | [Quên mật khẩu](quen-mat-khau.md)       | `/forgot-password`         | Khách               | FE-AUTH-002                         | Xác thực mẫu |
 | [Đặt lại mật khẩu](dat-lai-mat-khau.md) | `/reset-password`          | Khách có token      | FE-AUTH-003                         | Xác thực mẫu |
 | [Đổi mật khẩu](doi-mat-khau.md)         | `/account/change-password` | Đã đăng nhập        | FE-AUTH-004                         | Xác thực mẫu |
@@ -126,7 +126,7 @@ Cột component là dự kiến lúc dựng base. Màn đã xong xem đặc tả
 | `#dang-nhap`                                     | `/login`                            | khách                        | `AuthLayout`, `TextField`                                                      | Xong (khác, 1) |
 | `#tong-quan` (sale)                              | `/`                                 | `overview:read`, `sale:read` | `StatGroup`, `Panel`, `PageColumns`                                            | Mock           |
 | `#tour/moi`, sửa tour                            | `/tours/new`, `/tours/[slug]/edit`  | `tour:manage`                | `PageColumns`, `OptionCards`, `ProgressBar`, `ActionBar`                       | Một phần       |
-| `#dang-ky`                                       | `/register`                         | khách                        | `LinkTabs`, `TextField`, `Chip`                                                | Xong (3)       |
+| `#dang-ky`                                       | `/register`                         | khách                        | `LinkTabs`, `TextField`, `SelectField`                                         | Xong (3)       |
 | `#tong-quan`                                     | `/`                                 | `overview:read`              | `StatGroup`, `Panel accent`, `RouteProgress`, `PageColumns`, `ItemList`        | Xong           |
 | `#tong-quan` (doanh nghiệp có tour)              | `/`                                 | `tour:read`                  | `SegmentedControl`, biểu đồ cột (2), `ItemList`, `ProgressBar`, `Table`        | Xong           |
 | `#tong-quan`, `#xac-minh/<bước>` (chưa xác minh) | `/`, `/verification/[step]`         | `organization:manage`        | `Callout`, `ChipGroup`, `CheckboxField`, `ActionBar`, `DescriptionList`        | Xong (4)       |

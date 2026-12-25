@@ -17,8 +17,9 @@ Mỗi file ghi một quyết định: vì sao chọn, đổi lại thì mất g�
 | [0011](0011-admin-otp.md)                   | Xác minh quản trị bằng OTP qua SMS                                    | Đã chấp nhận           |
 | [0012](0012-development-otp.md)             | Hiện mã thử nghiệm do backend cấp ở dev và staging                    | Đã chấp nhận           |
 | [0013](0013-du-lieu-mau-khu-quan-tri.md)    | Dữ liệu mẫu cho khu quản trị ở dev và staging khi backend chưa có API | Đã chấp nhận           |
+| [0014](0014-ba-loai-tai-khoan.md)           | Đăng nhập và đăng ký theo loại tài khoản của backend                  | Đã chấp nhận           |
 
-Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0010 thay phần đăng nhập mặc định của 0007 và giữ tài khoản mẫu cho backend local. ADR 0001 đến 0008 ghi ngày 15/12/2026, 0009 ghi ngày 17/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
+Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0010 thay phần đăng nhập mặc định của 0007 và giữ tài khoản mẫu cho backend local. 0014 thay điều kiện chỉ quản trị viên của 0010 và 0011. ADR 0001 đến 0008 ghi ngày 15/12/2026, 0009 ghi ngày 17/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
 
 Các quyết định 0002 đến 0004 kế thừa từ fe-ucms, kiểm chứng lại khi dựng app này.
 

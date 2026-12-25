@@ -21,15 +21,15 @@ cp .env.example .env.local   # rồi điền NEXTAUTH_SECRET theo hướng dẫn
 pnpm dev:mock                # có sẵn dữ liệu, không cần backend
 ```
 
-`pnpm dev` đăng nhập bằng số điện thoại và OTP 6 chữ số qua SMS qua `API_BASE_URL`. `pnpm dev:mock` dùng tài khoản mẫu với backend local.
+`pnpm dev` đăng nhập và đăng ký bằng số điện thoại và OTP 6 chữ số qua SMS qua `API_BASE_URL`. `pnpm dev:mock` dùng tài khoản mẫu với backend local.
 
 Mở <http://localhost:3001>. Cổng 3001 để chạy song song với fe-ucms (3000). Bộ component: <http://localhost:3001/ui-kit>.
 
 ### Tài khoản mẫu
 
-Trong chế độ mẫu, mở `/register` để tạo doanh nghiệp hoặc tài khoản Sale – cộng tác viên. Dùng mã mời `XANH24`, nhập OTP hiển thị trên trang rồi chọn **Mô phỏng duyệt** để xem tour. Tài khoản `newcompany` dùng để kiểm tra menu trước khi xác minh.
+Mở `/register` để tạo tài khoản doanh nghiệp hoặc cá nhân, rồi đăng nhập bằng số vừa đăng ký. Tài khoản `newcompany` dùng để kiểm tra menu trước khi xác minh.
 
-Để thử luồng quản trị trong `pnpm dev:mock`, nhập `0900000001`; bước xác minh hiển thị toast chứa mã mô phỏng, mã có hiệu lực 120 giây. Để thử các vai trò bên dưới, mở **Tài khoản mẫu theo vai trò**. Mật khẩu chung là `MOCK_PASSWORD` trong `src/mock-data/users.server.ts`; trang đăng nhập cũng hiện sẵn khi chạy chế độ mẫu.
+Để thử đăng nhập bằng OTP trong `pnpm dev:mock`, nhập `0900000001` (quản trị), `0900000101` (doanh nghiệp) hoặc `0900000601` (cá nhân); bước xác minh hiển thị toast chứa mã mô phỏng, mã có hiệu lực 120 giây. Để thử các vai trò bên dưới, mở **Tài khoản mẫu theo vai trò**. Mật khẩu chung là `MOCK_PASSWORD` trong `src/mock-data/users.server.ts`; trang đăng nhập cũng hiện sẵn khi chạy chế độ mẫu.
 
 | Tên đăng nhập | Loại tài khoản               | Thấy gì                                                          |
 | ------------- | ---------------------------- | ---------------------------------------------------------------- |

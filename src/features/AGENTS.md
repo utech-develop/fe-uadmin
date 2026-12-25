@@ -13,7 +13,7 @@ Mỗi nghiệp vụ một thư mục: `auth` (đăng nhập, mật khẩu, hồ 
 
 - Chỉ import file trong chính feature, `@/shared/*`, `@/locales/*`. Hai feature cần chung một thứ thì chuyển nó xuống `src/shared`; dữ liệu dùng chung nằm ở `src/shared/data`.
 - Chỉ các hàm trong `api/` gọi `api`. Không gửi `actorUserId`, `companyId`: server điền. Backend không trả tổng số, nên danh sách lấy bằng `api.getAll` rồi lọc và cắt trang ở trình duyệt.
-- Riêng `auth` dùng NextAuth cho đăng nhập; các Server Action mật khẩu chỉ dành cho chế độ mẫu.
+- Riêng `auth` dùng NextAuth cho đăng nhập, Server Action cho gửi OTP và đăng ký; các Server Action mật khẩu chỉ dành cho chế độ mẫu.
 - Dữ liệu ở client chỉ qua TanStack Query; thao tác ghi dùng `useAction` với key gốc trong `invalidate`. Không chép dữ liệu API vào `useState`.
 - Danh sách: `useListUrlState` + `DataTable`; lọc, sắp xếp, phân trang nằm trên URL.
 - Form: field trong `@/shared/ui/form/form-fields`, schema dựng từ `rules` (`@/shared/utils/validation`). Gửi form qua `useFormSubmit`: hook này đặt `fieldErrors` vào ô và hiện toast cho lỗi khác. Form trên trang riêng có `useUnsavedChanges(isDirty)`.

@@ -34,6 +34,22 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 2. Nhóm [auth-admin](https://api.lienketstudio.io.vn/v3/api-docs/auth-admin) có `POST /auth/admin/otp` (phone), `POST /auth/admin/verify` (phone, code, platform WEB), `GET /auth/admin/me` (Bearer), refresh và logout. Các đường dẫn dùng tiền tố `/api/v1`. OTP có 6 chữ số, hiệu lực theo `expiresInSeconds`. App dùng refreshToken để đăng xuất; khi access token hết hạn người dùng xác thực lại.
 3. Ngày 17/12/2026 các danh sách nghiệp vụ trả về rỗng và `companies/{id}` trả 404.
 
+4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App đã đọc trường này; thiếu thì tài khoản doanh nghiệp đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
+
+## Đăng nhập và đăng ký
+
+Chỉ server của app gọi các API này, trình duyệt không gọi được qua BFF. Đã đối chiếu mã nguồn backend ngày 24/12/2026.
+
+| Endpoint                                        | Ghi chú                                                                                                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST auth/admin/otp`, `POST auth/admin/verify` | Nhận `SUPER_ADMIN`, `BUSINESS_OWNER`, `INDIVIDUAL`. Số chưa có tài khoản trả 401                                                                                                     |
+| `POST signups`                                  | `accountType`, `fullName`, `phone`, `email`, `termsAccepted`; doanh nghiệp thêm `companyName`, `companyType`; cá nhân có thể gửi `inviteCode`. Trả `signupId`, `otpExpiresInSeconds` |
+| `POST signups/{id}/confirm`                     | `code`. Tạo tài khoản, không trả token. Trùng email hoặc số điện thoại trả 409                                                                                                       |
+
+`companyType` nhận `TRAVEL_DOMESTIC`, `TRAVEL_INTL`, `AGENCY`, `EVENT`, `OTHER`. Lỗi nghiệp vụ trả 422 kèm câu tiếng Việt trong `detail`.
+
+Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup`) đã được backend sửa bằng migration `V10` ngày 25/12/2026.
+
 ## API còn thiếu
 
 | Thiếu                                                    | App đang làm gì thay                                                                                 |
@@ -41,7 +57,7 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 | Tour của công ty, gồm bản nháp và tour chờ duyệt         | Dùng API đề xuất; thiếu thì danh sách chỉ có tour đã đăng của công ty                                |
 | Tour chờ duyệt cho quản trị viên, xem nội dung tour nháp | Quản trị viên nhập mã số tour, chỉ thấy lịch khởi hành để đối chiếu                                  |
 | Danh sách đặt chỗ của công ty                            | Dùng API đề xuất; thiếu thì tra từng đặt chỗ bằng mã và số điện thoại                                |
-| Báo giá tour riêng, đăng ký, xác minh doanh nghiệp       | Dùng API đề xuất; thiếu thì trang báo chưa hỗ trợ                                                    |
+| Báo giá tour riêng, xác minh doanh nghiệp                | Dùng API đề xuất; thiếu thì trang báo chưa hỗ trợ                                                    |
 | Danh sách mọi doanh nghiệp, khoá hoặc mở doanh nghiệp    | Dùng API đề xuất; thiếu thì hiện danh sách chờ duyệt, hoặc mở bằng mã số                             |
 | Sửa, huỷ, xoá sự kiện; lưu nháp; sửa người tham gia      | Không có nút tương ứng                                                                               |
 | Sửa, xoá điểm dừng, giai đoạn, việc, thành viên          | Chỉ thêm; việc đổi được trạng thái                                                                   |
@@ -69,7 +85,6 @@ Prototype mới cần các API dưới đây. Backend thật chưa có; **chỉ 
 | `POST quotes/companies/{company}/{id}/event`                         | booking:manage             | Tạo đoàn từ báo giá đã cọc                                         |
 | `GET sales/me`, `POST sales/me/join`                                 | sale:read                  | Danh sách tour và tham gia bằng mã mời. Server gắn actorUserId.    |
 | `POST sales/me/demo-approval`                                        | sale:read                  | Chỉ giả lập duyệt, không triển khai trên backend thật.             |
-| `POST auth/register` (chỉ server gọi)                                | —                          | Đăng ký doanh nghiệp hoặc sale sau OTP                             |
 | `GET`, `PUT companies/{company}/verification`                        | organization:read/manage   | Nháp xác minh, dùng thử                                            |
 | `POST`, `DELETE companies/{company}/verification/files/{kind}`       | organization:manage        | Tải, xoá giấy tờ hoặc LOGO (multipart)                             |
 | `POST companies/{company}/verification`                              | organization:manage        | Gửi hồ sơ xác minh                                                 |
@@ -87,7 +102,7 @@ Prototype mới cần các API dưới đây. Backend thật chưa có; **chỉ 
 | `GET`, `PATCH users/me`                                              | đã đăng nhập               | Hồ sơ cá nhân, đổi họ tên. Phiên đọc lại tên từ đây.               |
 | `POST users/me/phone`, `POST users/me/phone/confirmation`            | đã đăng nhập               | Đổi số đăng nhập bằng OTP. `developmentCode` chỉ có ở bản giả lập. |
 
-Trường mới trên kiểu cũ: `TourDeparture.eventCode`; trạng thái giữ chỗ `TICKETED`; `Company.verifyStatus` có thêm `UNVERIFIED`. OTP đăng ký đang do máy chủ Next tạo ở chế độ mẫu; khi làm thật nên để backend gửi SMS như `auth/admin/otp`.
+Trường mới trên kiểu cũ: `TourDeparture.eventCode`; trạng thái giữ chỗ `TICKETED`; `Company.verifyStatus` có thêm `UNVERIFIED`.
 
 Lỗi theo ô trả 422 kèm `errors: [{ field, message }]`. Khi khoá tài khoản hoặc tổ chức, backend phải thu hồi phiên đang mở; app không tự làm được việc này. `admin/audit-log` phải che số điện thoại, không ghi token.
 
