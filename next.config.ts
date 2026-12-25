@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   // The default bottom-left corner covers the sidebar card.
   devIndicators: { position: "bottom-right" },
   poweredByHeader: false,
+  // The development log prints the arguments of Server Actions: phone numbers and OTP codes here.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {
