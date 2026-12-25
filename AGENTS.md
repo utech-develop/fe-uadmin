@@ -29,6 +29,7 @@ App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá
 - `pnpm lint` | `pnpm typecheck` | `pnpm format`
 - Xong việc khi `pnpm lint && pnpm typecheck` đều qua và đã thử lại màn hình trên Claude in Chrome. Dự án chủ ý không có unit test hay E2E.
 - Khi test chức năng, dùng Claude in Chrome (Chrome thật của người dùng), không dùng trình duyệt tích hợp hay bản sao dự án. Test trực tiếp trên app đang chạy ở <http://localhost:3001>. Nếu cần đăng nhập, dừng lại nhờ người dùng tự đăng nhập, chờ họ báo xong rồi test tiếp trên chính phiên đó.
+- Chạy app: trước hết dùng server người dùng đang chạy ở cổng 3001. Chưa có thì chạy `pnpm dev` (cấu hình `fe-uadmin` trong `.claude/launch.json`), đăng nhập bằng tài khoản thật. Chỉ chạy `pnpm dev:mock` (`fe-uadmin-mock`) khi người dùng yêu cầu: chế độ này trỏ sang backend giả lập nên tài khoản thật không đăng nhập được, và phải nói rõ là đang chạy mock. Xong việc thì dừng server mình đã bật.
 
 ## Quy tắc chung
 
