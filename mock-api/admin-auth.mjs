@@ -42,6 +42,13 @@ export function adminAuthRoutes(db) {
     if (db.accounts.some((row) => row.phone === phone)) fail(422, "Số này đã có tài khoản. Chọn Đăng nhập ở trên.");
   };
 
+  const openSession = (row) => {
+    const accessToken = randomUUID();
+    const refreshToken = randomUUID();
+    sessions.set(refreshToken, { accessToken, accountId: row.id, expiresAt: Date.now() + 3_600_000 });
+    return { account: view(row), tokenType: "Bearer", accessToken, refreshToken, expiresIn: 3600 };
+  };
+
   return {
     "POST auth/admin/otp": ({ body }) => {
       accountOf(body.phone);
@@ -60,10 +67,14 @@ export function adminAuthRoutes(db) {
       }
       challenges.delete(row.phone);
       row.lastLoginAt = now();
-      const accessToken = randomUUID();
-      const refreshToken = randomUUID();
-      sessions.set(refreshToken, { accessToken, accountId: row.id, expiresAt: Date.now() + 3_600_000 });
-      return { account: view(row), tokenType: "Bearer", accessToken, refreshToken, expiresIn: 3600 };
+      return openSession(row);
+    },
+    /** A refresh token works once: the answer carries the next one. */
+    "POST auth/admin/session/refresh": ({ body }) => {
+      const session = sessions.get(body.refreshToken) ?? fail(401, "Invalid credentials");
+      sessions.delete(body.refreshToken);
+      const row = db.accounts.find((item) => item.id === session.accountId && item.status === "ACTIVE");
+      return openSession(row ?? fail(401, "Invalid credentials"));
     },
     "GET auth/admin/me": ({ request }) => {
       const session = [...sessions.values()].find(

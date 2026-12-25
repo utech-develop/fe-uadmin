@@ -1,7 +1,7 @@
 import "server-only";
 
 import { hasPermission } from "@/shared/auth/permissions";
-import { getSessionToken } from "@/shared/auth/session.server";
+import { getRenewedSessionToken } from "@/shared/auth/session.server";
 import type { CurrentUser } from "@/shared/auth/types";
 import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 
@@ -107,7 +107,7 @@ function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentU
 }
 
 async function forward(request: Request, segments: string[]): Promise<unknown> {
-  const session = await getSessionToken();
+  const session = await getRenewedSessionToken();
   const user = session?.user;
   if (!user) throw refuse(401, "UNAUTHORIZED", "Not signed in");
   if (request.method !== "GET") assertSameOrigin(request);

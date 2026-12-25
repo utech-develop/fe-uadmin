@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { JWT } from "next-auth/jwt";
 import { z } from "zod";
 
 import { ADMIN_AUTH_PATHS } from "@/shared/api/bff-rules";
@@ -24,6 +25,13 @@ const authResult = z.object({
   account,
 });
 const company = z.object({ name: z.string() });
+
+/** Tokens as the session keeps them. `askedAt` is before the call, so the session never outlives the token. */
+const toTokens = (result: z.infer<typeof authResult>, askedAt: number) => ({
+  accessToken: result.accessToken,
+  refreshToken: result.refreshToken,
+  expiresAt: askedAt + result.expiresIn * 1000,
+});
 
 type Access = Pick<CurrentUser, "accountType" | "organization" | "permissions">;
 
@@ -81,15 +89,32 @@ export async function authenticateByOtp(phone: string, code: string) {
     return {
       id: currentUser.id,
       currentUser,
-      backend: {
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        expiresAt: startedAt + result.expiresIn * 1000,
-      },
+      backend: toTokens(result, startedAt),
     };
   } catch (error) {
     if (isApiError(error) && error.status === 429) throw new Error("TooManyAttempts");
     if (isApiError(error) && [400, 401, 403, 410, 422].includes(error.status)) return null;
     throw new Error("AuthenticationUnavailable");
   }
+}
+
+/**
+ * Swaps the refresh token for a new pair; the old one stops working at once.
+ * The profile comes with it, so a new name, account type or company applies without signing in again.
+ */
+export async function refreshBackendSession(token: JWT, refreshToken: string): Promise<JWT> {
+  const startedAt = Date.now();
+  const result = authResult.parse(
+    await backendRequest({ method: "POST", path: ADMIN_AUTH_PATHS.refresh, body: { refreshToken } }),
+  );
+  if (String(result.account.id) !== token.user.id) throw new Error("Refreshed session belongs to another account");
+  const access = await accessOf(result.account, { Authorization: `Bearer ${result.accessToken}` });
+  if (access.organization && !access.organization.name && access.organization.id === token.user.organization?.id) {
+    access.organization = token.user.organization;
+  }
+  return {
+    ...token,
+    backend: toTokens(result, startedAt),
+    user: { ...token.user, ...access, name: result.account.fullName },
+  };
 }

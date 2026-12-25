@@ -31,7 +31,7 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 ## Cần sửa trước khi dùng thật
 
 1. Cần xác nhận từng API nghiệp vụ tự kiểm tra Bearer token và quyền của người gọi.
-2. Nhóm [auth-admin](https://api.lienketstudio.io.vn/v3/api-docs/auth-admin) có `POST /auth/admin/otp` (phone), `POST /auth/admin/verify` (phone, code, platform WEB), `GET /auth/admin/me` (Bearer), refresh và logout. Các đường dẫn dùng tiền tố `/api/v1`. OTP có 6 chữ số, hiệu lực theo `expiresInSeconds`. App dùng refreshToken để đăng xuất; khi access token hết hạn người dùng xác thực lại.
+2. Nhóm [auth-admin](https://api.lienketstudio.io.vn/v3/api-docs/auth-admin) có `POST /auth/admin/otp` (phone), `POST /auth/admin/verify` (phone, code, platform WEB), `GET /auth/admin/me` (Bearer), refresh và logout. Các đường dẫn dùng tiền tố `/api/v1`. OTP có 6 chữ số, hiệu lực theo `expiresInSeconds`. App dùng refreshToken để gia hạn phiên ([ADR 0015](../decisions/0015-gia-han-phien.md)) và đăng xuất.
 3. Ngày 17/12/2026 các danh sách nghiệp vụ trả về rỗng và `companies/{id}` trả 404.
 
 4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App đã đọc trường này; thiếu thì tài khoản doanh nghiệp đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
@@ -46,6 +46,7 @@ Chỉ server của app gọi các API này, trình duyệt không gọi được
 | `POST signups`                                  | `accountType`, `fullName`, `phone`, `email`, `termsAccepted`; doanh nghiệp thêm `companyName`, `companyType`; cá nhân có thể gửi `inviteCode`. Trả `signupId`, `otpExpiresInSeconds` |
 | `POST signups/{id}/confirm`                     | `code`. Tạo tài khoản, không trả token. Trùng email hoặc số điện thoại trả 409                                                                                                       |
 
+| `POST auth/admin/session/refresh` | `refreshToken`. Trả cặp token mới kèm hồ sơ; token cũ hỏng ngay, sai trả 401 |
 `companyType` nhận `TRAVEL_DOMESTIC`, `TRAVEL_INTL`, `AGENCY`, `EVENT`, `OTHER`. Lỗi nghiệp vụ trả 422 kèm câu tiếng Việt trong `detail`.
 
 Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup`) đã được backend sửa bằng migration `V10` ngày 25/12/2026.

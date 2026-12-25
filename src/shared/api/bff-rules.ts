@@ -33,6 +33,7 @@ export const ADMIN_AUTH_PATHS = {
   verifyOtp: "auth/admin/verify",
   logout: "auth/admin/session/logout",
   me: "auth/admin/me",
+  refresh: "auth/admin/session/refresh",
 } as const;
 
 /** Server-only sign-up endpoints: details first, then the phone code creates the account. */

@@ -7,6 +7,9 @@ export type ApiQuery = Record<string, QueryValue>;
 
 type ErrorBody = { code?: string; message?: string; fieldErrors?: FieldErrors; hasServerMessage?: boolean };
 
+/** Long enough for another request to store the session it is renewing. */
+const RENEWAL_WAIT_MS = 1_000;
+
 const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
 
@@ -16,15 +19,27 @@ async function request<T>(method: string, path: string, options: { query?: ApiQu
     if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
   }
   const isForm = options.body instanceof FormData;
-  let response: Response;
-  try {
-    response = await fetch(`/api/bff/${path}${search.size ? `?${search}` : ""}`, {
-      method,
-      headers: options.body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
-      body: isForm ? (options.body as FormData) : options.body === undefined ? undefined : JSON.stringify(options.body),
-    });
-  } catch {
-    throw new ApiError({ status: 0, code: "NETWORK", message: "Network error" });
+  const send = async () => {
+    try {
+      return await fetch(`/api/bff/${path}${search.size ? `?${search}` : ""}`, {
+        method,
+        headers: options.body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+        body: isForm
+          ? (options.body as FormData)
+          : options.body === undefined
+            ? undefined
+            : JSON.stringify(options.body),
+      });
+    } catch {
+      throw new ApiError({ status: 0, code: "NETWORK", message: "Network error" });
+    }
+  };
+  let response = await send();
+  if (response.status === 401) {
+    // A refresh token works once, so of several requests sent after a long pause only one can renew the session.
+    // The others were refused before doing anything and go again with the cookie the first one stored.
+    await new Promise((resolve) => setTimeout(resolve, RENEWAL_WAIT_MS));
+    response = await send();
   }
   const data: unknown = await response.json().catch(() => null);
   if (response.ok) return data as T;

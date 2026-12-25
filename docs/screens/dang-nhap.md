@@ -5,6 +5,7 @@ Khách mở `/login` trực tiếp hoặc qua liên kết nội bộ cần xác 
 1. Nhập số điện thoại Việt Nam (10 chữ số, bắt đầu bằng 0) rồi chọn **Gửi mã xác thực**.
 2. Nhập mã SMS gồm 6 chữ số. Màn hình hiển thị số điện thoại đã che, thời gian còn lại và nút đổi số. Có thể gửi lại sau 30 giây hoặc ngay khi mã hết hạn nếu thời hạn ngắn hơn.
 3. Xác minh thành công mở trang đích nội bộ có quyền. Mặc định quản trị viên vào `/admin`, doanh nghiệp và cá nhân vào `/` ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)). Đăng xuất kết thúc phiên NextAuth và gửi yêu cầu thu hồi tới backend.
+4. Khi đang dùng, app tự gia hạn phiên, không hỏi lại mã. Không dùng quá 7 ngày thì đăng nhập lại ([ADR 0015](../decisions/0015-gia-han-phien.md)).
 
 ## Nghiệm thu
 
@@ -26,3 +27,5 @@ Khách mở `/login` trực tiếp hoặc qua liên kết nội bộ cần xác 
 Đã kiểm thử ngày 24/12/2026 trên app nối backend thật: số chưa có tài khoản báo đúng câu và hiện nút chuyển sang đăng ký. Tài khoản `BUSINESS_OWNER` chưa có `companyId` đăng nhập được, trang chủ báo chưa mở được khu vực doanh nghiệp, menu chỉ có Tổng quan; 14 trang có yêu cầu quyền đã thử đều chuyển tới `/forbidden`, BFF trả 403 và phiên gửi xuống trình duyệt không chứa token. Chưa kiểm thử `SUPER_ADMIN` trên backend thật sau ADR 0014.
 
 Đã kiểm thử ngày 25/12/2026 trên app nối backend thật với tài khoản `INDIVIDUAL` chưa có sự kiện: menu có Tổng quan, Sự kiện, Điểm danh, Thông báo, Tạo sự kiện và cả năm trang đều mở được; 10 trang tour, đơn đặt, báo giá, thống kê, nhân sự, tổ chức, quản trị đã thử đều chuyển tới `/forbidden`; BFF trả 403 với tour, công ty và quản trị. Chưa thử tạo sự kiện.
+
+Đã kiểm thử gia hạn phiên ngày 25/12/2026 trên app nối backend thật với tài khoản `SUPER_ADMIN`, tạm chỉnh mã để coi token là sắp hết hạn rồi đã hết hạn: 12 lệnh gọi cùng lúc đều trả 200 với một lần gia hạn; mở trang khi token đã hết hạn vẫn vào thẳng trang. Trường hợp backend từ chối hoặc không trả lời đã thử với backend giả trong script. Chưa thử trên Vercel với nhiều tiến trình.

@@ -13,13 +13,25 @@ function usesSecureCookies(): boolean {
   return url ? url.startsWith("https://") : Boolean(process.env.VERCEL);
 }
 
+/** Seconds without any request after which the user signs in again. */
+export const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
+
 export function sessionCookieName(): string {
   return `${usesSecureCookies() ? "__Secure-" : ""}${PREFIX}.session-token`;
 }
 
+function cookieOptions() {
+  return { httpOnly: true, sameSite: "lax", path: "/", secure: usesSecureCookies() } as const;
+}
+
+/** For writing the session outside next-auth, after its tokens were renewed. */
+export function sessionCookieOptions() {
+  return { ...cookieOptions(), maxAge: SESSION_MAX_AGE };
+}
+
 export function authCookies(): Partial<CookiesOptions> {
   const secure = usesSecureCookies();
-  const options = { httpOnly: true, sameSite: "lax", path: "/", secure } as const;
+  const options = cookieOptions();
   return {
     sessionToken: { name: sessionCookieName(), options },
     callbackUrl: { name: `${secure ? "__Secure-" : ""}${PREFIX}.callback-url`, options },

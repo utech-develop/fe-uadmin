@@ -10,7 +10,7 @@ import type { UserProfile } from "@/shared/api/contract";
 import { backendIdentity } from "@/shared/api/identity.server";
 import { mockUserStore, type MockUser } from "@/mock-data/users.server";
 import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
-import { authCookies } from "@/shared/config/session-cookie";
+import { authCookies, SESSION_MAX_AGE } from "@/shared/config/session-cookie";
 
 import { authenticateByOtp } from "./backend-login.server";
 import { LOGIN_PATH, safeCallbackUrl } from "./paths";
@@ -53,7 +53,7 @@ export function getAuthOptions(): NextAuthOptions {
 
   cached = {
     secret: env.NEXTAUTH_SECRET,
-    session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60 },
+    session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
     cookies: authCookies(),
     pages: { signIn: LOGIN_PATH, error: LOGIN_PATH },
     providers: [
@@ -112,8 +112,6 @@ export function getAuthOptions(): NextAuthOptions {
       session({ session, token }) {
         // Only the user profile reaches the browser.
         session.user = token.user;
-        if (token.backend)
-          session.expires = new Date(Math.min(Date.parse(session.expires), token.backend.expiresAt)).toISOString();
         return session;
       },
     },

@@ -4,16 +4,19 @@ import { ACCOUNT_TYPES, type CurrentUser, type Permission } from "./types";
 
 export type PermissionCheck = Permission | Permission[];
 
-/** Rejects missing sessions and cookies written by an older or different user shape. */
-export function isActiveSession(token: JWT | null, mock: boolean): token is JWT {
+/** Rejects missing sessions and cookies written by an older or different user shape. Its tokens may be out of date. */
+export function isKnownSession(token: JWT | null, mock: boolean): token is JWT {
   return (
     token?.provider === "credentials" &&
-    (mock
-      ? token.authMode === "mock" && (!token.backend || token.backend.expiresAt > Date.now())
-      : token.authMode === "backend" && !!token.backend?.accessToken && token.backend.expiresAt > Date.now()) &&
+    (mock ? token.authMode === "mock" : token.authMode === "backend" && !!token.backend?.accessToken) &&
     ACCOUNT_TYPES.includes(token.user?.accountType) &&
     Array.isArray(token.user.permissions)
   );
+}
+
+/** A known session whose access token still works. Sample accounts signed in by password have no token. */
+export function isActiveSession(token: JWT | null, mock: boolean): token is JWT {
+  return isKnownSession(token, mock) && (!token.backend || token.backend.expiresAt > Date.now());
 }
 
 /** True when the user has every permission in `required`. */
