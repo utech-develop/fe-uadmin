@@ -20,6 +20,8 @@ type Problem = { title?: unknown; detail?: unknown; errors?: unknown };
 
 /** The backend mixes English rule texts with Vietnamese ones; only the latter may be shown as they are. */
 const VIETNAMESE = /[À-ỹĐđ]/;
+/** Some of its texts were saved with the wrong encoding: "Há»“ sÆ¡" for "Hồ sơ". Those must not be shown. */
+const GARBLED = /á[º»]|[ÃÄÆ][\u0080-\u00bf\u2018]/;
 
 export function toApiError(status: number, problem: Problem | null): ApiError {
   const detail = typeof problem?.detail === "string" ? problem.detail : "";
@@ -34,7 +36,7 @@ export function toApiError(status: number, problem: Problem | null): ApiError {
     code: typeof problem?.title === "string" ? problem.title : "BACKEND_HTTP",
     message: detail || `Backend answered ${status}`,
     fieldErrors,
-    hasServerMessage: status < 500 && VIETNAMESE.test(detail),
+    hasServerMessage: status < 500 && VIETNAMESE.test(detail) && !GARBLED.test(detail),
   });
 }
 
