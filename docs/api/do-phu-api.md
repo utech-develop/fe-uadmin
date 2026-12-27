@@ -2,7 +2,7 @@
 
 Đã đối chiếu mã nguồn với [OpenAPI tổng](https://api.lienketstudio.io.vn/v3/api-docs) và [danh sách nhóm Swagger](https://api.lienketstudio.io.vn/v3/api-docs/swagger-config). Mỗi cặp HTTP method và mẫu đường dẫn tính một lần. Đường dẫn trong bảng đã lược tiền tố chung `/api/v1`.
 
-**80/101 endpoint (79,2%)** trong bảng có chỗ gọi trong FE. Ngày 25/12/2026 Swagger có 116 endpoint; các endpoint mới chưa ghép (báo giá, ảnh tour, thông báo, xác minh phía doanh nghiệp) chưa có trong bảng. Bao gồm 75 endpoint qua [BFF](../../src/shared/api/bff-rules.ts) và 5 endpoint xác thực gọi từ server. Riêng 4 nhóm admin là **71/76 (93,4%)**. Hai API đọc tour chỉ có trong OpenAPI tổng. Đây là kết quả đối chiếu tĩnh, chưa kiểm thử đầu cuối với dữ liệu thật trong đợt đánh giá này.
+**97/116 endpoint (83,6%)** của Swagger ngày 27/12/2026 có chỗ gọi trong FE: 90 endpoint qua [BFF](../../src/shared/api/bff-rules.ts) và 7 endpoint xác thực, đăng ký gọi từ server. Đây là kết quả đối chiếu mã nguồn. Phần của doanh nghiệp chưa chạy được trên backend thật vì backend chưa trả `companyId` ([hợp đồng backend](backend-contract.md#cần-sửa-trước-khi-dùng-thật)).
 
 ## Danh mục endpoint
 
@@ -16,7 +16,7 @@
 | POST   | `/auth/admin/session/refresh` | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 | POST   | `/auth/admin/verify`          | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 
-### travel-admin (32/33)
+### travel-admin (30/31)
 
 | Method | Đường dẫn                                                    | Tình trạng / chỗ gọi                                   |
 | ------ | ------------------------------------------------------------ | ------------------------------------------------------ |
@@ -44,7 +44,6 @@
 | PATCH  | `/events/{eventId}/tasks/{taskId}/status`                    | [Đã ghép](../../src/features/events/api/events-api.ts) |
 | POST   | `/guides/admin`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | PUT    | `/guides/admin/{id}`                                         | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| POST   | `/tours/admin/{tourId}/review`                               | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | POST   | `/tours/companies/{companyId}`                               | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | PUT    | `/tours/{tourId}/companies/{companyId}`                      | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | PUT    | `/tours/{tourId}/content`                                    | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
@@ -52,7 +51,6 @@
 | POST   | `/tours/{tourId}/departures`                                 | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | PUT    | `/tours/{tourId}/departures/{departureId}`                   | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 | PATCH  | `/tours/{tourId}/departures/{departureId}/status`            | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| POST   | `/tours/{tourId}/submit`                                     | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
 
 ### organization-admin (34/34)
 
@@ -93,14 +91,14 @@
 | GET    | `/companies/{companyId}/verification/documents`            | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
 | GET    | `/companies/{companyId}/verification/documents/{fileId}`   | [Đã ghép](../../src/features/organization/api/organization-api.ts) (quản trị viên) |
 
-### system-admin (0/4)
+### system-admin (2/4)
 
-| Method | Đường dẫn                      | Tình trạng / chỗ gọi |
-| ------ | ------------------------------ | -------------------- |
-| GET    | `/system/admin/permissions`    | Chưa ghép            |
-| GET    | `/system/admin/roles`          | Chưa ghép            |
-| GET    | `/system/admin/settings`       | Chưa ghép            |
-| PUT    | `/system/admin/settings/{key}` | Chưa ghép            |
+| Method | Đường dẫn                      | Tình trạng / chỗ gọi                                   |
+| ------ | ------------------------------ | ------------------------------------------------------ |
+| GET    | `/system/admin/permissions`    | Chưa ghép                                              |
+| GET    | `/system/admin/roles`          | Chưa ghép                                              |
+| GET    | `/system/admin/settings`       | [Đã ghép](../../src/features/system/api/system-api.ts) |
+| PUT    | `/system/admin/settings/{key}` | [Đã ghép](../../src/features/system/api/system-api.ts) |
 
 ### travel-customer (6/11)
 
@@ -138,12 +136,12 @@
 | POST   | `/auth/customer/session/refresh` | Chưa ghép            |
 | POST   | `/auth/customer/verify`          | Chưa ghép            |
 
-### system-customer (0/2)
+### system-customer (2/2)
 
-| Method | Đường dẫn                         | Tình trạng / chỗ gọi |
-| ------ | --------------------------------- | -------------------- |
-| GET    | `/system/notifications`           | Chưa ghép            |
-| PATCH  | `/system/notifications/{id}/read` | Chưa ghép            |
+| Method | Đường dẫn                         | Tình trạng / chỗ gọi                              |
+| ------ | --------------------------------- | ------------------------------------------------- |
+| GET    | `/system/notifications`           | [Đã ghép](../../src/shared/data/notifications.ts) |
+| PATCH  | `/system/notifications/{id}/read` | [Đã ghép](../../src/shared/data/notifications.ts) |
 
 ### Chỉ có trong OpenAPI tổng (2/2)
 
@@ -151,6 +149,35 @@
 | ------ | --------------- | ---------------------------------------------------- |
 | GET    | `/tours`        | [Đã ghép](../../src/shared/data/tours.ts)            |
 | GET    | `/tours/{slug}` | [Đã ghép](../../src/features/tours/api/tours-api.ts) |
+
+### Thêm từ ngày 24/12/2026 (15/17)
+
+| Method | Đường dẫn                                       | Tình trạng / chỗ gọi                                               |
+| ------ | ----------------------------------------------- | ------------------------------------------------------------------ |
+| PUT    | `/companies/{companyId}/verification/draft`     | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
+| POST   | `/tours/{tourId}/show`                          | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| POST   | `/tours/{tourId}/quote-requests`                | Chưa ghép                                                          |
+| POST   | `/tours/{tourId}/publish`                       | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| POST   | `/tours/{tourId}/hide`                          | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| POST   | `/signups`                                      | [Đã ghép](../../src/features/auth/api/signup-actions.ts)           |
+| POST   | `/signups/{signupId}/confirm`                   | [Đã ghép](../../src/features/auth/api/signup-actions.ts)           |
+| POST   | `/quote-requests/{requestId}/status`            | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| GET    | `/quote-requests/{requestId}/quotations`        | [Đã ghép](../../src/shared/data/tours.ts)                          |
+| POST   | `/quote-requests/{requestId}/quotations`        | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| POST   | `/quote-requests/{requestId}/event`             | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| POST   | `/companies/{companyId}/verification/submit`    | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
+| POST   | `/companies/{companyId}/verification/documents` | [Đã ghép](../../src/features/organization/api/organization-api.ts) |
+| POST   | `/companies/{companyId}/tour-images`            | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| GET    | `/quote-requests/{requestId}`                   | Chưa ghép                                                          |
+| GET    | `/companies/{companyId}/tour-images/{fileId}`   | [Đã ghép](../../src/features/tours/api/tours-api.ts)               |
+| GET    | `/companies/{companyId}/quote-requests`         | [Đã ghép](../../src/shared/data/tours.ts)                          |
+
+### Chưa ghép và lý do
+
+- Thuộc app khách (repo fe-ucms): `auth/customer/*`, `POST bookings`, `bookings/{code}`, `bookings/my-trips`, `destinations/{slug}`, `travel-companies/{slug}`, `POST tours/{tourId}/quote-requests`, `quote-requests/{id}`.
+- Dành cho nhân viên tự chấm công, gửi đơn, nhận lời mời: mỗi doanh nghiệp chỉ có một tài khoản nên app không có màn tương ứng.
+- `POST companies`: đăng ký đã tạo doanh nghiệp. `events/{code}`: app đọc sự kiện từ danh sách.
+- `system/admin/roles`, `system/admin/permissions`: chỉ đọc, chưa có màn nào cần.
 
 ## Độ phủ theo màn hình
 
@@ -171,7 +198,7 @@
 | `/admin/guides/new`                     | Có gọi API         |
 | `/admin/organizations`                  | Có gọi API         |
 | `/admin/organizations/[id]`             | Có gọi API         |
-| `/admin/settings`                       | Có gọi API đề xuất |
+| `/admin/settings`                       | Có gọi API         |
 | `/admin/tours`                          | Có gọi API         |
 | `/bookings`                             | Có gọi API         |
 | `/check-in`                             | Có gọi API         |
@@ -193,9 +220,9 @@
 | `/organization/billing`                 | Có gọi API         |
 | `/organization/profile`                 | Có gọi API         |
 | `/organization/settings`                | Có gọi API         |
-| `/quotes`                               | Có gọi API đề xuất |
-| `/quotes/[id]`                          | Có gọi API đề xuất |
-| `/register`                             | Có gọi API đề xuất |
+| `/quotes`                               | Có gọi API         |
+| `/quotes/[id]`                          | Có gọi API         |
+| `/register`                             | Có gọi API         |
 | `/reset-password`                       | Chỉ ở chế độ mẫu   |
 | `/search`                               | Có gọi API         |
 | `/stats`                                | Có gọi API         |
@@ -204,8 +231,8 @@
 | `/tours/[slug]/edit`                    | Có gọi API         |
 | `/tours/[slug]/bookings`                | Có gọi API đề xuất |
 | `/tours/[slug]/departures`              | Có gọi API         |
-| `/tours/[slug]/quotes`                  | Có gọi API đề xuất |
+| `/tours/[slug]/quotes`                  | Có gọi API         |
 | `/tours/new`                            | Có gọi API         |
-| `/verification`, `/verification/[step]` | Có gọi API đề xuất |
+| `/verification`, `/verification/[step]` | Có gọi API         |
 
-Đăng nhập qua backend hiện chỉ tạo phiên cho ADMIN. Các màn doanh nghiệp, nhân sự và vận hành có chỗ gọi API nhưng phiên theo vai trò tương ứng hiện dựa vào chế độ mẫu. Xem [xác thực backend](../../src/shared/auth/backend-login.server.ts) và [độ phủ yêu cầu chi tiết](../requirements/fe-coverage.md).
+Backend cho đăng nhập ba loại tài khoản. Các màn doanh nghiệp, nhân sự và vận hành có chỗ gọi API nhưng chờ backend trả `companyId`. Xem [xác thực backend](../../src/shared/auth/backend-login.server.ts) và [độ phủ yêu cầu chi tiết](../requirements/fe-coverage.md).

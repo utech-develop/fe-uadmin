@@ -48,7 +48,7 @@ Tìm trong bảng trước khi tự viết class cho một khối giao diện. X
 | Số điện thoại gọi được                  | `PhoneLink` (che số, `reveal` khi được phép xem)                                                 |
 | Trạng thái                              | `Badge` (`live`, `neutral`, `draft`, `warning`, `destructive`, `info`)                           |
 | Trạng thái của bản ghi từ backend       | `StatusBadge` (`name` là nhóm trong `enums`)                                                     |
-| Ảnh tour, bài viết                      | `CoverImage` (có khung khi thiếu ảnh)                                                            |
+| Ảnh tour, bài viết                      | `CoverImage` (có khung khi thiếu ảnh); ảnh tour qua `tourImageSrc`                               |
 | **Sự kiện**                             |                                                                                                  |
 | Sự kiện đang diễn ra, còn mấy ngày      | `EventTimingBadge`                                                                               |
 | Tuyến điểm dừng theo chiều ngang        | `RouteProgress`                                                                                  |

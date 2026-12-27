@@ -2,7 +2,7 @@
 
 Ghi lại những điều Swagger không nói và những chỗ backend còn thiếu. Danh sách endpoint app đang dùng nằm trong [bff-rules.ts](../../src/shared/api/bff-rules.ts), kiểu dữ liệu trong [contract.ts](../../src/shared/api/contract.ts).
 
-Nguồn: Swagger của dự án, nhóm `travel-admin` và `organization-admin`, đọc ngày 17/12/2026.
+Nguồn: Swagger của dự án, nhóm `travel-admin` và `organization-admin`, đọc ngày 17/12/2026; phần tour, báo giá, xác minh, thông báo và cài đặt đọc lại cùng mã nguồn backend ngày 27/12/2026.
 
 ## Giá trị hợp lệ
 
@@ -23,7 +23,7 @@ Swagger khai báo các trường này là chuỗi tự do. Giá trị dưới đ
 | Quyền, trạng thái nhân viên | `MANAGER`, `OPERATOR`, `GUIDE`; `ACTIVE`, `ON_LEAVE`, `LOCKED`, `LEFT` |
 | Ký hiệu công                | `X`, `H`, `M`, `T`, `P`, `V`                                           |
 | Lịch phân công              | `EVENT`, `SHIFT`, `BUSY`                                               |
-| Giấy tờ                     | `BUSINESS_REG`, `TRAVEL_LICENSE`, `OWNER_ID`, `OTHER`                  |
+| Giấy tờ                     | `BUSINESS_REG`, `TRAVEL_LICENSE`, `REP_ID`, `OTHER`                    |
 | Thanh toán, chu kỳ          | `VIETQR`, `CARD`; `MONTH`, `YEAR`                                      |
 
 Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) chưa quan sát được, vì hệ thống chưa có bản ghi nào. App dịch các giá trị dự đoán và hiện nguyên văn giá trị lạ.
@@ -36,8 +36,20 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 
 4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App đã đọc trường này; thiếu thì tài khoản doanh nghiệp đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
 
-5. Kho tệp chưa cấu hình: ngày 25/12/2026 `GET companies/{id}/verification/documents/{fileId}` trả 422 "Chưa cấu hình đầy đủ thông tin R2". Doanh nghiệp chưa tải được giấy tờ lên và quản trị viên chưa mở được.
+5. Kho tệp chưa cấu hình: ngày 25/12/2026 `GET companies/{id}/verification/documents/{fileId}` trả 422 "Chưa cấu hình đầy đủ thông tin R2". Doanh nghiệp chưa tải được giấy tờ và ảnh tour lên, quản trị viên chưa mở được giấy tờ.
 6. Thông báo lỗi của nhóm `verification` bị vỡ mã hoá chữ. App không hiện các câu này mà dùng câu chung theo mã lỗi.
+
+7. Chi tiết tour không trả `code`, `summary`, `meetingPoint`, `saleMode`, `privateMinPax`, `privateRefPrice`, `description`. Form sửa phải nhập lại các phần này, có cảnh báo trên trang.
+8. `POST tours/{id}/publish` không kiểm tra ảnh, lịch trình, dịch vụ. App chỉ bật nút khi đủ điều kiện.
+9. Khi gửi hồ sơ xác minh, câu trả lời chỉ được lưu trong `snapshot`; mã số thuế, địa chỉ, hotline không chép sang doanh nghiệp. Lý do từ chối có lưu nhưng không trả về, nên app hiện câu chung.
+10. `companies/{id}` không trả `companyType`. App chưa biết doanh nghiệp có làm lữ hành không nên chỉ nhắc giấy phép lữ hành; backend chặn khi gửi thiếu.
+
+## Quy ước app tự đặt
+
+- **Hồ sơ xác minh**: `snapshot` là các ô của form theo tên trong [verification.ts](../../src/features/organization/types/verification.ts), thêm `form` gồm phần đã xong, tệp đã tải, giờ lưu, đã chọn dùng thử. Mỗi lần lưu gửi cả hồ sơ.
+- **Cài đặt hệ thống**: mỗi ô là một `key` ([system.ts](../../src/features/system/types/system.ts)). Backend lưu nhưng chưa đọc các giá trị này ở đâu.
+- **Tệp tải lên** tối đa 4 MB. Backend nhận 10 MB cho ảnh, 15 MB cho giấy tờ, nhưng Vercel giới hạn khoảng 4,5 MB mỗi yêu cầu.
+- **Chuông** lấy 30 thông báo mới nhất rồi bỏ kênh SMS, vì backend chưa lọc theo kênh.
 
 ## Đăng nhập và đăng ký
 
@@ -56,20 +68,17 @@ Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup
 
 ## API còn thiếu
 
-| Thiếu                                                    | App đang làm gì thay                                                                                 |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Tour của công ty, gồm bản nháp và tour chờ duyệt         | Dùng API đề xuất; thiếu thì danh sách chỉ có tour đã đăng của công ty                                |
-| Tour chờ duyệt cho quản trị viên, xem nội dung tour nháp | Quản trị viên nhập mã số tour, chỉ thấy lịch khởi hành để đối chiếu                                  |
-| Danh sách đặt chỗ của công ty                            | Dùng API đề xuất; thiếu thì tra từng đặt chỗ bằng mã và số điện thoại                                |
-| Báo giá tour riêng; phía doanh nghiệp gửi hồ sơ xác minh | Dùng API đề xuất; thiếu thì trang báo chưa hỗ trợ                                                    |
-| Danh sách mọi doanh nghiệp, khoá hoặc mở doanh nghiệp    | Dùng API đề xuất; thiếu thì hiện danh sách chờ duyệt, hoặc mở bằng mã số                             |
-| Sửa, huỷ, xoá sự kiện; lưu nháp; sửa người tham gia      | Không có nút tương ứng                                                                               |
-| Sửa, xoá điểm dừng, giai đoạn, việc, thành viên          | Chỉ thêm; việc đổi được trạng thái                                                                   |
-| Xoá danh mục cấu hình, giấy tờ                           | Không có nút tương ứng                                                                               |
-| Tải tệp, tải ảnh                                         | Dán liên kết `https`                                                                                 |
-| Luồng thông báo của người dùng                           | Chuông ghép từ lời nhắc đã gửi của 5 sự kiện gần nhất, đơn chờ duyệt và hồ sơ doanh nghiệp chờ duyệt |
-| Gửi vé cho khách                                         | Chỉ ghi nhận đã gửi; người dùng tự gửi mã vé                                                         |
-| Đơn giá SMS                                              | Giá hiện sau khi tạo đơn                                                                             |
+| Thiếu                                                 | App đang làm gì thay                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Tour của công ty, gồm bản nháp và tour tạm ẩn         | Dùng API đề xuất; thiếu thì danh sách chỉ có tour đã đăng của công ty    |
+| Danh sách đặt chỗ của công ty                         | Dùng API đề xuất; thiếu thì tra từng đặt chỗ bằng mã và số điện thoại    |
+| Danh sách mọi doanh nghiệp, khoá hoặc mở doanh nghiệp | Dùng API đề xuất; thiếu thì hiện danh sách chờ duyệt, hoặc mở bằng mã số |
+| Sửa, huỷ, xoá sự kiện; lưu nháp; sửa người tham gia   | Không có nút tương ứng                                                   |
+| Sửa, xoá điểm dừng, giai đoạn, việc, thành viên       | Chỉ thêm; việc đổi được trạng thái                                       |
+| Xoá danh mục cấu hình, giấy tờ                        | Không có nút tương ứng                                                   |
+| Tải logo, ảnh bìa cẩm nang                            | Dán liên kết `https`                                                     |
+| Gửi vé cho khách                                      | Chỉ ghi nhận đã gửi; người dùng tự gửi mã vé                             |
+| Đơn giá SMS                                           | Giá hiện sau khi tạo đơn                                                 |
 
 ## API đề xuất
 
@@ -78,20 +87,12 @@ Prototype mới cần các API dưới đây. Backend thật chưa có; **chỉ 
 | Endpoint                                                             | Quyền                      | Dùng ở                                                             |
 | -------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------ |
 | `GET tours/companies/{company}`                                      | tour:read                  | Danh sách tour mọi trạng thái, tổng quan                           |
-| `GET tours/companies/{company}/{slug}`                               | tour:read                  | Chi tiết tour nháp, bị trả lại, tạm ẩn                             |
-| `PATCH tours/{id}/companies/{company}/visibility`                    | tour:manage                | Tạm ẩn, hiện lại tour                                              |
+| `GET tours/companies/{company}/{slug}`                               | tour:read                  | Chi tiết tour nháp, tạm ẩn                                         |
 | `POST tours/{id}/companies/{company}/departures/{departure}/event`   | tour:manage                | Tạo đoàn (sự kiện) từ ngày khởi hành                               |
 | `GET bookings/companies/{company}`                                   | booking:manage             | Danh sách giữ chỗ, tổng quan                                       |
 | `POST bookings/{code}/ticket?phone=`                                 | booking:manage             | Xếp giữ chỗ đã thanh toán vào đoàn                                 |
-| `GET quotes/companies/{company}`                                     | booking:manage             | Yêu cầu báo giá                                                    |
-| `POST quotes/companies/{company}/{id}/versions`                      | booking:manage             | Gửi, sửa báo giá                                                   |
-| `PATCH quotes/companies/{company}/{id}/status`                       | booking:manage             | Khách đồng ý, nhận cọc, mất khách                                  |
-| `POST quotes/companies/{company}/{id}/event`                         | booking:manage             | Tạo đoàn từ báo giá đã cọc                                         |
 | `GET sales/me`, `POST sales/me/join`                                 | sale:read                  | Danh sách tour và tham gia bằng mã mời. Server gắn actorUserId.    |
 | `POST sales/me/demo-approval`                                        | sale:read                  | Chỉ giả lập duyệt, không triển khai trên backend thật.             |
-| `GET`, `PUT companies/{company}/verification`                        | organization:read/manage   | Nháp xác minh, dùng thử                                            |
-| `POST`, `DELETE companies/{company}/verification/files/{kind}`       | organization:manage        | Tải, xoá giấy tờ hoặc LOGO (multipart)                             |
-| `POST companies/{company}/verification`                              | organization:manage        | Gửi hồ sơ xác minh                                                 |
 | `GET admin/overview`                                                 | system.overview:read       | Tổng quan hệ thống                                                 |
 | `GET admin/organizations`, `GET admin/organizations/{id}`            | system.organization:read   | Danh sách tổ chức; trạng thái khoá và SMS của một tổ chức          |
 | `POST admin/organizations`                                           | system.organization:manage | Thêm tổ chức kèm chủ tài khoản, duyệt ngay                         |
@@ -102,7 +103,6 @@ Prototype mới cần các API dưới đây. Backend thật chưa có; **chỉ 
 | `PATCH admin/accounts/{id}/status`, `PATCH admin/accounts/{id}/type` | system.account:manage      | Khoá, mở khoá; cấp, gỡ quyền quản trị                              |
 | `GET admin/events`                                                   | system.event:read          | Sự kiện toàn hệ thống                                              |
 | `GET admin/audit-log`                                                | system.audit:read          | Nhật ký hoạt động                                                  |
-| `GET`, `PUT admin/settings`                                          | system.setting:manage      | Cài đặt hệ thống                                                   |
 | `GET`, `PATCH users/me`                                              | đã đăng nhập               | Hồ sơ cá nhân, đổi họ tên. Phiên đọc lại tên từ đây.               |
 | `POST users/me/phone`, `POST users/me/phone/confirmation`            | đã đăng nhập               | Đổi số đăng nhập bằng OTP. `developmentCode` chỉ có ở bản giả lập. |
 
@@ -117,7 +117,4 @@ Lỗi theo ô trả 422 kèm `errors: [{ field, message }]`. Khi khoá tài kho�
 - `TourDetail` không trả `description` và `categoryId`; cẩm nang không trả `status`. Form sửa không điền sẵn được các ô này.
 - `checkoutUrl` của đơn VietQR là nội dung QR hay trang thanh toán. App vẽ QR của liên kết và có nút mở.
 - Nộp thêm giấy tờ có đưa hồ sơ bị từ chối về chờ duyệt không. Backend giả lập đang giả định là có.
-- Sửa tour đã đăng có phải duyệt lại không.
 - Lệnh đổi trạng thái ngày khởi hành, đặt chỗ có báo cho khách không.
-
-Đã đối chiếu mã nguồn. Khi tạo và sửa tour, backend giả lập hỗ trợ thêm `saleMode` (JOIN, PRIVATE, BOTH), `minGroupSize`, `referencePrice`, `pickup`, `summary`. Cần xác nhận các trường này với backend thật.

@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá nhân và quản trị hệ thống: sự kiện, điểm danh, thông báo, nhân sự. Website công khai là repo fe-ucms. Cài đặt, biến môi trường, triển khai, giả định: `README.md`.
 
-Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Hồ sơ cá nhân và khu quản trị hệ thống (tổng quan, tài khoản, sự kiện, nhật ký, cài đặt) dùng API đề xuất, hiện chỉ backend giả lập trả lời. Khi backend thật trả 404, khu quản trị hiện dữ liệu mẫu ở dev và staging (ADR 0013). Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
+Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Hồ sơ cá nhân và khu quản trị hệ thống (tổng quan, tài khoản, sự kiện, nhật ký) dùng API đề xuất, hiện chỉ backend giả lập trả lời. Khi backend thật trả 404, khu quản trị hiện dữ liệu mẫu ở dev và staging (ADR 0013). Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
 `src/app`, `src/features`, `src/layouts`, `src/shared`, `src/shared/api`, `src/shared/auth`, `src/mock-data`.
 
 ## Lệnh
