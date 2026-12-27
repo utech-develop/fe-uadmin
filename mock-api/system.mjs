@@ -1,8 +1,9 @@
 /**
- * Proposed endpoints for system administrators (overview, organisations,
- * accounts, events, audit log, settings) and for the caller's own profile, as
- * the prototype draws them. The real backend has none of them yet
- * (`docs/api/backend-contract.md`, "API đề xuất"). All people are invented.
+ * `system/*` answers like the real service. The rest are proposed endpoints
+ * for system administrators (overview, organisations, accounts, events, audit
+ * log) and for the caller's own profile, as the prototype draws them; the real
+ * backend has none of them yet (`docs/api/backend-contract.md`, "API đề
+ * xuất"). All people are invented.
  */
 import { randomInt } from "node:crypto";
 
@@ -24,20 +25,7 @@ const vnDay = (value) => new Date(Date.parse(value) + ZONE).toISOString().slice(
 const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 const invalid = (field, message) => fail(422, "Dữ liệu chưa hợp lệ", [{ field, message }]);
 
-/** Setting name → smallest and largest value, and the words used in the audit log. */
-const NUMBER_SETTINGS = {
-  smsMonthlyQuota: [1, 100_000_000, "Hạn mức SMS toàn hệ thống"],
-  otpTtlMinutes: [1, 15, "Thời hạn mã OTP"],
-  otpMaxAttempts: [1, 20, "Số lần nhập sai OTP"],
-  otpLockMinutes: [1, 1440, "Thời gian khoá tạm"],
-  personalOpenEvents: [1, 100_000, "Sự kiện đang mở của cá nhân"],
-  organizationOpenEvents: [1, 100_000, "Sự kiện đang mở của tổ chức"],
-  personalParticipants: [1, 100_000, "Người tham gia mỗi sự kiện của cá nhân"],
-  organizationParticipants: [1, 100_000, "Người tham gia mỗi sự kiện của tổ chức"],
-  organizationSms: [1, 10_000_000, "SMS mỗi tháng của tổ chức"],
-  defaultReminderMinutes: [1, 1440, "Nhắc trước điểm danh"],
-};
-const PROVIDERS = ["VIETTEL", "VNPT", "ESMS"];
+const SETTING_GROUPS = ["GENERAL", "QUOTA", "SMS", "BOOKING", "EXPLORE"];
 
 export function seedSystem(db) {
   const extra = [
@@ -152,33 +140,18 @@ export function seedSystem(db) {
     endAt: at(last, "18:00"),
   }));
 
-  db.systemSettings = {
-    ...{ smsProvider: "VIETTEL", smsBrandname: "OVENOTE", smsMonthlyQuota: 50_000, smsUsed: 41_230 },
-    ...{ smsReminders: true, otpTtlMinutes: 5, otpMaxAttempts: 5, otpLockMinutes: 15 },
-    ...{ personalOpenEvents: 3, organizationOpenEvents: 50, personalParticipants: 100, organizationParticipants: 500 },
-    ...{ personalSms: 500, organizationSms: 10_000, defaultReminderMinutes: 30, updatedAt: at(-3, "08:30") },
-  };
-  db.loginLocks = [{ phone: "0987654321", lockedAt: at(-1, "22:31"), attempts: 5 }];
-
-  db.audit = [
-    [at(0, "07:57"), 2, "NOTIFICATION", "Gửi thông báo", "“Bạn chưa điểm danh tại Văn Miếu.” · 6 người"],
-    [at(0, "07:12"), 1, "AUTH", "Đăng nhập", "Trình duyệt Chrome, Hà Nội"],
-    [at(0, "06:05"), null, "SYSTEM", "Cảnh báo hạn mức SMS", "Đã dùng 82% hạn mức tháng này"],
-    [at(-1, "22:31"), null, "AUTH", "Khoá tạm đăng nhập", "098****321 · nhập sai OTP 5 lần"],
-    [at(-1, "17:05"), 15, "DATA", "Nhập người tham gia", "Hội thảo đối tác miền Trung · 210 người"],
-    [at(-2, "14:10"), 2, "ACCOUNT", "Mời thành viên", "Bùi Ngọc Hoa · Hướng dẫn viên"],
-    [at(-3, "15:50"), 12, "ACCOUNT", "Đăng ký tổ chức", "Công ty Biển Đông Tour · chờ duyệt"],
-    [at(-3, "08:30"), 11, "SETTING", "Đổi cài đặt", "Thời hạn mã OTP: 3 → 5 phút"],
-    [at(-5, "10:12"), 1, "ACCOUNT", "Thêm tài khoản", "Đỗ Hoài Thu · Cá nhân"],
-    [at(-6, "21:30"), 18, "AUTH", "Đăng nhập", "Ứng dụng di động, Hà Nội"],
-    [at(-9, "09:18"), 3, "DATA", "Xuất danh sách nhân viên", "Công ty Du lịch Xanh Travel · 9 người"],
-    [at(-14, "16:44"), 16, "NOTIFICATION", "Hẹn giờ nhắc nhở", "Trại tiếng Anh mùa đông · 64 người"],
-    [at(-34, "09:02"), 1, "ACCOUNT", "Khoá tài khoản", "Hoàng Minh Dũng · Tạo nhiều sự kiện rác"],
-    [at(-58, "14:25"), 1, "ACCOUNT", "Khoá tổ chức", "Du lịch Hướng Dương · Gửi SMS quảng cáo sai mục đích"],
-  ].map(([time, actorId, kind, action, detail], index) => ({ id: index + 1, at: time, actorId, kind, action, detail }));
-  /** Records what somebody did. `subjectId` also shows the entry on that account's page. */
-  db.log = (actorId, kind, action, detail, subjectId = null) =>
-    db.audit.unshift({ id: newId(), at: now(), actorId: Number(actorId) || null, kind, action, detail, subjectId });
+  /** Only some settings are stored, so the screen also shows its suggested values. */
+  db.systemSettings = [
+    ["sms_provider", "VIETTEL", "SMS"],
+    ["sms_brandname", "OVENOTE", "SMS"],
+    ["sms_monthly_quota", 50_000, "SMS"],
+    ["otp_max_attempts", 5, "GENERAL"],
+    ["organization_sms", 10_000, "QUOTA"],
+  ].map(([key, value, settingGroup]) => ({
+    ...{ id: newId(), key, value: JSON.stringify(value), settingGroup, isPublic: false },
+  }));
+  db.setting = (key, fallback) => JSON.parse(db.systemSettings.find((item) => item.key === key)?.value ?? fallback);
+  db.smsUsed = 41_230;
 }
 
 export function systemRoutes(db) {
@@ -189,7 +162,7 @@ export function systemRoutes(db) {
   const phoneTaken = (phone, exceptId) => accounts().some((row) => row.phone === phone && row.id !== exceptId);
   const stateOf = (company) => {
     if (!db.companyStates.has(company.id)) {
-      const smsQuota = db.systemSettings.organizationSms;
+      const smsQuota = db.setting("organization_sms", "10000");
       db.companyStates.set(company.id, { status: "ACTIVE", lockReason: null, smsQuota, smsUsed: 0, createdAt: now() });
     }
     return db.companyStates.get(company.id);
@@ -262,7 +235,7 @@ export function systemRoutes(db) {
           live: open.filter((item) => item.startAt <= now()).length,
           checkInsToday: db.attendance.filter((row) => row.checkedAt && vnDay(row.checkedAt) === today).length,
         },
-        sms: { used: db.systemSettings.smsUsed, quota: db.systemSettings.smsMonthlyQuota },
+        sms: { used: db.smsUsed, quota: db.setting("sms_monthly_quota", "50000") },
         pendingOrganizations: list
           .filter((item) => item.verifyStatus === "PENDING")
           .map((item) => pick(item, "id", "name", "taxCode", "createdAt")),
@@ -387,38 +360,26 @@ export function systemRoutes(db) {
     "GET admin/events": ({ query }) => paged(events(), query),
     "GET admin/audit-log": ({ query }) => paged(audit().map(auditView), query),
 
-    "GET admin/settings": () => db.systemSettings,
-    "PUT admin/settings": ({ body }) => {
-      oneOf(body.smsProvider, PROVIDERS, "SMS provider");
-      if (!/^[A-Z0-9]{3,11}$/.test(body.smsBrandname ?? "")) invalid("smsBrandname", "Tên người gửi chưa hợp lệ");
-      for (const [field, [min, max]] of Object.entries(NUMBER_SETTINGS)) {
-        if (!integer(body[field], min, max)) invalid(field, `Nhập số từ ${min} đến ${max}`);
+    "GET system/admin/settings": () => db.systemSettings,
+    // Like the real service: any key, no check of the value beyond "is it JSON".
+    "PUT system/admin/settings/:key": ({ key, body }) => {
+      need(body, "value", "settingGroup");
+      let value;
+      try {
+        value = JSON.parse(body.value);
+      } catch {
+        fail(400, "Giá trị cài đặt phải là JSON hợp lệ hoặc nhóm cài đặt không hợp lệ");
       }
-      for (const name of ["OpenEvents", "Participants"]) {
-        if (body[`personal${name}`] > body[`organization${name}`])
-          invalid(`personal${name}`, "Không được lớn hơn hạn mức tổ chức");
+      if (!SETTING_GROUPS.includes(body.settingGroup)) {
+        fail(400, "Giá trị cài đặt phải là JSON hợp lệ hoặc nhóm cài đặt không hợp lệ");
       }
-      const next = {
-        ...pick(body, "smsProvider", "smsBrandname", ...Object.keys(NUMBER_SETTINGS)),
-        smsReminders: Boolean(body.smsReminders),
-      };
-      const names = {
-        smsProvider: "Nhà cung cấp SMS",
-        smsBrandname: "Tên người gửi",
-        smsReminders: "Nhắc nhở qua SMS",
-      };
-      const words = (value) => (value === true ? "bật" : value === false ? "tắt" : value);
-      const changes = Object.keys(next)
-        .filter((field) => next[field] !== db.systemSettings[field])
-        .map((field) => {
-          const label = names[field] ?? NUMBER_SETTINGS[field][2];
-          return `${label}: ${words(db.systemSettings[field])} → ${words(next[field])}`;
-        });
-      if (changes.length) {
-        Object.assign(db.systemSettings, next, { updatedAt: now() });
-        db.log(body.actorUserId, "SETTING", "Đổi cài đặt", changes.join("; "));
-      }
-      return db.systemSettings;
+      let row = db.systemSettings.find((item) => item.key === key);
+      if (!row) db.systemSettings.push((row = { id: newId(), key }));
+      Object.assign(row, {
+        ...{ value: JSON.stringify(value), settingGroup: body.settingGroup, isPublic: Boolean(body.isPublic) },
+      });
+      db.log(null, "SETTING", "Đổi cài đặt", `${key}: ${row.value}`);
+      return row;
     },
 
     "GET users/me": ({ query }) => profileView(account(query.get("actorUserId"))),
@@ -445,7 +406,7 @@ export function systemRoutes(db) {
       if (!change || change.expiresAt <= Date.now()) invalid("code", "Mã đã hết hạn. Hãy gửi mã mới.");
       if (change.code !== body.code) {
         change.attempts += 1;
-        if (change.attempts >= db.systemSettings.otpMaxAttempts) phoneChanges.delete(row.id);
+        if (change.attempts >= db.setting("otp_max_attempts", "5")) phoneChanges.delete(row.id);
         invalid("code", "Mã chưa đúng.");
       }
       phoneChanges.delete(row.id);

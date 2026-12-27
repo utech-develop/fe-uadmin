@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AdminAccount, AdminEvent, SystemSettings } from "@/shared/api/contract";
+import type { AdminAccount, AdminEvent, SystemSetting } from "@/shared/api/contract";
 import { EMPLOYEE_ROLES, SMS_PROVIDERS, SYSTEM_ACCOUNT_TYPES } from "@/shared/api/enums";
 import { formatDate } from "@/shared/utils/format";
 import { rules, type ValidationT } from "@/shared/utils/validation";
@@ -86,21 +86,70 @@ export function createSettingsSchema(t: ValidationT, messages: { brandname: stri
 }
 export type SettingsInput = z.infer<ReturnType<typeof createSettingsSchema>>;
 
-export function settingsDefaults(settings: SystemSettings): SettingsInput {
-  const provider = SMS_PROVIDERS.find((item) => item === settings.smsProvider) ?? SMS_PROVIDERS[0];
+type SettingField = keyof SettingsInput;
+
+/**
+ * Where each field is stored. The backend accepts any key and fixes no list,
+ * so these names are this app's proposal (docs/api/backend-contract.md).
+ */
+const SETTING_KEYS: Record<SettingField, { key: string; group: SystemSetting["settingGroup"] }> = {
+  smsProvider: { key: "sms_provider", group: "SMS" },
+  smsBrandname: { key: "sms_brandname", group: "SMS" },
+  smsMonthlyQuota: { key: "sms_monthly_quota", group: "SMS" },
+  smsReminders: { key: "sms_reminders", group: "SMS" },
+  otpTtlMinutes: { key: "otp_ttl_minutes", group: "GENERAL" },
+  otpMaxAttempts: { key: "otp_max_attempts", group: "GENERAL" },
+  otpLockMinutes: { key: "otp_lock_minutes", group: "GENERAL" },
+  personalOpenEvents: { key: "personal_open_events", group: "QUOTA" },
+  organizationOpenEvents: { key: "organization_open_events", group: "QUOTA" },
+  personalParticipants: { key: "personal_participants", group: "QUOTA" },
+  organizationParticipants: { key: "organization_participants", group: "QUOTA" },
+  organizationSms: { key: "organization_sms", group: "QUOTA" },
+  defaultReminderMinutes: { key: "default_reminder_minutes", group: "GENERAL" },
+};
+const SETTING_FIELDS = Object.keys(SETTING_KEYS) as SettingField[];
+
+/** Suggested values for settings nobody has saved yet. */
+const SETTINGS_DEFAULTS: SettingsInput = {
+  ...{ smsProvider: SMS_PROVIDERS[0], smsBrandname: "OVENOTE", smsMonthlyQuota: 50_000, smsReminders: true },
+  ...{ otpTtlMinutes: 5, otpMaxAttempts: 5, otpLockMinutes: 15 },
+  ...{ personalOpenEvents: 3, organizationOpenEvents: 50, personalParticipants: 100, organizationParticipants: 500 },
+  ...{ organizationSms: 10_000, defaultReminderMinutes: 30 },
+};
+
+/** SMS of a personal account each month. Not a setting: nobody can change it. */
+export const PERSONAL_SMS = 500;
+
+function parseSetting(field: SettingField, text: string | undefined): SettingsInput[SettingField] | undefined {
+  if (text === undefined) return undefined;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (field === "smsProvider") return SMS_PROVIDERS.find((item) => item === value);
+  return typeof value === typeof SETTINGS_DEFAULTS[field] ? (value as SettingsInput[SettingField]) : undefined;
+}
+
+/** Values for the form, and how many of them are only suggestions. */
+export function readSettings(rows: SystemSetting[]): { values: SettingsInput; missing: number } {
+  const stored = SETTING_FIELDS.map((field) => {
+    const row = rows.find((item) => item.key === SETTING_KEYS[field].key);
+    return [field, parseSetting(field, row?.value)] as const;
+  }).filter(([, value]) => value !== undefined);
   return {
-    smsProvider: provider,
-    smsBrandname: settings.smsBrandname,
-    smsMonthlyQuota: settings.smsMonthlyQuota,
-    smsReminders: settings.smsReminders,
-    otpTtlMinutes: settings.otpTtlMinutes,
-    otpMaxAttempts: settings.otpMaxAttempts,
-    otpLockMinutes: settings.otpLockMinutes,
-    personalOpenEvents: settings.personalOpenEvents,
-    organizationOpenEvents: settings.organizationOpenEvents,
-    personalParticipants: settings.personalParticipants,
-    organizationParticipants: settings.organizationParticipants,
-    organizationSms: settings.organizationSms,
-    defaultReminderMinutes: settings.defaultReminderMinutes,
+    values: { ...SETTINGS_DEFAULTS, ...Object.fromEntries(stored) },
+    missing: SETTING_FIELDS.length - stored.length,
   };
+}
+
+/** Settings whose stored value differs from the form, in the shape the backend takes. */
+export function changedSettings(values: SettingsInput, rows: SystemSetting[]): Omit<SystemSetting, "id">[] {
+  return SETTING_FIELDS.flatMap((field) => {
+    const { key, group } = SETTING_KEYS[field];
+    const row = rows.find((item) => item.key === key);
+    if (parseSetting(field, row?.value) === values[field]) return [];
+    return [{ key, value: JSON.stringify(values[field]), settingGroup: group, isPublic: row?.isPublic ?? false }];
+  });
 }

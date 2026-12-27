@@ -5,14 +5,15 @@ import type {
   AuditEntry,
   IdResponse,
   SystemOverview,
-  SystemSettings,
+  SystemSetting,
 } from "@/shared/api/contract";
 
-import type { AccountInput, SettingsInput } from "../types/system";
+import type { AccountInput } from "../types/system";
 
+export type SettingChange = Omit<SystemSetting, "id">;
 export type AccountStatusInput = { status: "ACTIVE" | "LOCKED"; reason?: string };
 
-/** Proposed endpoints: only the mock backend answers them yet (docs/api/backend-contract.md). */
+/** All but the settings are proposed endpoints: only the mock backend answers them yet (docs/api/backend-contract.md). */
 export const systemApi = {
   overview: () => api.get<SystemOverview>("admin/overview"),
 
@@ -31,6 +32,9 @@ export const systemApi = {
 
   auditLog: () => api.getAll<AuditEntry>("admin/audit-log"),
 
-  settings: () => api.get<SystemSettings>("admin/settings"),
-  saveSettings: (values: SettingsInput) => api.put<SystemSettings>("admin/settings", values),
+  settings: () => api.get<SystemSetting[]>("system/admin/settings"),
+  /** One request per setting. Saving again after a failure half way is safe: each request replaces its setting. */
+  saveSettings: async (settings: SettingChange[]) => {
+    for (const { key, ...body } of settings) await api.put<SystemSetting>(`system/admin/settings/${key}`, body);
+  },
 };

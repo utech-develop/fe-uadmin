@@ -2425,7 +2425,6 @@
       "smsBrandnameHint": "3–11 chữ cái không dấu hoặc chữ số, đã đăng ký với nhà mạng.",
       "smsBrandnameError": "Tên người gửi gồm 3–11 chữ cái không dấu hoặc chữ số.",
       "smsMonthlyQuota": "Hạn mức toàn hệ thống mỗi tháng (tin)",
-      "smsUsed": "Tháng này đã dùng {used, number} tin.",
       "smsReminders": "Cho phép gửi nhắc nhở qua SMS",
       "smsRemindersHint": "Tắt thì nhắc nhở chỉ gửi qua ứng dụng. OTP và vé QR vẫn gửi SMS.",
       "otp": "Đăng nhập bằng mã OTP",
@@ -2444,13 +2443,13 @@
       "reminders": "Nhắc nhở",
       "defaultReminderMinutes": "Nhắc trước điểm danh mặc định (phút)",
       "defaultReminderHint": "Người dùng vẫn đổi được trong từng sự kiện.",
-      "effective": "Thay đổi có hiệu lực ngay sau khi lưu.",
+      "effective": "Cài đặt đã lưu trên hệ thống. Phần gửi SMS, mã OTP và hạn mức chưa áp dụng các giá trị này.",
       "dirty": "Có thay đổi chưa lưu",
       "errors": "Còn {count} chỗ cần sửa",
       "reset": "Huỷ thay đổi",
       "submit": "Lưu cài đặt",
       "saved": "Đã lưu cài đặt hệ thống.",
-      "updatedAt": "Lưu lần cuối {time}"
+      "missing": "{count} cài đặt chưa từng được lưu, đang hiện giá trị gợi ý. Bấm Lưu cài đặt để ghi lại."
     }
   }
 }

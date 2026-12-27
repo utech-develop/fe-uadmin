@@ -6,23 +6,21 @@ import { useId, useMemo } from "react";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { SystemSettings } from "@/shared/api/contract";
+import type { SystemSetting } from "@/shared/api/contract";
 import { SMS_PROVIDERS } from "@/shared/api/enums";
-import { isMissingEndpoint } from "@/shared/data/system";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { ActionBar } from "@/shared/ui/action-bar";
 import { Button } from "@/shared/ui/button";
+import { Callout } from "@/shared/ui/callout";
 import { QueryState } from "@/shared/ui/feedback/query-state";
 import { CheckboxField, NumberField, SelectField, TextField } from "@/shared/ui/form/form-fields";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel, PanelBody, PanelHeader } from "@/shared/ui/panel";
-import { formatDateTime } from "@/shared/utils/format";
 
 import { useSaveSettings, useSystemSettingsQuery } from "../api/queries";
-import { NotConnected } from "../components/not-connected";
-import { createSettingsSchema, settingsDefaults, type SettingsInput } from "../types/system";
+import { changedSettings, createSettingsSchema, PERSONAL_SMS, readSettings, type SettingsInput } from "../types/system";
 
 const grid = "grid items-start gap-4 sm:grid-cols-2 columns:grid-cols-3";
 
@@ -69,33 +67,35 @@ function LimitRow({
   );
 }
 
-function SettingsForm({ settings }: { settings: SystemSettings }) {
+function SettingsForm({ rows }: { rows: SystemSetting[] }) {
   const t = useTranslations("system.settings");
   const tv = useTranslations("validation");
   const tf = useTranslations("form");
   const providerLabel = useEnumLabel("smsProvider");
   const save = useSaveSettings();
+  const stored = readSettings(rows);
   const schema = useMemo(
     () => createSettingsSchema(tv, { brandname: t("smsBrandnameError"), personalTooHigh: t("personalTooHigh") }),
     [t, tv],
   );
   const form = useForm<SettingsInput>({
     resolver: zodResolver(schema),
-    defaultValues: settingsDefaults(settings),
+    defaultValues: stored.values,
   });
   const { isDirty, errors } = form.formState;
   const { control } = form;
   useUnsavedChanges(isDirty, tf("unsavedConfirm"));
   const onSubmit = useFormSubmit(form, async (values) => {
-    const saved = await save.mutate(values);
-    form.reset(settingsDefaults(saved));
+    await save.mutate(changedSettings(values, rows));
+    form.reset(values);
     toast.success(t("saved"));
   });
   const errorCount = Object.keys(errors).length;
-  const lastSaved = settings.updatedAt ? t("updatedAt", { time: formatDateTime(settings.updatedAt) }) : null;
+  const canSave = isDirty || stored.missing > 0;
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      {stored.missing ? <Callout tone="info">{t("missing", { count: stored.missing })}</Callout> : null}
       <Panel>
         <PanelHeader title={t("sms")} description={t("smsHint")} />
         <PanelBody>
@@ -117,14 +117,7 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
               className="[&_input]:uppercase"
               required
             />
-            <NumberField
-              control={control}
-              name="smsMonthlyQuota"
-              label={t("smsMonthlyQuota")}
-              description={t("smsUsed", { used: settings.smsUsed })}
-              min={1}
-              required
-            />
+            <NumberField control={control} name="smsMonthlyQuota" label={t("smsMonthlyQuota")} min={1} required />
           </div>
           <CheckboxField
             control={control}
@@ -176,7 +169,7 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
           <LimitRow
             control={control}
             label={t("smsPerMonth")}
-            personalFixed={settings.personalSms}
+            personalFixed={PERSONAL_SMS}
             organization="organizationSms"
             organizationHint={t("organizationSmsHint")}
           />
@@ -205,16 +198,14 @@ function SettingsForm({ settings }: { settings: SystemSettings }) {
               {t("errors", { count: errorCount })}
             </span>
           ) : (
-            <span className="text-muted-foreground">
-              {isDirty ? t("dirty") : [t("effective"), lastSaved].filter(Boolean).join(" ")}
-            </span>
+            <span className="text-muted-foreground">{isDirty ? t("dirty") : t("effective")}</span>
           )
         }
       >
         <Button variant="outline" disabled={!isDirty || save.isPending} onClick={() => form.reset()}>
           {t("reset")}
         </Button>
-        <Button type="submit" disabled={!isDirty || save.isPending}>
+        <Button type="submit" disabled={!canSave || save.isPending}>
           {t("submit")}
         </Button>
       </ActionBar>
@@ -229,13 +220,9 @@ export function SystemSettingsPage() {
   return (
     <>
       <PageHeader title={tPages("adminSettings.title")} description={tPages("adminSettings.description")} />
-      {isMissingEndpoint(query.error) ? (
-        <NotConnected />
-      ) : (
-        <QueryState query={query} rows={8}>
-          {(settings) => <SettingsForm settings={settings} />}
-        </QueryState>
-      )}
+      <QueryState query={query} rows={8}>
+        {(rows) => <SettingsForm rows={rows} />}
+      </QueryState>
     </>
   );
 }

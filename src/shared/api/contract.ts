@@ -631,24 +631,13 @@ export type SystemOverview = {
   recentActivity: AuditEntry[];
 };
 
-export type SystemSettings = {
-  smsProvider: string;
-  smsBrandname: string;
-  smsMonthlyQuota: number;
-  smsUsed: number;
-  smsReminders: boolean;
-  otpTtlMinutes: number;
-  otpMaxAttempts: number;
-  otpLockMinutes: number;
-  personalOpenEvents: number;
-  organizationOpenEvents: number;
-  personalParticipants: number;
-  organizationParticipants: number;
-  /** Fixed for personal accounts. */
-  personalSms: number;
-  organizationSms: number;
-  defaultReminderMinutes: number;
-  updatedAt: string | null;
+/** One stored setting. `value` is JSON text: `"VIETTEL"`, `5`, `true`. */
+export type SystemSetting = {
+  id: number;
+  key: string;
+  value: string;
+  settingGroup: "GENERAL" | "QUOTA" | "SMS" | "BOOKING" | "EXPLORE";
+  isPublic: boolean;
 };
 
 export type UserProfile = {

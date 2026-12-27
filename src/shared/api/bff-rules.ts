@@ -154,6 +154,10 @@ export const BFF_RULES: readonly BffRule[] = [
   },
   { method: "DELETE", path: "companies/:company/verification/files/:kind", user: "organization:manage" },
 
+  // System. Every account type may read its overview, so that permission stands for "signed in".
+  { method: "GET", path: "system/admin/settings", admin: "system.setting:manage" },
+  { method: "PUT", path: "system/admin/settings/:key", admin: "system.setting:manage" },
+
   // Proposed: system administration; only the mock backend answers these yet.
   { method: "GET", path: "admin/overview", admin: "system.overview:read" },
   { method: "GET", path: "admin/organizations", admin: "system.organization:read" },
@@ -169,8 +173,6 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "admin/accounts/:id/invitation", admin: "system.account:manage", actorBody },
   { method: "GET", path: "admin/events", admin: "system.event:read" },
   { method: "GET", path: "admin/audit-log", admin: "system.audit:read" },
-  { method: "GET", path: "admin/settings", admin: "system.setting:manage" },
-  { method: "PUT", path: "admin/settings", admin: "system.setting:manage", actorBody },
 
   // Proposed: the caller's own profile. Every account type may read its overview, so that permission stands for "signed in".
   { method: "GET", path: "users/me", user: "overview:read", admin: "system.overview:read", actorQuery },

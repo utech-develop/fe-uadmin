@@ -15,7 +15,7 @@ import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.serv
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Text ids are slugs and codes; everything else is a number. */
-const TEXT_PARAMS = new Set(["slug", "code", "kind"]);
+const TEXT_PARAMS = new Set(["slug", "code", "kind", "key"]);
 
 /** Opened in a tab under this app's own address, so nothing that could run a script. */
 const VIEWABLE_TYPES = ["application/pdf", "image/jpeg", "image/png"];

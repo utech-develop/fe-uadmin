@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { systemKeys } from "@/shared/data/system";
 import { useAction } from "@/shared/hooks/use-action";
 
-import type { AccountInput, SettingsInput } from "../types/system";
-import { systemApi, type AccountStatusInput } from "./system-api";
+import type { AccountInput } from "../types/system";
+import { systemApi, type AccountStatusInput, type SettingChange } from "./system-api";
 
 const invalidate = [systemKeys.all];
 
@@ -26,4 +26,4 @@ export const useSetAccountType = (id: number) =>
 export const useResendInvitation = (id: number) =>
   useAction({ invalidate, mutationFn: () => systemApi.resendInvitation(id) });
 export const useSaveSettings = () =>
-  useAction({ invalidate, mutationFn: (values: SettingsInput) => systemApi.saveSettings(values) });
+  useAction({ invalidate, mutationFn: (settings: SettingChange[]) => systemApi.saveSettings(settings) });

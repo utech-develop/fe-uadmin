@@ -2425,7 +2425,6 @@
       "smsBrandnameHint": "3–11 letters without accents or digits, registered with the carriers.",
       "smsBrandnameError": "Use 3–11 letters without accents or digits.",
       "smsMonthlyQuota": "System-wide monthly quota (messages)",
-      "smsUsed": "{used, number} messages used this month.",
       "smsReminders": "Allow reminders by SMS",
       "smsRemindersHint": "When off, reminders go through the app only. Codes and QR tickets are still sent by SMS.",
       "otp": "Sign-in with one-time codes",
@@ -2444,13 +2443,13 @@
       "reminders": "Reminders",
       "defaultReminderMinutes": "Default reminder before check-in (minutes)",
       "defaultReminderHint": "People can still change it for each event.",
-      "effective": "Changes apply as soon as you save.",
+      "effective": "Settings are stored. SMS sending, one-time codes and limits do not use these values yet.",
       "dirty": "Unsaved changes",
       "errors": "{count, plural, one {# field to fix} other {# fields to fix}}",
       "reset": "Discard changes",
       "submit": "Save settings",
       "saved": "System settings saved.",
-      "updatedAt": "Last saved {time}"
+      "missing": "{count, plural, one {# setting has never been saved and shows a suggested value} other {# settings have never been saved and show suggested values}}. Save settings to store them."
     }
   }
 }
