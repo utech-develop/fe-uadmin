@@ -6,8 +6,8 @@ import type { KnownPermission } from "@/shared/auth/types";
  * endpoint always needs a decision here (ADR 0009).
  *
  * `:company` is the literal `me` for workspace accounts and an id for system
- * administrators. `:event` must belong to the caller. Other `:name` segments
- * are passed on.
+ * administrators. `:event` and `:quote` must belong to the caller. Other
+ * `:name` segments are passed on.
  */
 export type BffRule = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -78,6 +78,13 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "GET", path: "bookings/lookup", user: "booking:manage", scope: "booking" },
   { method: "PATCH", path: "bookings/:code/status", user: "booking:manage", scope: "booking", actorBody },
 
+  // Private tour quotes
+  { method: "GET", path: "companies/:company/quote-requests", user: "booking:manage" },
+  { method: "GET", path: "quote-requests/:quote/quotations", user: "booking:manage" },
+  { method: "POST", path: "quote-requests/:quote/quotations", user: "booking:manage", actorBody },
+  { method: "POST", path: "quote-requests/:quote/status", user: "booking:manage", actorQuery },
+  { method: "POST", path: "quote-requests/:quote/event", user: "booking:manage", actorQuery },
+
   // Proposed: only the mock backend answers these yet (docs/api/backend-contract.md).
   { method: "GET", path: "tours/companies/:company", user: "tour:read" },
   { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
@@ -90,10 +97,6 @@ export const BFF_RULES: readonly BffRule[] = [
   },
   { method: "GET", path: "bookings/companies/:company", user: "booking:manage" },
   { method: "POST", path: "bookings/:code/ticket", user: "booking:manage", scope: "booking", actorBody },
-  { method: "GET", path: "quotes/companies/:company", user: "booking:manage" },
-  { method: "POST", path: "quotes/companies/:company/:id/versions", user: "booking:manage", actorBody },
-  { method: "PATCH", path: "quotes/companies/:company/:id/status", user: "booking:manage", actorBody },
-  { method: "POST", path: "quotes/companies/:company/:id/event", user: "booking:manage", actorBody },
 
   // Events
   { method: "GET", path: "events", user: "event:read", scope: "events" },

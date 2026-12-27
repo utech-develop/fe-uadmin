@@ -114,7 +114,7 @@ export const salesKeys = {
 
 const isMissing = (error: unknown) => error instanceof ApiError && error.isNotFound;
 
-/** What the real backend can say about a tour, until it lists the company's own tours. */
+/** What the backend's list of published tours can say about a tour, until it lists the company's own tours. */
 export const toCompanyTour = (tour: TourSummary): CompanyTour => ({
   ...tour,
   ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
@@ -157,7 +157,7 @@ export function useQuotesQuery() {
   const enabled = useForCompany("booking:manage");
   return useQuery({
     queryKey: salesKeys.quotes,
-    queryFn: () => api.get<QuoteRequest[]>("quotes/companies/me"),
+    queryFn: () => api.get<QuoteRequest[]>("companies/me/quote-requests"),
     enabled,
     retry: (count, error) => !isMissing(error) && count < 2,
   });

@@ -1896,12 +1896,10 @@
     "deposited": "Deposit of {amount} recorded.",
     "makeGroup": "Make private group",
     "groupMade": "Group {code} made.",
-    "openGroup": "Open group",
     "markLost": "Mark as lost",
     "lostTitle": "Mark {code} as lost?",
     "lostHint": "The request moves to “Closed” and stops reminding you.",
     "lost": "{code} closed.",
-    "lostAt": "Lost · {time}",
     "reason": "Reason",
     "reasonRequired": "Pick a reason.",
     "lostReason": {
@@ -1931,9 +1929,15 @@
     "pickup": "Pick-up",
     "contact": "Contact",
     "organization": "Organisation",
-    "needsVat": "{name} · needs a VAT invoice",
     "note": "Other requests",
-    "caption": "Quote requests"
+    "caption": "Quote requests",
+    "depositTitle": "Record the deposit",
+    "depositHint": "Enter the amount you received. A request with a deposit can no longer be marked as lost.",
+    "depositAmount": "Amount received (VND)",
+    "lostNote": "This request was marked as lost.",
+    "openGroups": "Open the event list",
+    "vat": "VAT invoice",
+    "vatNeeded": "The group needs a VAT invoice"
   },
   "tourList": {
     "title": "Tours",

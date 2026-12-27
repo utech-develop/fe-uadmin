@@ -1,15 +1,15 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Booking, CompanyTourDetail, TourDetail, TourSummary } from "@/shared/api/contract";
+import type { Booking, CompanyTourDetail, QuoteRequest, TourDetail, TourSummary } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
 import { eventKeys } from "@/shared/data/events";
 import { salesKeys, toCompanyTour, tourKeys } from "@/shared/data/tours";
 import { useAction } from "@/shared/hooks/use-action";
 
 import type { BookingStatusChange, DepartureInput, GuideInput, LookupInput } from "../types/tours";
-import type { QuoteInput, QuoteOutcome } from "../types/sales";
+import type { QuoteInput, QuoteStatusChange } from "../types/sales";
 import { toursApi } from "./tours-api";
 
 const guideKeys = { all: ["guides"] as const, categories: ["guides", "categories"] as const };
@@ -164,16 +164,37 @@ export const useBookingStatus = () =>
 export const useTicketBooking = () =>
   useAction({ mutationFn: toursApi.ticketBooking, invalidate: [tourKeys.all, salesKeys.bookings, eventKeys.all] });
 
-export const useSendQuote = (quoteId: number) =>
+const quotationsOptions = (quoteId: number) => ({
+  queryKey: [...salesKeys.quotes, quoteId, "quotations"] as const,
+  queryFn: () => toursApi.quotations(quoteId),
+});
+
+export const useQuotationsQuery = (quoteId: number, enabled: boolean) =>
+  useQuery({ ...quotationsOptions(quoteId), enabled });
+
+/** Latest price of each request, by request id. The backend's list leaves prices out, so ask only for the rows shown. */
+export function useLatestQuotations(quoteIds: number[]) {
+  return useQueries({
+    queries: quoteIds.map(quotationsOptions),
+    combine: (results) =>
+      new Map(
+        results.flatMap((result, index) => {
+          const latest = result.data?.at(-1);
+          return latest ? [[quoteIds[index], latest] as const] : [];
+        }),
+      ),
+  });
+}
+
+export const useSendQuote = (quote: QuoteRequest) =>
   useAction({
-    mutationFn: (input: QuoteInput) => toursApi.sendQuote(quoteId, input),
+    mutationFn: (input: QuoteInput) => toursApi.sendQuote(quote, input),
     invalidate: [salesKeys.quotes],
   });
 
 export const useQuoteStatus = (quoteId: number) =>
   useAction({
-    mutationFn: (input: { outcome: QuoteOutcome; reason?: string }) =>
-      toursApi.setQuoteStatus(quoteId, input.outcome, input.reason),
+    mutationFn: (input: QuoteStatusChange) => toursApi.setQuoteStatus(quoteId, input),
     invalidate: [salesKeys.quotes],
   });
 

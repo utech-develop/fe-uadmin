@@ -13,13 +13,13 @@ export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
 
 export const DEPARTURE_STATUSES = ["OPEN", "CLOSED", "CANCELLED"] as const;
 export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "CANCELLED", "EXPIRED"] as const;
-/** Proposed (mock backend only): how a tour is sold, and the life of a private tour quote. */
 /** What a company does, picked at sign-up. Travel agencies must send their travel licence. */
 export const ORG_TYPES = ["TRAVEL_DOMESTIC", "TRAVEL_INTL", "AGENCY", "EVENT", "OTHER"] as const;
 export const TRAVEL_ORG_TYPES: readonly string[] = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];
+/** How a tour is sold, and the life of a private tour quote. */
 export const SALE_MODES = ["JOIN", "PRIVATE", "BOTH"] as const;
 export const QUOTE_STATUSES = ["NEW", "QUOTED", "ACCEPTED", "DEPOSITED", "DONE", "LOST"] as const;
-export const QUOTE_PRICING = ["PER_PERSON", "TOTAL"] as const;
+export const QUOTE_PRICE_MODES = ["PER_PAX", "TOTAL"] as const;
 export const GUIDE_STATUSES = ["DRAFT", "PUBLISHED", "HIDDEN"] as const;
 export const INCLUSION_KINDS = ["INCLUDED", "EXCLUDED"] as const;
 
@@ -50,7 +50,7 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 export type OrgType = (typeof ORG_TYPES)[number];
 export type SaleMode = (typeof SALE_MODES)[number];
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
-export type QuotePricing = (typeof QUOTE_PRICING)[number];
+export type QuotePriceMode = (typeof QUOTE_PRICE_MODES)[number];
 export type GuideStatus = (typeof GUIDE_STATUSES)[number];
 export type InclusionKind = (typeof INCLUSION_KINDS)[number];
 export type SystemAccountType = (typeof SYSTEM_ACCOUNT_TYPES)[number];

@@ -2,9 +2,9 @@
 
 Nhóm muốn đi riêng gửi yêu cầu từ tour bật "Nhận tour riêng". Doanh nghiệp báo giá, theo dõi chốt, đặt cọc và tạo đoàn.
 
-| Route hoặc phạm vi                                | Người dùng và quyền | Hiện trạng                   |
-| ------------------------------------------------- | ------------------- | ---------------------------- |
-| `/quotes`, `/quotes/[id]`, `/tours/[slug]/quotes` | booking:manage      | Đã nối API đề xuất (giả lập) |
+| Route hoặc phạm vi                                | Người dùng và quyền | Hiện trạng |
+| ------------------------------------------------- | ------------------- | ---------- |
+| `/quotes`, `/quotes/[id]`, `/tours/[slug]/quotes` | booking:manage      | Đã nối API |
 
 ## Luồng sử dụng
 
@@ -16,11 +16,13 @@ Nhóm muốn đi riêng gửi yêu cầu từ tour bật "Nhận tour riêng". D
 
 Đã kiểm thử ngày 21/12/2026 trên trình duyệt, với backend giả lập: mở YC-2609 → gửi trống báo lỗi → nhập giá 1.050.000/750.000 ra tổng 15.600.000, cọc 4.680.000 → gửi → khách đồng ý → nhận cọc → tạo đoàn XT-NB1N-R2601, hiện nút Mở đoàn.
 
+Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập, chưa thử trên giao diện: yêu cầu mới → gửi báo giá → khách đồng ý → nhận cọc → tạo đoàn; đổi trạng thái sai thứ tự bị từ chối.
+
 ## Giới hạn và phần cần chốt
 
-- Toàn bộ API báo giá là đề xuất, backend thật chưa có. Không có API thì trang báo lỗi tải.
+- Đã đối chiếu mã nguồn backend. Chưa chạy được trên backend thật vì tài khoản doanh nghiệp chưa có `companyId`.
 - Chưa có yêu cầu nào trong danh mục yêu cầu cho luồng này; cần bổ sung mã.
 
 ## Căn cứ
 
-[Mã nguồn](../../src/features/tours/pages/quote-detail-page.tsx). Tham chiếu prototype: `#bao-gia`. [Hợp đồng backend](../api/backend-contract.md#api-đề-xuất).
+[Mã nguồn](../../src/features/tours/pages/quote-detail-page.tsx). Tham chiếu prototype: `#bao-gia`. [Hợp đồng backend](../api/backend-contract.md).

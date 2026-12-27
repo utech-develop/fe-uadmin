@@ -433,18 +433,25 @@ export type CompanyBooking = Booking & {
   eventCode: string | null;
 };
 
-export type QuoteVersion = {
-  no: number;
-  sentAt: string;
-  /** PER_PERSON or TOTAL. */
-  pricing: string;
+/** One price sent to a private group. Sending again makes the next version and replaces this one. */
+export type Quotation = {
+  id: number;
+  requestId: number;
+  versionNo: number;
+  /** PER_PAX or TOTAL. */
+  priceMode: string;
   adultPrice: number | null;
   childPrice: number | null;
-  totalAmount: number | null;
+  /** For the whole group, in both modes. */
+  totalAmount: number;
+  depositPercent: number;
   departDate: string;
   validUntil: string;
-  depositPercent: number;
-  note: string | null;
+  adjustments: string | null;
+  /** SENT, SUPERSEDED, ACCEPTED. */
+  status: string;
+  sentAt: string;
+  sentBy: number | null;
 };
 
 /** A private group asking for a price on one tour. */
@@ -452,31 +459,22 @@ export type QuoteRequest = {
   id: number;
   code: string;
   tourId: number;
-  tourTitle: string | null;
-  tourCode: string | null;
-  tourSlug: string | null;
-  organization: string | null;
+  companyId: number;
   contactName: string;
   contactPhone: string;
   contactEmail: string | null;
+  groupName: string | null;
+  needVat: boolean;
   adults: number;
   children: number;
-  preferredDate: string;
+  desiredDate: string;
   flexDays: number;
   pickup: string | null;
-  budgetPerPerson: number | null;
-  needsVat: boolean;
+  budgetPerPax: number | null;
   note: string | null;
   /** NEW, QUOTED, ACCEPTED, DEPOSITED, DONE, LOST. */
   status: string;
   createdAt: string;
-  acceptedAt: string | null;
-  depositedAt: string | null;
-  doneAt: string | null;
-  lostAt: string | null;
-  lostReason: string | null;
-  eventCode: string | null;
-  versions: QuoteVersion[];
 };
 
 export type TravelCategory = {

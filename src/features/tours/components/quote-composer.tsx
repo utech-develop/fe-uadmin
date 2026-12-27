@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { QuoteRequest } from "@/shared/api/contract";
+import type { Quotation, QuoteRequest } from "@/shared/api/contract";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { Button } from "@/shared/ui/button";
@@ -18,36 +18,44 @@ import { Panel, PanelBody, PanelFooter, PanelHeader } from "@/shared/ui/panel";
 import { addDays, formatCurrency, todayIso } from "@/shared/utils/format";
 
 import { useSendQuote } from "../api/queries";
-import { createQuoteSchema, depositOf, lastVersion, quoteTotal, type QuoteInput } from "../types/sales";
+import { createQuoteSchema, depositOf, inputTotal, type QuoteInput } from "../types/sales";
 
 /** Price for a private group: per guest or one total, the agreed date, deposit and how long it holds. */
-export function QuoteComposer({ quote, onDone }: { quote: QuoteRequest; onDone?: () => void }) {
+export function QuoteComposer({
+  quote,
+  previous,
+  onDone,
+}: {
+  quote: QuoteRequest;
+  /** Latest version sent, to start the next one from. */
+  previous?: Quotation;
+  onDone?: () => void;
+}) {
   const t = useTranslations("quotes");
   const tv = useTranslations("validation");
   const tForm = useTranslations("form");
   const locale = useLocale();
   const today = todayIso();
-  const send = useSendQuote(quote.id);
-  const previous = lastVersion(quote);
+  const send = useSendQuote(quote);
   const schema = useMemo(() => createQuoteSchema(tv, today, quote.children > 0), [tv, today, quote.children]);
-  const departDate = previous?.departDate ?? (quote.preferredDate >= today ? quote.preferredDate : "");
+  const departDate = previous?.departDate ?? (quote.desiredDate >= today ? quote.desiredDate : "");
   const defaults: QuoteInput = {
-    pricing: previous?.pricing === "TOTAL" ? "TOTAL" : "PER_PERSON",
+    priceMode: previous?.priceMode === "TOTAL" ? "TOTAL" : "PER_PAX",
     adultPrice: previous?.adultPrice ?? undefined,
     childPrice: previous?.childPrice ?? undefined,
-    totalAmount: previous?.totalAmount ?? undefined,
+    totalAmount: previous?.priceMode === "TOTAL" ? previous.totalAmount : undefined,
     departDate,
     validUntil: [addDays(today, 3), departDate].filter(Boolean).sort()[0],
     depositPercent: previous?.depositPercent ?? 30,
-    note: previous?.note ?? "",
+    adjustments: previous?.adjustments ?? "",
   };
   const form = useForm<QuoteInput>({ resolver: zodResolver(schema), defaultValues: defaults });
   const values = useWatch({ control: form.control });
   const { isDirty, isSubmitting } = form.formState;
   useUnsavedChanges(isDirty && !isSubmitting, tForm("unsavedConfirm"));
-  const total = quoteTotal(quote, { ...values, pricing: values.pricing ?? "PER_PERSON" });
+  const total = inputTotal(quote, values);
   const deposit = depositOf(total, values.depositPercent ?? 0);
-  const next = quote.versions.length + 1;
+  const next = (previous?.versionNo ?? 0) + 1;
 
   const onSubmit = useFormSubmit(form, async (input) => {
     await send.mutate(input);
@@ -64,15 +72,15 @@ export function QuoteComposer({ quote, onDone }: { quote: QuoteRequest; onDone?:
           <FieldGroup>
             <OptionCards
               label={t("pricing")}
-              value={values.pricing}
-              onValueChange={(pricing) => form.setValue("pricing", pricing, { shouldDirty: true })}
+              value={values.priceMode}
+              onValueChange={(priceMode) => form.setValue("priceMode", priceMode, { shouldDirty: true })}
               options={[
-                { value: "PER_PERSON", title: t("pricingPerPerson"), detail: t("pricingPerPersonHint") },
+                { value: "PER_PAX", title: t("pricingPerPerson"), detail: t("pricingPerPersonHint") },
                 { value: "TOTAL", title: t("pricingTotal"), detail: t("pricingTotalHint") },
               ]}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              {values.pricing === "TOTAL" ? (
+              {values.priceMode === "TOTAL" ? (
                 <NumberField
                   control={form.control}
                   name="totalAmount"
@@ -131,7 +139,7 @@ export function QuoteComposer({ quote, onDone }: { quote: QuoteRequest; onDone?:
             </div>
             <TextareaField
               control={form.control}
-              name="note"
+              name="adjustments"
               label={t("changes")}
               description={t("changesHint")}
               rows={3}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { CompanyBooking, CompanyTour, QuoteRequest, QuoteVersion, TourDeparture } from "@/shared/api/contract";
-import { QUOTE_PRICING } from "@/shared/api/enums";
+import type { CompanyBooking, CompanyTour, QuoteRequest, TourDeparture } from "@/shared/api/contract";
+import { QUOTE_PRICE_MODES } from "@/shared/api/enums";
 import { rules, type ValidationT } from "@/shared/utils/validation";
 
 /** Booking states that brought money in. */
@@ -19,7 +19,14 @@ export const QUOTE_FILTER_DEFAULTS = { keyword: "", view: "" };
 export const OPEN_QUOTES = ["NEW", "QUOTED", "ACCEPTED", "DEPOSITED"];
 export const QUOTE_STEPS = ["NEW", "QUOTED", "ACCEPTED", "DEPOSITED", "DONE"] as const;
 export const LOST_REASONS = ["price", "competitor", "postponed", "unreachable", "date"] as const;
-export type QuoteOutcome = "ACCEPTED" | "DEPOSITED" | "LOST";
+/** The backend no longer closes a request once the deposit is in. */
+export const LOSABLE_QUOTES = ["NEW", "QUOTED", "ACCEPTED"];
+/** `reason` is needed for LOST, `depositAmount` for DEPOSITED. */
+export type QuoteStatusChange = {
+  status: "ACCEPTED" | "DEPOSITED" | "LOST";
+  reason?: string;
+  depositAmount?: number;
+};
 
 export const bookingGuests = (booking: Pick<CompanyBooking, "adults" | "children">) =>
   (booking.adults ?? 0) + (booking.children ?? 0);
@@ -30,15 +37,11 @@ export const inBookingView = (booking: CompanyBooking, view: BookingView) =>
   view === "all" || (view === "closed" ? CLOSED_BOOKINGS.includes(booking.status) : booking.status === view);
 
 export const quoteGuests = (quote: Pick<QuoteRequest, "adults" | "children">) => quote.adults + quote.children;
-export const lastVersion = (quote: QuoteRequest): QuoteVersion | undefined => quote.versions.at(-1);
-export function quoteTotal(
-  quote: Pick<QuoteRequest, "adults" | "children">,
-  version: Partial<QuoteVersion> | undefined,
-) {
-  if (!version) return 0;
-  if (version.pricing === "TOTAL") return version.totalAmount ?? 0;
-  return quote.adults * (version.adultPrice ?? 0) + quote.children * (version.childPrice ?? 0);
-}
+/** Total of a price being written. A sent quotation carries its own `totalAmount`. */
+export const inputTotal = (quote: Pick<QuoteRequest, "adults" | "children">, input: Partial<QuoteInput>) =>
+  input.priceMode === "TOTAL"
+    ? (input.totalAmount ?? 0)
+    : quote.adults * (input.adultPrice ?? 0) + quote.children * (input.childPrice ?? 0);
 /** Deposit rounded to the thousand, as the customer is asked to transfer it. */
 export const depositOf = (total: number, percent: number) => Math.round((total * percent) / 100 / 1000) * 1000;
 export const inQuoteView = (quote: QuoteRequest, view: QuoteView) =>
@@ -91,21 +94,21 @@ export const TOUR_ORDERS = ["updated", "next", "priceAsc", "priceDesc", "pending
 export function createQuoteSchema(t: ValidationT, today: string, hasChildren: boolean) {
   return z
     .object({
-      pricing: z.enum(QUOTE_PRICING),
+      priceMode: z.enum(QUOTE_PRICE_MODES),
       adultPrice: rules.optionalAmount(t),
       childPrice: rules.optionalAmount(t),
       totalAmount: rules.optionalAmount(t),
       departDate: z.string().min(1, t("required")),
       validUntil: z.string().min(1, t("required")),
       depositPercent: rules.int(t, 0, 100),
-      note: rules.optionalText(t, 2000),
+      adjustments: rules.optionalText(t, 2000),
     })
     .superRefine((value, context) => {
       const issue = (path: string, message: string) => context.addIssue({ code: "custom", path: [path], message });
-      if (value.pricing === "TOTAL" && !(value.totalAmount && value.totalAmount >= 100_000)) {
+      if (value.priceMode === "TOTAL" && !(value.totalAmount && value.totalAmount >= 100_000)) {
         issue("totalAmount", t("min", { min: "100.000" }));
       }
-      if (value.pricing === "PER_PERSON") {
+      if (value.priceMode === "PER_PAX") {
         if (!(value.adultPrice && value.adultPrice >= 10_000)) issue("adultPrice", t("min", { min: "10.000" }));
         if (hasChildren && value.childPrice === undefined) issue("childPrice", t("required"));
       }
@@ -117,3 +120,6 @@ export function createQuoteSchema(t: ValidationT, today: string, hasChildren: bo
     });
 }
 export type QuoteInput = z.infer<ReturnType<typeof createQuoteSchema>>;
+
+export const createDepositSchema = (t: ValidationT) => z.object({ depositAmount: rules.int(t, 1, 100_000_000_000) });
+export type DepositInput = z.infer<ReturnType<typeof createDepositSchema>>;

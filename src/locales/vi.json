@@ -1896,12 +1896,10 @@
     "deposited": "Đã ghi nhận tiền cọc {amount}.",
     "makeGroup": "Tạo đoàn riêng",
     "groupMade": "Đã tạo đoàn {code}.",
-    "openGroup": "Mở đoàn",
     "markLost": "Đánh dấu không thành",
     "lostTitle": "Yêu cầu {code} không thành?",
     "lostHint": "Yêu cầu chuyển sang “Đã xong”, không nhắc nữa.",
     "lost": "Đã đóng yêu cầu {code}.",
-    "lostAt": "Không thành · {time}",
     "reason": "Lý do",
     "reasonRequired": "Chọn một lý do.",
     "lostReason": {
@@ -1931,9 +1929,15 @@
     "pickup": "Nơi đón",
     "contact": "Liên hệ",
     "organization": "Đơn vị",
-    "needsVat": "{name} · cần hoá đơn VAT",
     "note": "Yêu cầu thêm",
-    "caption": "Yêu cầu báo giá"
+    "caption": "Yêu cầu báo giá",
+    "depositTitle": "Ghi nhận tiền cọc",
+    "depositHint": "Nhập đúng số tiền đã nhận. Yêu cầu đã nhận cọc không đánh dấu không thành được nữa.",
+    "depositAmount": "Số tiền đã nhận (đ)",
+    "lostNote": "Yêu cầu này đã đánh dấu không thành.",
+    "openGroups": "Mở danh sách sự kiện",
+    "vat": "Hoá đơn VAT",
+    "vatNeeded": "Khách cần hoá đơn VAT"
   },
   "tourList": {
     "title": "Quản lý Tour",

@@ -8,7 +8,7 @@ import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 import { ApiError, isApiError } from "./api-error";
 import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
-import type { Booking, TravelEvent } from "./contract";
+import type { Booking, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
 import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
 
@@ -79,6 +79,13 @@ async function assertOwnEvent(identity: BackendIdentity, eventId: string, header
   if (!ids.has(eventId)) throw notFound();
 }
 
+/** The backend answers any quote request by its id, so other companies' requests are hidden here. */
+async function assertOwnQuote(identity: BackendIdentity, quoteId: string, headers: Record<string, string>) {
+  if (!/^\d{1,18}$/.test(quoteId) || !identity.companyId) throw notFound();
+  const quote = await backendRequest<QuoteRequest>({ method: "GET", path: `quote-requests/${quoteId}`, headers });
+  if (quote.companyId !== identity.companyId) throw notFound();
+}
+
 async function findOwnBooking(
   identity: BackendIdentity,
   code: string,
@@ -147,6 +154,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   for (const name of ["actorUserId", "ownerUserId", "companyId", "userId"]) query.delete(name);
   if (rule.actorQuery) query.set(rule.actorQuery, String(identity.userId));
   if (params.event) await assertOwnEvent(identity, params.event, headers);
+  if (params.quote) await assertOwnQuote(identity, params.quote, headers);
 
   if (rule.scope === "booking") {
     const booking = await findOwnBooking(

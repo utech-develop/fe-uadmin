@@ -1,10 +1,11 @@
 /**
  * Endpoints the 21/12/2026 prototype needs and the real backend does not have
- * yet: the company's own tours, its bookings, private tour quotes, and turning
- * a departure or a quote into a group (event). They are proposals, listed in
- * docs/api/backend-contract.md, and exist only in this stand-in.
+ * yet: the company's own tours, its bookings, and turning a departure into a
+ * group (event). They are proposals, listed in docs/api/backend-contract.md,
+ * and exist only in this stand-in. Private tour quotes, further down, follow
+ * the real service.
  */
-import { fail, find, need, newId, now, oneOf, pick } from "./http.mjs";
+import { fail, find, need, newId, now, pick } from "./http.mjs";
 
 const DAY = 86_400_000;
 const ZONE = 7 * 3_600_000;
@@ -18,6 +19,8 @@ const CANCEL_POLICY = [
   "Đổi ngày đi miễn phí một lần nếu báo trước 5 ngày.",
 ].join("\n");
 const CLOSED = ["CANCELLED", "EXPIRED"];
+/** Kept by the backend but not in its answer. */
+const HIDDEN = ["versions", "eventId", "acceptedAt", "depositedAt", "lostAt", "lostReason"];
 
 function random(seed) {
   let state = seed;
@@ -262,13 +265,23 @@ export function extendSeed(db) {
 
   // Private tour quote requests.
   const quote = (data) => ({
-    ...{ id: newId(), companyId: 1, contactEmail: null, children: 0, flexDays: 0, needsVat: false, note: null },
-    ...{ acceptedAt: null, depositedAt: null, doneAt: null, lostAt: null, lostReason: null, eventId: null },
+    ...{ id: newId(), companyId: 1, contactEmail: null, children: 0, flexDays: 0, needVat: false, note: null },
+    eventId: null,
     versions: [],
     ...data,
   });
-  const version = (no, sentAt, pricing, adultPrice, childPrice, totalAmount, validUntil, departDate, note) => ({
-    ...{ no, sentAt, pricing, adultPrice, childPrice, totalAmount, validUntil, departDate, note },
+  const version = (
+    _no,
+    sentAt,
+    priceMode,
+    adultPrice,
+    childPrice,
+    totalAmount,
+    validUntil,
+    departDate,
+    adjustments,
+  ) => ({
+    ...{ id: newId(), sentAt, priceMode, adultPrice, childPrice, totalAmount, validUntil, departDate, adjustments },
     depositPercent: 30,
   });
   db.quotes = [
@@ -276,11 +289,11 @@ export function extendSeed(db) {
       ...{
         code: "YC-2611",
         tourId: teamBuilding.id,
-        organization: "Công ty CP Phần mềm Lạc Việt",
+        groupName: "Công ty CP Phần mềm Lạc Việt",
         contactName: "Nguyễn Thu Hà",
       },
-      ...{ contactPhone: "0912334556", contactEmail: "ha.nt@example.com", adults: 42, preferredDate: localDate(49) },
-      ...{ flexDays: 7, pickup: "Toà Keangnam, Phạm Hùng, Nam Từ Liêm", budgetPerPerson: 2_800_000, needsVat: true },
+      ...{ contactPhone: "0912334556", contactEmail: "ha.nt@example.com", adults: 42, desiredDate: localDate(49) },
+      ...{ flexDays: 7, pickup: "Toà Keangnam, Phạm Hùng, Nam Từ Liêm", budgetPerPax: 2_800_000, needVat: true },
       ...{ note: "Gala dinner cần MC và có trao giải cuối năm. 2 khách ăn chay. Xuất hoá đơn VAT cho công ty." },
       ...{ status: "NEW", createdAt: new Date(Date.now() - 3 * 3_600_000).toISOString() },
     }),
@@ -288,11 +301,11 @@ export function extendSeed(db) {
       ...{
         code: "YC-2609",
         tourId: ninhBinh.id,
-        organization: null,
+        groupName: null,
         contactName: "Trần Minh Quân",
         contactPhone: "0904118220",
       },
-      ...{ adults: 12, children: 4, preferredDate: localDate(36), pickup: "Phố cổ Hà Nội", budgetPerPerson: 1_100_000 },
+      ...{ adults: 12, children: 4, desiredDate: localDate(36), pickup: "Phố cổ Hà Nội", budgetPerPax: 1_100_000 },
       ...{ note: "Đi cả đại gia đình, có 2 cụ ngoài 75 tuổi. Cần xe đời mới, lịch trình đi chậm." },
       ...{ status: "NEW", createdAt: at(-1, "21:40") },
     }),
@@ -300,18 +313,18 @@ export function extendSeed(db) {
       ...{
         code: "YC-2604",
         tourId: sapa.id,
-        organization: "Hội cựu học sinh K45 Chu Văn An",
+        groupName: "Hội cựu học sinh K45 Chu Văn An",
         contactName: "Lê Hoàng Nam",
       },
-      ...{ contactPhone: "0988765120", contactEmail: "namlh@example.com", adults: 24, preferredDate: localDate(55) },
-      ...{ flexDays: 3, pickup: "Trường THPT Chu Văn An, Thuỵ Khuê", budgetPerPerson: 4_000_000 },
+      ...{ contactPhone: "0988765120", contactEmail: "namlh@example.com", adults: 24, desiredDate: localDate(55) },
+      ...{ flexDays: 3, pickup: "Trường THPT Chu Văn An, Thuỵ Khuê", budgetPerPax: 4_000_000 },
       ...{ note: "Muốn khách sạn gần trung tâm, có phòng họp nhỏ cho buổi gặp mặt tối ngày 1." },
       ...{ status: "QUOTED", createdAt: at(-4, "14:20") },
       versions: [
         version(
           1,
           at(-3, "09:30"),
-          "PER_PERSON",
+          "PER_PAX",
           4_350_000,
           0,
           0,
@@ -322,7 +335,7 @@ export function extendSeed(db) {
         version(
           2,
           at(-2, "16:05"),
-          "PER_PERSON",
+          "PER_PAX",
           3_990_000,
           0,
           0,
@@ -336,11 +349,11 @@ export function extendSeed(db) {
       ...{
         code: "YC-2598",
         tourId: teamBuilding.id,
-        organization: "Công ty TNHH Dược Hoà Bình",
+        groupName: "Công ty TNHH Dược Hoà Bình",
         contactName: "Phạm Thị Lan",
       },
-      ...{ contactPhone: "0913552908", contactEmail: "lan.pt@example.com", adults: 60, preferredDate: localDate(21) },
-      ...{ pickup: "KCN Thăng Long, Đông Anh", budgetPerPerson: 2_600_000 },
+      ...{ contactPhone: "0913552908", contactEmail: "lan.pt@example.com", adults: 60, desiredDate: localDate(21) },
+      ...{ pickup: "KCN Thăng Long, Đông Anh", budgetPerPax: 2_600_000 },
       ...{ note: "Tiệc tất niên kết hợp team building. Cần thêm 1 xe 16 chỗ cho ban giám đốc." },
       ...{ status: "ACCEPTED", createdAt: at(-9, "10:10"), acceptedAt: at(-6, "15:30") },
       versions: [
@@ -358,9 +371,9 @@ export function extendSeed(db) {
       ],
     }),
     quote({
-      ...{ code: "YC-2590", tourId: sapa.id, organization: "CLB Hà Nội Trekking", contactName: "Đỗ Văn Thắng" },
-      ...{ contactPhone: "0977304615", adults: 14, preferredDate: localDate(14), pickup: "Nhà văn hoá Cầu Giấy" },
-      ...{ budgetPerPerson: 3_800_000, note: "Đoàn muốn leo Fansipan bằng đường Trạm Tôn thay vì đi cáp treo." },
+      ...{ code: "YC-2590", tourId: sapa.id, groupName: "CLB Hà Nội Trekking", contactName: "Đỗ Văn Thắng" },
+      ...{ contactPhone: "0977304615", adults: 14, desiredDate: localDate(14), pickup: "Nhà văn hoá Cầu Giấy" },
+      ...{ budgetPerPax: 3_800_000, note: "Đoàn muốn leo Fansipan bằng đường Trạm Tôn thay vì đi cáp treo." },
       ...{
         status: "DEPOSITED",
         createdAt: at(-13, "19:45"),
@@ -371,7 +384,7 @@ export function extendSeed(db) {
         version(
           1,
           at(-12, "10:20"),
-          "PER_PERSON",
+          "PER_PAX",
           3_850_000,
           0,
           0,
@@ -385,16 +398,16 @@ export function extendSeed(db) {
       ...{
         code: "YC-2581",
         tourId: ninhBinh.id,
-        organization: "Trường Tiểu học Nam Trung Yên",
+        groupName: "Trường Tiểu học Nam Trung Yên",
         contactName: "Vũ Thị Mai",
       },
       ...{
         contactPhone: "0936021774",
         adults: 38,
-        preferredDate: localDate(8),
+        desiredDate: localDate(8),
         pickup: "Trường Tiểu học Nam Trung Yên",
       },
-      ...{ budgetPerPerson: 900_000, needsVat: true, note: "Đoàn giáo viên, cần xuất hoá đơn cho trường." },
+      ...{ budgetPerPax: 900_000, needVat: true, note: "Đoàn giáo viên, cần xuất hoá đơn cho trường." },
       ...{
         status: "DEPOSITED",
         createdAt: at(-19, "09:00"),
@@ -405,7 +418,7 @@ export function extendSeed(db) {
         version(
           1,
           at(-19, "16:30"),
-          "PER_PERSON",
+          "PER_PAX",
           950_000,
           0,
           0,
@@ -419,17 +432,17 @@ export function extendSeed(db) {
       ...{
         code: "YC-2575",
         tourId: sapa.id,
-        organization: null,
+        groupName: null,
         contactName: "Hoàng Đức Anh",
         contactPhone: "0965880431",
       },
       ...{
         adults: 8,
         children: 2,
-        preferredDate: localDate(29),
+        desiredDate: localDate(29),
         flexDays: 2,
         pickup: "Long Biên",
-        budgetPerPerson: 3_000_000,
+        budgetPerPax: 3_000_000,
       },
       ...{
         status: "LOST",
@@ -441,7 +454,7 @@ export function extendSeed(db) {
         version(
           1,
           at(-23, "09:15"),
-          "PER_PERSON",
+          "PER_PAX",
           3_690_000,
           2_900_000,
           0,
@@ -454,7 +467,6 @@ export function extendSeed(db) {
   ];
   const done = db.quotes.find((item) => item.code === "YC-2581");
   groupFromQuote(db, done);
-  done.doneAt = at(-1, "17:10");
 }
 
 /** Seats held = guests of every booking that is still alive. */
@@ -506,8 +518,8 @@ function groupFromDeparture(db, departure) {
 function groupFromQuote(db, quote) {
   const tour = find(db.tours, quote.tourId, "Tour");
   const latest = quote.versions.at(-1);
-  const date = latest?.departDate ?? quote.preferredDate;
-  const who = quote.organization ?? `Nhóm ${quote.contactName}`;
+  const date = latest?.departDate ?? quote.desiredDate;
+  const who = quote.groupName ?? `Nhóm ${quote.contactName}`;
   const event = createGroup(db, tour, {
     ...{
       code: `${tour.code ?? `T${tour.id}`}-R${date.slice(8, 10)}${date.slice(5, 7)}`,
@@ -515,12 +527,11 @@ function groupFromQuote(db, quote) {
     },
     ...{ date, meetingPoint: quote.pickup, contactName: quote.contactName },
   });
-  Object.assign(quote, { status: "DONE", doneAt: now(), eventId: event.id });
+  Object.assign(quote, { status: "DONE", eventId: event.id });
   return event;
 }
 
 export function workspaceRoutes(db) {
-  const eventCode = (id) => db.events.find((row) => row.id === id)?.code ?? null;
   const own = (rows, company) => rows.filter((row) => row.companyId === Number(company));
   const ownTour = (id, company) => {
     const tour = find(db.tours, id, "Tour");
@@ -552,19 +563,21 @@ export function workspaceRoutes(db) {
       ...{ tourSlug: tour?.slug ?? null, eventCode: booking.status === "TICKETED" ? (event?.code ?? null) : null },
     };
   };
-  const quoteView = (quote) => {
-    const tour = db.tours.find((row) => row.id === quote.tourId);
-    return {
-      ...quote,
-      ...{ tourTitle: tour?.title ?? null, tourCode: tour?.code ?? null, tourSlug: tour?.slug ?? null },
-      eventCode: quote.eventId ? eventCode(quote.eventId) : null,
-    };
-  };
-  const ownQuote = (id, company) => {
-    const quote = find(db.quotes, id, "Quote request");
-    if (quote.companyId !== Number(company)) fail(404, "Quote request not found");
-    return quote;
-  };
+  const quote = (id) => find(db.quotes, id, "Quote request");
+  const quoteView = (row) => Object.fromEntries(Object.entries(row).filter(([name]) => !HIDDEN.includes(name)));
+  const quotationViews = (row) =>
+    row.versions.map((version, index) => {
+      const isLast = index === row.versions.length - 1;
+      const isAccepted = ["ACCEPTED", "DEPOSITED", "DONE"].includes(row.status);
+      return {
+        ...{ ...version, requestId: row.id, versionNo: index + 1, sentBy: 2 },
+        totalAmount:
+          version.priceMode === "TOTAL"
+            ? version.totalAmount
+            : row.adults * version.adultPrice + row.children * (version.childPrice ?? 0),
+        status: !isLast ? "SUPERSEDED" : isAccepted ? "ACCEPTED" : "SENT",
+      };
+    });
 
   return {
     "GET tours/companies/:company": ({ company }) => own(db.tours, company).map(companyTour),
@@ -614,48 +627,63 @@ export function workspaceRoutes(db) {
       return companyBooking(booking);
     },
 
-    "GET quotes/companies/:company": ({ company }) => own(db.quotes, company).map(quoteView),
-    "POST quotes/companies/:company/:id/versions": ({ company, id, body }) => {
-      const quote = ownQuote(id, company);
-      if (["DONE", "LOST"].includes(quote.status)) fail(422, "Quote request is closed");
-      need(body, "pricing", "departDate", "validUntil", "depositPercent");
-      oneOf(body.pricing, ["PER_PERSON", "TOTAL"], "pricing");
-      if (body.validUntil > body.departDate) fail(422, "Quote must expire before the departure");
-      quote.versions.push({
-        no: quote.versions.length + 1,
-        sentAt: now(),
+    // Private tour quotes, with the rules and names of the real service.
+    "GET companies/:company/quote-requests": ({ company, query }) =>
+      own(db.quotes, company)
+        .filter((row) => !query.get("tourId") || row.tourId === Number(query.get("tourId")))
+        .filter((row) => !query.get("status") || row.status === query.get("status").toUpperCase())
+        .map(quoteView),
+    "GET quote-requests/:id": ({ id }) => quoteView(quote(id)),
+    "GET quote-requests/:id/quotations": ({ id }) => quotationViews(quote(id)),
+    "POST quote-requests/:id/quotations": ({ id, body }) => {
+      const row = quote(id);
+      need(body, "priceMode", "totalAmount", "departDate", "validUntil", "actorUserId");
+      if (
+        !["PER_PAX", "TOTAL"].includes(body.priceMode) ||
+        (body.priceMode === "PER_PAX" && body.adultPrice == null) ||
+        body.validUntil > body.departDate
+      ) {
+        fail(422, "Thông tin báo giá không hợp lệ.");
+      }
+      if (!["NEW", "QUOTED"].includes(row.status)) fail(422, "Yêu cầu này không thể gửi báo giá mới.");
+      row.versions.push({
+        ...{ id: newId(), sentAt: now(), depositPercent: body.depositPercent ?? 0 },
         ...pick(
           body,
-          "pricing",
+          "priceMode",
           "adultPrice",
           "childPrice",
           "totalAmount",
           "validUntil",
           "departDate",
-          "depositPercent",
-          "note",
+          "adjustments",
         ),
       });
-      quote.status = "QUOTED";
-      return quoteView(quote);
+      row.status = "QUOTED";
+      return quotationViews(row).at(-1);
     },
-    "PATCH quotes/companies/:company/:id/status": ({ company, id, body }) => {
-      const quote = ownQuote(id, company);
-      oneOf(body.status, ["ACCEPTED", "DEPOSITED", "LOST"], "quote status");
-      const from = { ACCEPTED: ["QUOTED"], DEPOSITED: ["ACCEPTED"], LOST: ["NEW", "QUOTED", "ACCEPTED", "DEPOSITED"] };
-      if (!from[body.status].includes(quote.status)) fail(422, "Quote status cannot change this way");
-      if (body.status === "LOST") need(body, "reason");
-      quote.status = body.status;
-      if (body.status === "ACCEPTED") quote.acceptedAt = now();
-      if (body.status === "DEPOSITED") quote.depositedAt = now();
-      if (body.status === "LOST") Object.assign(quote, { lostAt: now(), lostReason: body.reason });
-      return quoteView(quote);
+    "POST quote-requests/:id/status": ({ id, query }) => {
+      const row = quote(id);
+      const [status, reason, deposit] = ["status", "reason", "depositAmount"].map((name) => query.get(name));
+      const from = {
+        ...{ ACCEPTED: ["QUOTED"], DEPOSITED: ["ACCEPTED"], DONE: ["DEPOSITED"] },
+        LOST: ["NEW", "QUOTED", "ACCEPTED"],
+      };
+      if (!from[status]) fail(422, "Trạng thái yêu cầu báo giá không hợp lệ.");
+      if (status === "LOST" && !reason) fail(422, "Cần nhập lý do không thành.");
+      if (status === "DEPOSITED" && !(deposit !== null && Number(deposit) >= 0)) {
+        fail(422, "Nhập số tiền cọc đã nhận.");
+      }
+      if (!from[status].includes(row.status)) {
+        fail(422, `Không thể chuyển trạng thái yêu cầu báo giá từ ${row.status} sang ${status}.`);
+      }
+      row.status = status;
+      return quoteView(row);
     },
-    "POST quotes/companies/:company/:id/event": ({ company, id }) => {
-      const quote = ownQuote(id, company);
-      if (quote.status !== "DEPOSITED") fail(422, "Deposit is not received yet");
-      groupFromQuote(db, quote);
-      return quoteView(quote);
+    "POST quote-requests/:id/event": ({ id }) => {
+      const row = quote(id);
+      if (row.status !== "DEPOSITED") fail(422, "Chỉ tạo đoàn sau khi đã ghi nhận tiền cọc.");
+      return groupFromQuote(db, row);
     },
   };
 }

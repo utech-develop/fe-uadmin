@@ -6,12 +6,14 @@ import type {
   CompanyTour,
   CompanyTourDetail,
   Destination,
-  QuoteRequest,
   GuideArticle,
+  Quotation,
+  QuoteRequest,
   TourDeparture,
   TourDetail,
   TourSummary,
   TravelCategory,
+  TravelEvent,
 } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
 
@@ -23,7 +25,7 @@ import {
   type LookupInput,
   type TourInput,
 } from "../types/tours";
-import type { QuoteInput, QuoteOutcome } from "../types/sales";
+import { inputTotal, type QuoteInput, type QuoteStatusChange } from "../types/sales";
 
 const orNull = (value: string) => value || null;
 const idOrNull = (value: string) => (value ? Number(value) : null);
@@ -179,20 +181,28 @@ export const toursApi = {
       `bookings/${encodeURIComponent(booking.code)}/ticket?phone=${encodeURIComponent(booking.contactPhone ?? "")}`,
     ),
 
-  sendQuote: (quoteId: number, input: QuoteInput) =>
-    api.post<QuoteRequest>(`quotes/companies/me/${quoteId}/versions`, {
-      pricing: input.pricing,
-      adultPrice: input.pricing === "PER_PERSON" ? (input.adultPrice ?? null) : null,
-      childPrice: input.pricing === "PER_PERSON" ? (input.childPrice ?? null) : null,
-      totalAmount: input.pricing === "TOTAL" ? (input.totalAmount ?? null) : null,
+  /** Every version sent for one request, oldest first. */
+  quotations: (quoteId: number) => api.get<Quotation[]>(`quote-requests/${quoteId}/quotations`),
+  sendQuote: (quote: QuoteRequest, input: QuoteInput) => {
+    const isPerPax = input.priceMode === "PER_PAX";
+    return api.post<Quotation>(`quote-requests/${quote.id}/quotations`, {
+      priceMode: input.priceMode,
+      adultPrice: isPerPax ? (input.adultPrice ?? null) : null,
+      childPrice: isPerPax ? (input.childPrice ?? null) : null,
+      totalAmount: inputTotal(quote, input),
       departDate: input.departDate,
       validUntil: input.validUntil,
       depositPercent: input.depositPercent,
-      note: orNull(input.note.trim()),
-    }),
-  setQuoteStatus: (quoteId: number, outcome: QuoteOutcome, reason = "") =>
-    api.patch<QuoteRequest>(`quotes/companies/me/${quoteId}/status`, { status: outcome, reason: orNull(reason) }),
-  quoteGroup: (quoteId: number) => api.post<QuoteRequest>(`quotes/companies/me/${quoteId}/event`),
+      adjustments: orNull(input.adjustments.trim()),
+    });
+  },
+  setQuoteStatus: (quoteId: number, { status, reason, depositAmount }: QuoteStatusChange) => {
+    const query = new URLSearchParams({ status });
+    if (reason) query.set("reason", reason);
+    if (depositAmount !== undefined) query.set("depositAmount", String(depositAmount));
+    return api.post<QuoteRequest>(`quote-requests/${quoteId}/status?${query}`);
+  },
+  quoteGroup: (quoteId: number) => api.post<TravelEvent>(`quote-requests/${quoteId}/event`),
 
   guides: () => api.get<GuideArticle[]>("guides"),
   guide: (slug: string) => api.get<GuideArticle>(`guides/${encodeURIComponent(slug)}`),

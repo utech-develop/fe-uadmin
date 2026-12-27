@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { QuoteRequest } from "@/shared/api/contract";
 import { paginate } from "@/shared/api/paginate";
-import { useQuotesQuery } from "@/shared/data/tours";
+import { useCompanyToursQuery, useQuotesQuery } from "@/shared/data/tours";
 import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useKeywordFilter } from "@/shared/hooks/use-keyword-filter";
 import { useListUrlState } from "@/shared/hooks/use-list-url-state";
@@ -18,14 +18,13 @@ import { TextLink } from "@/shared/ui/text-link";
 import { Toolbar } from "@/shared/ui/toolbar";
 import { formatCurrency, formatDate, maskPhone, matchesText, todayIso } from "@/shared/utils/format";
 
+import { useLatestQuotations } from "../api/queries";
 import {
   hoursSince,
   inQuoteView,
-  lastVersion,
   QUOTE_FILTER_DEFAULTS,
   QUOTE_VIEWS,
   quoteGuests,
-  quoteTotal,
   type QuoteView,
 } from "../types/sales";
 
@@ -40,6 +39,7 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
   const today = todayIso();
   const errorMessage = useApiErrorMessage();
   const query = useQuotesQuery();
+  const tours = useCompanyToursQuery();
   const { params, setPage, setSize, setFilters, resetFilters } = useListUrlState({
     filterDefaults: QUOTE_FILTER_DEFAULTS,
     sortableFields: SORT_FIELDS,
@@ -53,7 +53,7 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
   const rows = all
     .filter((quote) => inQuoteView(quote, view))
     .filter((quote) =>
-      matchesText(keyword, quote.code, quote.organization, quote.contactName, quote.contactPhone.replace(/\s/g, "")),
+      matchesText(keyword, quote.code, quote.groupName, quote.contactName, quote.contactPhone.replace(/\s/g, "")),
     )
     // New requests first, oldest waiting on top; the rest newest first.
     .sort((a, b) =>
@@ -62,16 +62,21 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
         : Number(b.status === "NEW") - Number(a.status === "NEW") || b.createdAt.localeCompare(a.createdAt),
     );
   const money = (value: number) => formatCurrency(value, locale);
+  const page = query.data ? paginate(rows, params.page, params.size) : undefined;
+  const latest = useLatestQuotations((page?.items ?? []).filter((row) => row.status !== "NEW").map((row) => row.id));
 
   const tourColumn: DataTableColumn<QuoteRequest> = {
     id: "tour",
     header: t("tour"),
-    cell: (quote) => (
-      <div className="max-w-52 min-w-36">
-        <p className="line-clamp-2">{quote.tourTitle}</p>
-        <p className="text-[13px] text-muted-foreground">{quote.tourCode}</p>
-      </div>
-    ),
+    cell: (quote) => {
+      const tour = tours.data?.find((item) => item.id === quote.tourId);
+      return (
+        <div className="max-w-52 min-w-36">
+          <p className="line-clamp-2">{tour?.title ?? "—"}</p>
+          <p className="text-[13px] text-muted-foreground">{tour?.code}</p>
+        </div>
+      );
+    },
   };
   const columns: DataTableColumn<QuoteRequest>[] = [
     {
@@ -80,7 +85,7 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
       cell: (quote) => (
         <div className="max-w-64 min-w-48">
           <TextLink href={`/quotes/${quote.id}`} className="line-clamp-2">
-            {quote.organization ?? t("groupOf", { name: quote.contactName })}
+            {quote.groupName ?? t("groupOf", { name: quote.contactName })}
           </TextLink>
           <p className="truncate text-[13px] text-muted-foreground tabular-nums">
             {quote.code} · {quote.contactName} · {maskPhone(quote.contactPhone)}
@@ -94,10 +99,10 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
       header: t("departDate"),
       className: "whitespace-nowrap tabular-nums",
       cell: (quote) => {
-        const version = lastVersion(quote);
+        const version = latest.get(quote.id);
         return (
           <>
-            {formatDate(version?.departDate ?? quote.preferredDate)}
+            {formatDate(version?.departDate ?? quote.desiredDate)}
             {!version && quote.flexDays ? (
               <span className="block text-[13px] text-muted-foreground">± {t("days", { count: quote.flexDays })}</span>
             ) : null}
@@ -115,23 +120,23 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
       id: "budget",
       header: t("budget"),
       className: "text-right whitespace-nowrap tabular-nums",
-      cell: (quote) => (quote.budgetPerPerson ? money(quote.budgetPerPerson) : "—"),
+      cell: (quote) => (quote.budgetPerPax ? money(quote.budgetPerPax) : "—"),
     },
     {
       id: "quote",
       header: t("quote"),
       className: "text-right whitespace-nowrap tabular-nums",
       cell: (quote) => {
-        const version = lastVersion(quote);
+        const version = latest.get(quote.id);
         if (!version) return <span className="text-muted-foreground">—</span>;
         const isOver = quote.status === "QUOTED" && version.validUntil < today;
         return (
           <>
-            <span className="font-medium">{money(quoteTotal(quote, version))}</span>
+            <span className="font-medium">{money(version.totalAmount)}</span>
             <span className={isOver ? "block text-[13px] text-destructive" : "block text-[13px] text-muted-foreground"}>
               {isOver
                 ? t("expiredOn", { date: formatDate(version.validUntil) })
-                : t("versionNo", { no: version.no, count: quoteGuests(quote) })}
+                : t("versionNo", { no: version.versionNo, count: quoteGuests(quote) })}
             </span>
           </>
         );
@@ -187,7 +192,7 @@ export function QuoteTable({ tourId }: { tourId?: number }) {
       <DataTable
         caption={t("caption")}
         columns={columns}
-        data={query.data ? paginate(rows, params.page, params.size) : undefined}
+        data={page}
         getRowId={(quote) => String(quote.id)}
         rowHref={(quote) => `/quotes/${quote.id}`}
         onPageChange={setPage}
