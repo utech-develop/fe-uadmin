@@ -1,21 +1,22 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpIcon, ImagePlusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { useDestinationsQuery, useTourCategoriesQuery } from "@/shared/data/tours";
 import { Button } from "@/shared/ui/button";
 import { CoverImage } from "@/shared/ui/cover-image";
-import { EmptyState } from "@/shared/ui/feedback/states";
 import { FieldGroup, FieldTitle } from "@/shared/ui/field";
+import { FileDropzone } from "@/shared/ui/file-dropzone";
 import { NumberField, SearchSelectField, TextareaField, TextField } from "@/shared/ui/form/form-fields";
 import { Chip, ChipGroup } from "@/shared/ui/chip";
 import { OptionCards, PickCards } from "@/shared/ui/option-card";
 import { Panel, PanelBody, PanelHeader } from "@/shared/ui/panel";
 import { slugify } from "@/shared/utils/format";
 
-import { MAX_TOUR_DAYS, type TourInput } from "../types/tours";
+import { useUploadTourImage } from "../api/queries";
+import { MAX_IMAGE_MB, MAX_TOUR_DAYS, type TourInput } from "../types/tours";
 
 export function TourInfoStep() {
   const t = useTranslations("tours");
@@ -33,7 +34,7 @@ export function TourInfoStep() {
             name="title"
             label={t("name")}
             placeholder={t("namePlaceholder")}
-            maxLength={250}
+            maxLength={120}
             required
             // The link follows the name until somebody edits it.
             onInput={(event) => {
@@ -59,6 +60,7 @@ export function TourInfoStep() {
               label={t("category")}
               placeholder={t("choose")}
               options={(categories.data ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
+              required
             />
             <TextField
               control={control}
@@ -86,13 +88,21 @@ export function TourInfoStep() {
           </div>
           <TextField
             control={control}
+            name="code"
+            label={t("code")}
+            description={t("codeHint")}
+            maxLength={20}
+            autoComplete="off"
+          />
+          <TextField
+            control={control}
             name="transport"
             label={t("transport")}
             placeholder={t("transportPlaceholder")}
             maxLength={200}
           />
           <TextareaField control={control} name="description" label={t("description")} rows={5} maxLength={10_000} />
-          <TextField control={control} name="pickup" label={t("pickup")} maxLength={200} />
+          <TextField control={control} name="pickup" label={t("pickup")} maxLength={300} />
           <TextareaField control={control} name="summary" label={t("summaryShort")} rows={2} maxLength={200} />
         </FieldGroup>
       </PanelBody>
@@ -222,7 +232,7 @@ function Selling() {
         />
         {mode !== "JOIN" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField control={control} name="minGroupSize" label={t("minGuests")} min={2} required />
+            <NumberField control={control} name="minGroupSize" label={t("minGuests")} min={2} max={500} required />
             <NumberField control={control} name="referencePrice" label={t("refPrice")} min={0} />
           </div>
         )}
@@ -274,6 +284,14 @@ export function TourContentStep() {
   const { fields, append, remove, move } = useFieldArray({ control, name: "images" });
   const [primary, images] = useWatch({ control, name: ["primaryDestinationId", "images"] });
   const options = (destinations.data ?? []).map((item) => ({ value: String(item.id), label: item.name }));
+  const upload = useUploadTourImage();
+  /** One at a time, so a file that fails does not take the others with it. */
+  const addImages = async (files: File[]) => {
+    for (const file of files) {
+      const image = await upload.run(file).catch(() => null);
+      if (image) append(image, { shouldFocus: false });
+    }
+  };
   return (
     <>
       <Panel id="destination" className="scroll-mt-20">
@@ -311,38 +329,17 @@ export function TourContentStep() {
       </Panel>
       <Selling />
       <Panel id="images" className="scroll-mt-20">
-        <PanelHeader
-          title={t("images")}
-          description={t("imagesHint")}
-          count={fields.length}
-          actions={
-            fields.length ? (
-              <Button variant="outline" size="sm" onClick={() => append({ url: "", alt: "" })}>
-                <ImagePlusIcon aria-hidden="true" />
-                {t("addImage")}
-              </Button>
-            ) : undefined
-          }
-        />
+        <PanelHeader title={t("images")} description={t("imagesHint")} count={fields.length} />
         {fields.length ? (
           <ul className="divide-y">
             {fields.map((field, index) => (
               <li key={field.id} className="flex flex-wrap items-start gap-4 px-4.5 py-4">
                 <CoverImage src={images[index]?.url} alt="" className="h-20 w-30" />
-                <div className="grid min-w-0 flex-1 basis-80 gap-3 sm:grid-cols-2">
-                  <TextField
-                    control={control}
-                    name={`images.${index}.url`}
-                    label={index === 0 ? t("imageUrlCover") : t("imageUrl")}
-                    placeholder="https://"
-                    inputMode="url"
-                    maxLength={500}
-                    required
-                  />
+                <div className="min-w-0 flex-1 basis-80">
                   <TextField
                     control={control}
                     name={`images.${index}.alt`}
-                    label={t("imageAlt")}
+                    label={index === 0 ? t("imageAltCover") : t("imageAlt")}
                     placeholder={t("imageAltPlaceholder")}
                     maxLength={250}
                   />
@@ -378,18 +375,18 @@ export function TourContentStep() {
               </li>
             ))}
           </ul>
-        ) : (
-          <EmptyState
-            title={t("noImages")}
-            description={t("noImagesHint")}
-            action={
-              <Button variant="outline" onClick={() => append({ url: "", alt: "" })}>
-                <ImagePlusIcon aria-hidden="true" />
-                {t("addImage")}
-              </Button>
-            }
+        ) : null}
+        <div className={fields.length ? "border-t px-4.5 py-4" : "px-4.5 py-4"}>
+          <FileDropzone
+            title={upload.isPending ? t("uploadingImages") : t("addImage")}
+            description={t("imagesLimit", { max: MAX_IMAGE_MB })}
+            accept="image/jpeg,image/png"
+            maxSizeMb={MAX_IMAGE_MB}
+            multiple
+            disabled={upload.isPending}
+            onFiles={(files) => void addImages(files)}
           />
-        )}
+        </div>
       </Panel>
       <TourDaysStep />
       <Panel id="included" className="scroll-mt-20">
@@ -420,6 +417,7 @@ export function TourContentStep() {
             placeholder={t("cancelPolicyPlaceholder")}
             rows={3}
             maxLength={4000}
+            required
           />
         </PanelBody>
       </Panel>

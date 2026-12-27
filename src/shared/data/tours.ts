@@ -118,12 +118,23 @@ const isMissing = (error: unknown) => error instanceof ApiError && error.isNotFo
 export const toCompanyTour = (tour: TourSummary): CompanyTour => ({
   ...tour,
   ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
-  ...{ transport: null, reviewNote: null, updatedAt: null, destinationNames: [], imageCount: 0, coverImage: null },
+  ...{ transport: null, updatedAt: null, destinationNames: [], imageCount: 0, coverImage: null },
 });
+
+/** File id in a photo's address, whether the backend's or this app's; null for a link to another site. */
+export const tourImageId = (url: string | null | undefined) =>
+  Number(/\/tour-images\/(\d+)$/.exec(url ?? "")?.[1]) || null;
+
+/** The backend stores its own path for a photo. The browser reads it through this app instead. */
+export function tourImageSrc(url: string | null) {
+  const id = tourImageId(url);
+  return id ? api.fileUrl(`companies/me/tour-images/${id}`) : url;
+}
 
 async function readCompanyTours(): Promise<CompanyTour[]> {
   try {
-    return await api.get<CompanyTour[]>("tours/companies/me");
+    const rows = await api.get<CompanyTour[]>("tours/companies/me");
+    return rows.map((row) => ({ ...row, coverImage: tourImageSrc(row.coverImage) }));
   } catch (error) {
     if (!isMissing(error)) throw error;
     const [catalogue, company] = await Promise.all([readCatalogue(), api.get<Company>("companies/me")]);

@@ -1,5 +1,7 @@
 import type { CompanyTourDetail, TravelCategory } from "@/shared/api/contract";
 
+import { tourImageId } from "@/shared/data/tours";
+
 import { TOUR_DEFAULTS, type TourInput } from "../types/tours";
 
 export function toTourInput(detail: CompanyTourDetail, categories: TravelCategory[]): TourInput {
@@ -17,6 +19,7 @@ export function toTourInput(detail: CompanyTourDetail, categories: TravelCategor
     minGroupSize: tour.minGroupSize ?? 2,
     referencePrice: tour.referencePrice ?? undefined,
     slug: tour.slug,
+    code: tour.code ?? "",
     categoryId: String(categories.find((item) => item.name === tour.categoryName)?.id ?? ""),
     durationDays: Math.max(1, tour.durationDays ?? 0, detail.itinerary.length),
     durationNights: tour.durationNights ?? 0,
@@ -34,7 +37,11 @@ export function toTourInput(detail: CompanyTourDetail, categories: TravelCategor
     }),
     primaryDestinationId: primary ? String(primary.id) : "",
     otherDestinationIds: detail.destinations.filter((item) => !item.primary).map((item) => String(item.id)),
-    images: detail.images.map((image) => ({ url: image.url ?? "", alt: image.alt ?? "" })),
+    // Links to other sites cannot be kept: the backend only takes files uploaded to it.
+    images: detail.images.flatMap(({ url, alt }) => {
+      const fileId = tourImageId(url);
+      return fileId ? [{ fileId, url: url ?? "", alt: alt ?? "" }] : [];
+    }),
     included: items("INCLUDED"),
     excluded: items("EXCLUDED"),
   };

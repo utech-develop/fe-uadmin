@@ -6,6 +6,6 @@ export { TourDashboardPage } from "./pages/tour-dashboard-page";
 export { TourDetailPage } from "./pages/tour-detail-page";
 export { TourCreatePage, TourEditPage } from "./pages/tour-form-page";
 export { TourListPage } from "./pages/tour-list-page";
-export { TourReviewPage } from "./pages/tour-review-page";
+export { PublishedToursPage } from "./pages/published-tours-page";
 
 export { SalePage } from "./pages/sale-page";

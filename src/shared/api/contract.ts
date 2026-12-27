@@ -412,7 +412,6 @@ export type CompanyTour = TourSummary & {
   referencePrice: number | null;
   summary: string | null;
   transport: string | null;
-  reviewNote: string | null;
   updatedAt: string | null;
   destinationNames: string[];
   imageCount: number;
@@ -502,6 +501,16 @@ export type TourDestination = {
   slug: string;
   name: string;
   primary: boolean;
+};
+
+/** A file the backend stored. Its content is read from the endpoint it was sent to, by `id`. */
+export type StoredFile = {
+  id: number;
+  companyId: number;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  purpose: string;
 };
 
 export type TourImage = {

@@ -27,7 +27,7 @@ import { StatusBadge } from "@/shared/ui/status-badge";
 import { cn } from "@/shared/utils/cn";
 import { formatCurrency, formatDateTime, todayIso } from "@/shared/utils/format";
 
-import { useSetTourVisibility, useSubmitTour, useTourDetail } from "../api/queries";
+import { useSetTourStatus, useTourDetail } from "../api/queries";
 import { BookingTable } from "../components/booking-table";
 import { DeparturePanel } from "../components/departure-panel";
 import { QuoteTable } from "../components/quote-table";
@@ -58,7 +58,7 @@ function TourNotFound() {
 const services = (detail: CompanyTourDetail, kind: string) =>
   detail.inclusions.flatMap((item) => (item.kind === kind && item.content ? [item.content] : []));
 
-/** What the portal needs before a tour can be sent for review. */
+/** What the portal needs before a tour can be published. The backend does not check it. */
 function publishChecks(detail: CompanyTourDetail) {
   const days = detail.itinerary;
   return [
@@ -142,7 +142,7 @@ function InfoTab({ detail }: { detail: CompanyTourDetail }) {
   const locale = useLocale();
   const saleMode = useEnumLabel("saleMode");
   const { tour } = detail;
-  const isDraft = tour.status === "DRAFT" || tour.status === "REJECTED";
+  const isDraft = tour.status === "DRAFT";
   const destinations = detail.destinations.map((item) => item.name);
   const portalUrl = `${siteConfig.portalUrl}/tour/${tour.slug}`;
 
@@ -256,17 +256,15 @@ function InfoTab({ detail }: { detail: CompanyTourDetail }) {
 function TourActions({ detail }: { detail: CompanyTourDetail }) {
   const t = useTranslations("tours");
   const tCommon = useTranslations("common");
-  const submit = useSubmitTour();
-  const visibility = useSetTourVisibility();
+  const setStatus = useSetTourStatus();
   const company = useCompanyQuery();
   const { tour } = detail;
-  const canSubmit = tour.status === "DRAFT" || tour.status === "REJECTED";
   const isReady = publishChecks(detail).every((check) => check.ok) && isVerified(company.data?.verifyStatus);
   const portalUrl = `${siteConfig.portalUrl}/tour/${tour.slug}`;
-  const isReviewing = tour.status === "PENDING" || tour.status === "SUBMITTED";
   return (
     <Can permission="tour:manage">
-      {isReviewing ? null : (
+      {/* The backend refuses changes to a hidden tour. */}
+      {tour.status === "HIDDEN" ? null : (
         <Button asChild variant="outline">
           <Link href={`/tours/${tour.slug}/edit`}>
             <PencilIcon aria-hidden="true" />
@@ -286,7 +284,7 @@ function TourActions({ detail }: { detail: CompanyTourDetail }) {
             title={t("hideTitle")}
             description={t("hideHint")}
             confirmLabel={t("hide")}
-            onConfirm={() => visibility.run({ tourId: tour.id, hidden: true }, t("hidden", { name: tour.title }))}
+            onConfirm={() => setStatus.run({ detail, action: "hide" }, t("hidden", { name: tour.title }))}
           />
           <Button
             variant="outline"
@@ -299,29 +297,27 @@ function TourActions({ detail }: { detail: CompanyTourDetail }) {
       ) : null}
       {tour.status === "HIDDEN" ? (
         <Button
-          disabled={visibility.isPending}
+          disabled={setStatus.isPending}
           onClick={() =>
-            void visibility
-              .run({ tourId: tour.id, hidden: false }, t("shown", { name: tour.title }))
-              .catch(() => undefined)
+            void setStatus.run({ detail, action: "show" }, t("shown", { name: tour.title })).catch(() => undefined)
           }
         >
           <EyeIcon aria-hidden="true" />
           {t("show")}
         </Button>
       ) : null}
-      {canSubmit ? (
+      {tour.status === "DRAFT" ? (
         <ConfirmDialog
           trigger={
             <Button disabled={!isReady}>
               <SendIcon aria-hidden="true" />
-              {t("submitForReview")}
+              {t("publish")}
             </Button>
           }
-          title={t("submitTitle")}
-          description={t("submitHint")}
-          confirmLabel={t("submitForReview")}
-          onConfirm={() => submit.run(tour.id, t("submitted", { name: tour.title }))}
+          title={t("publishTitle")}
+          description={t("publishHint")}
+          confirmLabel={t("publish")}
+          onConfirm={() => setStatus.run({ detail, action: "publish" }, t("publishDone", { name: tour.title }))}
         />
       ) : null}
     </Can>
@@ -330,7 +326,6 @@ function TourActions({ detail }: { detail: CompanyTourDetail }) {
 
 function TourHeader({ detail }: { detail: CompanyTourDetail }) {
   const t = useTranslations("tours");
-  const tCommon = useTranslations("common");
   const locale = useLocale();
   const saleMode = useEnumLabel("saleMode");
   const company = useCompanyQuery();
@@ -340,8 +335,7 @@ function TourHeader({ detail }: { detail: CompanyTourDetail }) {
   const { tour } = detail;
   const base = `/tours/${tour.slug}`;
   const today = todayIso();
-  const isDraft = tour.status === "DRAFT" || tour.status === "REJECTED";
-  const isReviewing = tour.status === "PENDING" || tour.status === "SUBMITTED";
+  const isDraft = tour.status === "DRAFT";
   const destinations = detail.destinations.map((item) => item.name);
   const price = tour.priceFrom ?? tour.referencePrice;
   const meta = [
@@ -399,31 +393,6 @@ function TourHeader({ detail }: { detail: CompanyTourDetail }) {
             </Button>
           }
         />
-      ) : null}
-      {tour.status === "REJECTED" && tour.reviewNote ? (
-        <Callout tone="destructive" title={t("rejectedTitle")}>
-          {tour.reviewNote}
-        </Callout>
-      ) : null}
-      {isReviewing ? (
-        <Callout
-          tone="info"
-          title={t("pendingTitle")}
-          action={
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                void navigator.clipboard.writeText(String(tour.id)).then(() => toast.success(tCommon("copied")))
-              }
-            >
-              <CopyIcon aria-hidden="true" />
-              {t("copyId", { id: tour.id })}
-            </Button>
-          }
-        >
-          {t("pendingHint")}
-        </Callout>
       ) : null}
       {tour.status === "HIDDEN" ? <Callout tone="tint">{t("hiddenHint")}</Callout> : null}
       {tabs.length > 1 ? <LinkTabs label={t("tabsLabel")} tabs={tabs} /> : null}

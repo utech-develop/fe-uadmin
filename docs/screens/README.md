@@ -49,7 +49,7 @@ Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` �
 | [Chi tiết tour và lịch khởi hành](chi-tiet-tour.md) | `/tours/[slug]`                       | tour:read           | TRV-1.2-02          | Đã nối API                     |
 | [Đăng và sửa tour](dang-tour.md)                    | `/tours/new`, `/tours/[slug]/edit`    | tour:manage         | TRV-1.2-01          | Đã nối API                     |
 | [Giữ chỗ](dat-cho.md)                               | `/bookings`, `/tours/[slug]/bookings` | booking:manage      | TRV-1.3-04          | API đề xuất, tra cứu khi thiếu |
-| [Yêu cầu báo giá](bao-gia.md)                       | `/quotes`, `/quotes/[id]`             | booking:manage      | —                   | API đề xuất                    |
+| [Yêu cầu báo giá](bao-gia.md)                       | `/quotes`, `/quotes/[id]`             | booking:manage      | —                   | Đã nối API                     |
 
 ## Nhân sự
 
@@ -65,7 +65,7 @@ Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` �
 | Màn và đặc tả                                     | Route                    | Tác nhân hoặc quyền | Yêu cầu liên quan                              | Hiện trạng  |
 | ------------------------------------------------- | ------------------------ | ------------------- | ---------------------------------------------- | ----------- |
 | [Hồ sơ doanh nghiệp](ho-so-doanh-nghiep.md)       | `/organization/profile`  | organization:read   | ORG-3.1-01, ORG-3.1-02, ORG-3.1-04, LINK-07    | Đã nối API  |
-| [Xác minh doanh nghiệp](xac-minh-doanh-nghiep.md) | `/verification/[step]`   | organization:manage | ORG-3.1-02                                     | API đề xuất |
+| [Xác minh doanh nghiệp](xac-minh-doanh-nghiep.md) | `/verification/[step]`   | organization:manage | ORG-3.1-02                                     | Đã nối API  |
 | [Cấu hình doanh nghiệp](cau-hinh-doanh-nghiep.md) | `/organization/settings` | organization:read   | ORG-3.1-03                                     | Đã nối API  |
 | [Gói và thanh toán](goi-va-thanh-toan.md)         | `/organization/billing`  | billing:read        | ORG-3.4-01, ORG-3.4-02, ORG-3.4-03, ORG-3.4-04 | Đã nối API  |
 | [Thông tin tài khoản](thong-tin-tai-khoan.md)     | `/account/profile`       | đã đăng nhập        | SYS-4.1-07                                     | API đề xuất |
@@ -77,13 +77,13 @@ Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` �
 | [Tổng quan hệ thống](tong-quan-he-thong.md)          | `/admin`                                                     | system.overview:read     | SYS-4.3-01                                  | API đề xuất |
 | [Tổ chức](to-chuc.md)                                | `/admin/organizations`                                       | system.organization:read | SYS-4.3-02, ORG-3.1-02, LINK-07             | Đã nối API  |
 | [Chi tiết tổ chức](chi-tiet-to-chuc.md)              | `/admin/organizations/[id]`                                  | system.organization:read | SYS-4.3-02, ORG-3.1-02, ORG-3.4-04, LINK-07 | Đã nối API  |
-| [Duyệt tour](duyet-tour.md)                          | `/admin/tours`                                               | system.tour:review       | TRV-1.2-03                                  | Đã nối API  |
+| [Tour đang đăng](tour-dang-dang.md)                  | `/admin/tours`                                               | system.tour:review       | TRV-1.2-03                                  | Đã nối API  |
 | [Cẩm nang du lịch](cam-nang.md)                      | `/admin/guides`, `/admin/guides/new`, `/admin/guides/[slug]` | system.guide:manage      | TRV-1.1-03                                  | Đã nối API  |
 | [Tài khoản](tai-khoan-he-thong.md)                   | `/admin/accounts`                                            | system.account:read      | SYS-4.3-03                                  | API đề xuất |
 | [Chi tiết tài khoản hệ thống](chi-tiet-tai-khoan.md) | `/admin/accounts/[id]`                                       | system.account:read      | SYS-4.3-03                                  | API đề xuất |
 | [Sự kiện toàn hệ thống](su-kien-he-thong.md)         | `/admin/events`                                              | system.event:read        | SYS-4.3-03                                  | API đề xuất |
 | [Nhật ký hoạt động](nhat-ky.md)                      | `/admin/audit-log`                                           | system.audit:read        | SYS-4.3-04                                  | API đề xuất |
-| [Cài đặt hệ thống](cai-dat-he-thong.md)              | `/admin/settings`                                            | system.setting:manage    | SYS-4.3-05                                  | API đề xuất |
+| [Cài đặt hệ thống](cai-dat-he-thong.md)              | `/admin/settings`                                            | system.setting:manage    | SYS-4.3-05                                  | Đã nối API  |
 
 ## Route gộp và endpoint
 
@@ -106,7 +106,7 @@ Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` �
 | `ImportDialog`                                     | Người tham gia, tạo sự kiện, nhân viên.                                                                                                      |
 | `DataTable`, `useListUrlState`, `useKeywordFilter` | Sự kiện, người tham gia, tour, báo giá, nhân viên, khu quản trị hệ thống.                                                                    |
 | `StatusBadge`, nhóm `enums` trong file ngôn ngữ    | Mọi màn có trạng thái.                                                                                                                       |
-| `ConfirmDialog`                                    | Gửi vé, huỷ ngày khởi hành, duyệt tour, xác minh doanh nghiệp, xoá lịch.                                                                     |
+| `ConfirmDialog`                                    | Gửi vé, huỷ ngày khởi hành, phát hành tour, xác minh doanh nghiệp, xoá lịch.                                                                 |
 | `Stepper`, `ActionBar`                             | Tạo sự kiện. Đăng và sửa tour, xác minh doanh nghiệp dùng `ActionBar`.                                                                       |
 | `CoverImage`, `OrgLogo`                            | Tour, cẩm nang, hồ sơ doanh nghiệp, chi tiết tổ chức.                                                                                        |
 | `QrCode`                                           | Vé của người tham gia, thanh toán.                                                                                                           |

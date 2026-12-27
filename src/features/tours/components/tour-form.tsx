@@ -21,9 +21,9 @@ import { Panel, PanelHeader, PanelBody } from "@/shared/ui/panel";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { formatCurrency } from "@/shared/utils/format";
 
-import { useRecentTours, useSubmitTour } from "../api/queries";
+import { useRecentTours, useSetTourStatus } from "../api/queries";
 import { toursApi, type SavedTour } from "../api/tours-api";
-import { createTourSchema, toLines, type TourInput } from "../types/tours";
+import { contentChecks, createTourSchema, type TourInput } from "../types/tours";
 import { TourContentStep, TourInfoStep } from "./tour-steps";
 
 export function TourForm({ defaultValues, existing }: { defaultValues: TourInput; existing?: TourDetail }) {
@@ -36,7 +36,7 @@ export function TourForm({ defaultValues, existing }: { defaultValues: TourInput
   const router = useRouter();
   const destinations = useDestinationsQuery();
   const { put } = useRecentTours();
-  const submitTour = useSubmitTour();
+  const setStatus = useSetTourStatus();
   const client = useQueryClient();
   const [saved, setSaved] = useState<SavedTour | null>(
     existing
@@ -52,46 +52,52 @@ export function TourForm({ defaultValues, existing }: { defaultValues: TourInput
   );
   const schema = useMemo(() => createTourSchema(tv), [tv]);
   const form = useForm<TourInput>({ resolver: zodResolver(schema), defaultValues });
-  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
-  useUnsavedChanges(isDirty && !isSubmitting && !isSubmitSuccessful, t("leaveWarning"));
+  const { isDirty, isSubmitting } = form.formState;
+  /** Set once everything is stored. A draft saved in part still has something to lose. */
+  const [isDone, setIsDone] = useState(false);
+  useUnsavedChanges(isDirty && !isSubmitting && !isDone, t("leaveWarning"));
 
   const save = async (values: TourInput) => {
-    const detail = await toursApi.save(values, { saved, destinations: destinations.data ?? [], onSaved: setSaved });
-    put(detail);
+    const result = await toursApi.save(values, { saved, destinations: destinations.data ?? [], onSaved: setSaved });
+    put(result.detail);
     await client.invalidateQueries({ queryKey: tourKeys.company });
-    return detail;
+    return result;
+  };
+  const leave = (slug: string) => {
+    setIsDone(true);
+    router.push(`/tours/${slug}`);
   };
   const saveDraft = useFormSubmit(form, async (values) => {
-    const { tour } = await save(values);
-    toast.success(existing ? tCommon("saved") : t("draftSaved", { name: tour.title }));
-    router.push(`/tours/${tour.slug}`);
+    const { detail, isComplete } = await save(values);
+    if (!isComplete) {
+      toast.warning(t("draftPartial"));
+      return;
+    }
+    toast.success(existing ? tCommon("saved") : t("draftSaved", { name: detail.tour.title }));
+    leave(detail.tour.slug);
   });
-  const saveAndSubmit = useFormSubmit(form, async (values) => {
-    const { tour } = await save(values);
-    await submitTour.mutate(tour.id);
-    toast.success(t("submitted", { name: tour.title }));
-    router.push(`/tours/${tour.slug}`);
+  const saveAndPublish = useFormSubmit(form, async (values) => {
+    const { detail } = await save(values);
+    await setStatus.mutate({ detail, action: "publish" });
+    toast.success(t("publishDone", { name: detail.tour.title }));
+    leave(detail.tour.slug);
   });
 
   const values = useWatch({ control: form.control, defaultValue: defaultValues });
+  const content = contentChecks(values);
   const checks = [
     { id: "title", ok: (values.title?.trim().length ?? 0) >= 10 },
     { id: "destination", ok: !!values.primaryDestinationId && !!values.categoryId },
     { id: "origin", ok: !!values.departFrom?.trim() },
     ...(values.saleMode !== "JOIN" ? [{ id: "minimum" as const, ok: (values.minGroupSize ?? 0) >= 2 }] : []),
-    { id: "images", ok: (values.images?.filter((image) => image.url?.startsWith("https://")).length ?? 0) >= 3 },
-    {
-      id: "days",
-      ok:
-        !!values.days?.length &&
-        values.days.every((day) => day.title?.trim() && day.stops?.some((stop) => stop.title?.trim())),
-    },
-    { id: "included", ok: toLines(values.included ?? "").length > 0 },
+    { id: "images", ok: content.images },
+    { id: "days", ok: content.days },
+    { id: "included", ok: content.included },
     { id: "cancelPolicy", ok: !!values.cancelPolicy?.trim() },
   ] as const;
   const done = checks.filter((c) => c.ok).length,
     ready = done === checks.length;
-  const canSubmit = !existing || ["DRAFT", "REJECTED"].includes(existing.tour.status);
+  const canPublish = !existing || existing.tour.status === "DRAFT";
   const status = ready ? t("checklistReady") : t("checklistMissing", { count: checks.length - done });
   const aside = (
     <>
@@ -140,7 +146,7 @@ export function TourForm({ defaultValues, existing }: { defaultValues: TourInput
   );
   return (
     <FormProvider {...form}>
-      <form noValidate className="flex flex-col gap-4" onSubmit={canSubmit && ready ? saveAndSubmit : saveDraft}>
+      <form noValidate className="flex flex-col gap-4" onSubmit={canPublish && ready ? saveAndPublish : saveDraft}>
         <PageColumns stickyAside aside={aside}>
           <TourInfoStep />
           <TourContentStep />
@@ -149,14 +155,14 @@ export function TourForm({ defaultValues, existing }: { defaultValues: TourInput
           <Button variant="outline" asChild>
             <Link href={existing ? `/tours/${existing.tour.slug}` : "/tours"}>{tCommon("cancel")}</Link>
           </Button>
-          {canSubmit && (
+          {canPublish && (
             <Button variant="outline" disabled={isSubmitting || !destinations.data} onClick={() => void saveDraft()}>
               {t("saveDraft")}
             </Button>
           )}
-          <Button type="submit" disabled={isSubmitting || !destinations.data || (canSubmit && !ready)}>
+          <Button type="submit" disabled={isSubmitting || !destinations.data || !ready}>
             {isSubmitting && <Loader2Icon aria-hidden className="animate-spin" />}
-            {canSubmit ? t("submitForReview") : tCommon("save")}
+            {canPublish ? t("publish") : tCommon("save")}
           </Button>
         </ActionBar>
       </form>

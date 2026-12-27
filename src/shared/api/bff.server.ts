@@ -116,12 +116,12 @@ function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentU
     .join("/");
 }
 
-function fileResponse({ file, type, disposition }: BackendFile): Response {
+function fileResponse({ file, type, disposition }: BackendFile, isCached: boolean): Response {
   const mimeType = type.split(";")[0].trim().toLowerCase();
   const isViewable = VIEWABLE_TYPES.includes(mimeType);
   return new Response(file, {
     headers: {
-      "Cache-Control": "private, no-store",
+      "Cache-Control": isCached ? "private, max-age=86400" : "private, no-store",
       "Content-Type": isViewable ? mimeType : "application/octet-stream",
       "Content-Disposition": isViewable ? disposition.replace(/^\s*attachment/i, "inline") : disposition,
       "X-Content-Type-Options": "nosniff",
@@ -193,7 +193,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
       ...{ method: rule.method, path, query, body, form, headers },
     });
   const result = await (useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send());
-  return rule.download ? fileResponse(result as BackendFile) : result;
+  return rule.download ? fileResponse(result as BackendFile, rule.download === "cached") : result;
 }
 
 /**

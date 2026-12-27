@@ -145,10 +145,9 @@ export function extendSeed(db) {
   });
   tour({
     ...{ slug: "con-dao-3n2d", code: "XT-CD3N", title: "Côn Đảo 3 ngày 2 đêm – nghỉ dưỡng và tâm linh" },
-    ...{ durationDays: 3, durationNights: 2, categoryName: category("Nghỉ dưỡng"), status: "REJECTED" },
+    ...{ durationDays: 3, durationNights: 2, categoryName: category("Nghỉ dưỡng"), status: "DRAFT" },
     ...{ saleMode: "JOIN", updatedAt: at(-4, "08:45"), departFrom: "TP. Hồ Chí Minh", transport: "Máy bay khứ hồi" },
     summary: "Nghĩa trang Hàng Dương, bãi Đầm Trầu, lặn ngắm san hô.",
-    reviewNote: "Cần thêm ít nhất 3 ảnh và lịch trình chi tiết ngày 2.",
     destinations: [place(destination("con-dao", "Côn Đảo", "Miền Nam"))],
     itinerary: days([
       ["TP. HCM – Côn Đảo", [["06:00", "Bay ra Côn Đảo"]]],
@@ -545,7 +544,7 @@ export function workspaceRoutes(db) {
     return {
       ...pick(tour, "id", "slug", "code", "title", "durationDays", "durationNights", "departFrom", "categoryName"),
       ...pick(tour, "companyId", "status", "saleMode", "minGroupSize", "referencePrice", "summary", "updatedAt"),
-      ...pick(tour, "transport", "reviewNote", "pickup", "description"),
+      ...pick(tour, "transport", "pickup", "description"),
       destinationNames: (tour.destinations ?? []).map((item) => item.name),
       imageCount: tour.images?.length ?? 0,
       coverImage: tour.images?.[0]?.url ?? null,
@@ -593,13 +592,6 @@ export function workspaceRoutes(db) {
             date: row.departDate,
           })),
       };
-    },
-    "PATCH tours/:id/companies/:company/visibility": ({ id, company, body }) => {
-      const tour = ownTour(id, company);
-      if (!["PUBLISHED", "HIDDEN"].includes(tour.status)) fail(422, "Only published tours can be hidden");
-      tour.status = body.hidden ? "HIDDEN" : "PUBLISHED";
-      tour.updatedAt = now();
-      return companyTour(tour);
     },
     "POST tours/:id/companies/:company/departures/:departure/event": ({ id, company, departure }) => {
       ownTour(id, company);

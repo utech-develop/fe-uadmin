@@ -3,12 +3,12 @@ import { ApiError } from "@/shared/api/api-error";
 import type {
   Booking,
   CompanyBooking,
-  CompanyTour,
   CompanyTourDetail,
   Destination,
   GuideArticle,
   Quotation,
   QuoteRequest,
+  StoredFile,
   TourDeparture,
   TourDetail,
   TourSummary,
@@ -16,8 +16,10 @@ import type {
   TravelEvent,
 } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
+import { toCompanyTour, tourImageSrc } from "@/shared/data/tours";
 
 import {
+  isContentReady,
   toLines,
   type BookingStatusChange,
   type DepartureInput,
@@ -42,10 +44,11 @@ function infoBody(input: TourInput) {
     cancelPolicy: orNull(input.cancelPolicy),
     description: orNull(input.description),
     summary: orNull(input.summary),
-    pickup: orNull(input.pickup),
+    code: orNull(input.code),
+    meetingPoint: orNull(input.pickup),
     saleMode: input.saleMode,
-    minGroupSize: input.saleMode === "JOIN" ? null : input.minGroupSize,
-    referencePrice: input.saleMode === "JOIN" ? null : (input.referencePrice ?? null),
+    privateMinPax: input.saleMode === "JOIN" ? null : input.minGroupSize,
+    privateRefPrice: input.saleMode === "JOIN" ? null : (input.referencePrice ?? null),
   };
 }
 
@@ -59,7 +62,7 @@ function contentBody(input: TourInput) {
         .filter((id) => id !== input.primaryDestinationId)
         .map((id) => ({ destinationId: Number(id), primary: false })),
     ],
-    images: input.images.map((image, sortOrder) => ({ url: image.url, alt: orNull(image.alt), sortOrder })),
+    images: input.images.map((image, sortOrder) => ({ fileId: image.fileId, alt: orNull(image.alt), sortOrder })),
     days: input.days.map((day, index) => ({
       dayNo: index + 1,
       title: day.title,
@@ -84,17 +87,23 @@ function toDetail(
   input: TourInput,
   destinations: Destination[],
   departures: TourDeparture[],
-): TourDetail {
+): CompanyTourDetail {
   const content = contentBody(input);
   return {
-    tour,
+    tour: {
+      ...toCompanyTour(tour),
+      ...{ code: orNull(input.code), saleMode: input.saleMode, summary: orNull(input.summary) },
+      ...{ minGroupSize: input.minGroupSize ?? null, referencePrice: input.referencePrice ?? null },
+      ...{ pickup: orNull(input.pickup), description: orNull(input.description) },
+      ...{ imageCount: input.images.length, coverImage: input.images[0]?.url ?? null },
+    },
     transport: orNull(input.transport),
     cancelPolicy: orNull(input.cancelPolicy),
     destinations: content.destinations.flatMap(({ destinationId, primary }) => {
       const found = destinations.find((item) => item.id === destinationId);
       return found ? [{ id: found.id, slug: found.slug, name: found.name, primary }] : [];
     }),
-    images: content.images,
+    images: input.images.map(({ url, alt }, sortOrder) => ({ url, alt: orNull(alt), sortOrder })),
     itinerary: content.days,
     inclusions: content.inclusions,
     departures: departures.map(({ departDate, ...departure }) => ({ ...departure, date: departDate })),
@@ -104,13 +113,19 @@ function toDetail(
 /** What has already been saved, so a retry after a failure does not create the tour twice. */
 export type SavedTour = { tour: TourSummary; departures: TourDeparture[] };
 
+/** Photos of a tour with addresses the browser can open. */
+const withImages = <T extends TourDetail>(detail: T): T => ({
+  ...detail,
+  images: detail.images.map((image) => ({ ...image, url: tourImageSrc(image.url) })),
+});
+
 export const toursApi = {
-  detail: (slug: string) => api.get<TourDetail>(`tours/${encodeURIComponent(slug)}`),
+  detail: async (slug: string) => withImages(await api.get<TourDetail>(`tours/${encodeURIComponent(slug)}`)),
 
   /** Proposed endpoint: any tour of the company. Falls back to the public page of a published tour. */
   async companyDetail(slug: string): Promise<CompanyTourDetail> {
     try {
-      return await api.get<CompanyTourDetail>(`tours/companies/me/${encodeURIComponent(slug)}`);
+      return withImages(await api.get<CompanyTourDetail>(`tours/companies/me/${encodeURIComponent(slug)}`));
     } catch (error) {
       if (!(error instanceof ApiError && error.isNotFound)) throw error;
       const detail = await toursApi.detail(slug);
@@ -121,7 +136,6 @@ export const toursApi = {
           ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
           ...{
             transport: detail.transport,
-            reviewNote: null,
             updatedAt: null,
             imageCount: detail.images.length,
             coverImage: detail.images[0]?.url ?? null,
@@ -131,35 +145,43 @@ export const toursApi = {
       };
     }
   },
+  publish: (tourId: number) => api.post<TourSummary>(`tours/${tourId}/publish`),
   setVisibility: (tourId: number, hidden: boolean) =>
-    api.patch<CompanyTour>(`tours/${tourId}/companies/me/visibility`, { hidden }),
+    api.post<TourSummary>(`tours/${tourId}/${hidden ? "hide" : "show"}`),
+
+  /** Address for the form right after the upload; the backend works out its own from the file id. */
+  async uploadImage(file: File) {
+    const { id } = await api.upload<StoredFile>("companies/me/tour-images", file);
+    return { fileId: id, url: api.fileUrl(`companies/me/tour-images/${id}`), alt: "" };
+  },
   /** Makes the group (event) of a departure, with the tour's programme as its stops. */
   departureGroup: (tourId: number, departureId: number) =>
     api.post<TourDeparture>(`tours/${tourId}/companies/me/departures/${departureId}/event`),
 
-  /** Creates or updates, then sends the content, then the new departures one by one. */
+  /**
+   * Creates or updates, then sends the content, then the new departures one by
+   * one. A draft whose content is not complete keeps only its information:
+   * `isComplete` tells whether the rest was stored as well.
+   */
   async save(
     input: TourInput,
     options: { saved: SavedTour | null; destinations: Destination[]; onSaved: (saved: SavedTour) => void },
-  ): Promise<TourDetail> {
+  ): Promise<{ detail: CompanyTourDetail; isComplete: boolean }> {
     const { saved, destinations, onSaved } = options;
     const tour = saved
       ? await api.put<TourSummary>(`tours/${saved.tour.id}/companies/me`, infoBody(input))
       : await api.post<TourSummary>("tours/companies/me", infoBody(input));
     const departures = [...(saved?.departures ?? [])];
     onSaved({ tour, departures });
-    await api.put(`tours/${tour.id}/content`, contentBody(input));
+    const isComplete = isContentReady(input);
+    if (isComplete) await api.put(`tours/${tour.id}/content`, contentBody(input));
     for (const departure of input.departures) {
       if (departures.some((item) => item.departDate === departure.departDate)) continue;
       departures.push(await toursApi.addDeparture(tour.id, departure));
       onSaved({ tour, departures });
     }
-    return toDetail(tour, input, destinations, departures);
+    return { detail: toDetail(tour, input, destinations, departures), isComplete };
   },
-  submit: (tourId: number) => api.post<TourSummary>(`tours/${tourId}/submit`),
-  review: (tourId: number, approved: boolean, reviewNote: string) =>
-    api.post<TourSummary>(`tours/admin/${tourId}/review`, { approved, reviewNote: orNull(reviewNote) }),
-
   addDeparture: (tourId: number, input: DepartureInput) =>
     api.post<TourDeparture>(`tours/${tourId}/departures`, departureBody(input)),
   updateDeparture: (tourId: number, departureId: number, input: DepartureInput) =>

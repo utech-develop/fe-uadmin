@@ -19,7 +19,7 @@ Công ty có ít nhất một tour và người xem có quyền tour:read, booki
 - Khoảng 7, 30, 90 ngày, so với kỳ liền trước; Xuất báo cáo ra Excel (hiệu quả theo tour).
 - Bốn số liệu: doanh thu đã thu, khách đã chốt, tỉ lệ chốt (đã thanh toán trên số giữ chỗ đã có kết quả), lấp đầy 30 ngày tới. Ba số đầu có mức tăng giảm và đường xu hướng.
 - Biểu đồ cột theo ngày (theo tuần khi chọn 90 ngày), đường nét đứt là kỳ trước; đổi chỉ số doanh thu, khách, giữ chỗ mới; di chuột xem số; "Xem dạng bảng".
-- Cần xử lý: giữ chỗ chờ xác nhận, yêu cầu tour riêng chưa báo giá, hết hạn chuyển khoản hôm nay, tour bị trả lại, ngày đi tuần tới chưa tạo đoàn, ngày đi ít khách.
+- Cần xử lý: giữ chỗ chờ xác nhận, yêu cầu tour riêng chưa báo giá, hết hạn chuyển khoản hôm nay, ngày đi tuần tới chưa tạo đoàn, ngày đi ít khách.
 - Phễu chuyển đổi giữ chỗ, bảng hiệu quả theo tour, lịch khởi hành 30 ngày tới.
 
 Số liệu tính theo ngày tạo giữ chỗ, như prototype. Đã kiểm thử ngày 21/12/2026 với backend giả lập, tài khoản owner: khoảng 30 ngày hiện đủ bốn số, biểu đồ, 5 việc cần xử lý, phễu, bảng 5 tour và lịch khởi hành.

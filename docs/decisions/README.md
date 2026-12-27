@@ -19,6 +19,7 @@ Mỗi file ghi một quyết định: vì sao chọn, đổi lại thì mất g�
 | [0013](0013-du-lieu-mau-khu-quan-tri.md)    | Dữ liệu mẫu cho khu quản trị ở dev và staging khi backend chưa có API | Đã chấp nhận           |
 | [0014](0014-ba-loai-tai-khoan.md)           | Đăng nhập và đăng ký theo loại tài khoản của backend                  | Đã chấp nhận           |
 | [0015](0015-gia-han-phien.md)               | Tự gia hạn phiên bằng refresh token                                   | Đã chấp nhận           |
+| [0016](0016-phat-hanh-tour-khong-duyet.md)  | Doanh nghiệp tự phát hành tour, không qua duyệt                       | Đã chấp nhận           |
 
 Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0010 thay phần đăng nhập mặc định của 0007 và giữ tài khoản mẫu cho backend local. 0014 thay điều kiện chỉ quản trị viên của 0010 và 0011. 0015 thay phần hết hạn phiên của 0011. ADR 0001 đến 0008 ghi ngày 15/12/2026, 0009 ghi ngày 17/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
 

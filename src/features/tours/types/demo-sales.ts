@@ -37,7 +37,6 @@ export function demoSales(today: string, titles: string[]) {
       referencePrice: null,
       summary: null,
       transport: null,
-      reviewNote: null,
       updatedAt: null,
       destinationNames: [],
       imageCount: 0,

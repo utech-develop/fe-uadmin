@@ -71,7 +71,7 @@ const ADMIN_NAV: NavItem[] = [
   { key: "adminEvents", href: "/admin/events", icon: ListIcon },
   { key: "auditLog", href: "/admin/audit-log", icon: HistoryIcon },
   { key: "adminSettings", href: "/admin/settings", icon: SettingsIcon },
-  { key: "tourReview", href: "/admin/tours", icon: MapIcon },
+  { key: "publishedTours", href: "/admin/tours", icon: MapIcon },
   { key: "guides", href: "/admin/guides", icon: BookOpenIcon },
 ];
 

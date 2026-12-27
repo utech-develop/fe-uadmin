@@ -1,5 +1,14 @@
 import { conflict, dateTimes, fail, find, need, newId, now, oneOf, paged, pick } from "./http.mjs";
+import { tourImagePath } from "./tour-images.mjs";
 import { recountSeats } from "./workspace.mjs";
+
+/** By the first bytes, as a wrong extension proves nothing. */
+const imageType = (file) =>
+  file?.[0] === 0xff && file[1] === 0xd8
+    ? "image/jpeg"
+    : file?.subarray(1, 4).toString("latin1") === "PNG"
+      ? "image/png"
+      : null;
 
 /** OpenAPI group `travel-admin` and the catalogue reads the admin app needs. */
 export function travelRoutes(db) {
@@ -18,14 +27,33 @@ export function travelRoutes(db) {
 
   function tourBody(body, companyId, current) {
     need(body, "slug", "title", "durationDays", "departFrom", "actorUserId");
+    if (!body.categoryId || !body.cancelPolicy || body.title.length < 10 || body.title.length > 120) {
+      fail(422, "Thiếu thông tin bắt buộc của tour hoặc giá trị không hợp lệ.");
+    }
+    const isPrivate = body.saleMode && body.saleMode !== "JOIN";
+    if (isPrivate && !(body.privateMinPax >= 2 && body.privateMinPax <= 500)) {
+      fail(422, "Private tour requires a minimum group size between 2 and 500");
+    }
+    if (db.companies.find((item) => item.id === Number(companyId))?.verifyStatus !== "VERIFIED") {
+      fail(422, "Only verified and active companies can publish tours");
+    }
     if (db.tours.some((tour) => tour.slug === body.slug && tour !== current)) conflict();
     return {
       ...pick(body, "slug", "title", "durationDays", "durationNights", "departFrom", "transport", "cancelPolicy"),
-      ...pick(body, "description", "pickup", "saleMode", "minGroupSize", "referencePrice", "summary"),
+      ...pick(body, "description", "code", "summary"),
+      ...{ saleMode: body.saleMode ?? "JOIN", pickup: body.meetingPoint ?? null },
+      ...{ minGroupSize: isPrivate ? body.privateMinPax : null, referencePrice: body.privateRefPrice ?? null },
       updatedAt: now(),
       categoryName: db.tourCategories.find((item) => item.id === body.categoryId)?.name ?? null,
       companyId: Number(companyId),
     };
+  }
+
+  function setTourStatus(id, from, to) {
+    const tour = find(db.tours, id, "Tour");
+    if (tour.status !== from) fail(422, `Tour is ${tour.status}, not ${from}`);
+    Object.assign(tour, { status: to, updatedAt: now() });
+    return tourSummary(tour);
   }
 
   function departureBody(body) {
@@ -99,12 +127,26 @@ export function travelRoutes(db) {
     },
     "PUT tours/:id/companies/:company": ({ id, company, body }) => {
       const tour = find(db.tours, id, "Tour");
-      if (tour.status === "PENDING") fail(422, "Only draft or rejected tours can be updated");
+      if (tour.companyId !== Number(company)) fail(404, "Tour not found");
+      if (tour.status === "HIDDEN") fail(422, "Hidden tour must be shown before editing");
       return tourSummary(Object.assign(tour, tourBody(body, company, tour)));
     },
     "PUT tours/:id/content": ({ id, body }) => {
       const tour = find(db.tours, id, "Tour");
       need(body, "destinations", "images", "days", "inclusions", "actorUserId");
+      if (tour.status === "HIDDEN") fail(422, "Hidden tour must be shown before editing");
+      if (body.images.length < 3) fail(422, "Tour requires at least three images");
+      if (body.days.length !== tour.durationDays || body.days.some((day) => !day.title || !day.stops.length)) {
+        fail(422, "Each itinerary day needs a title and at least one stop");
+      }
+      if (!body.inclusions.some((item) => item.kind === "INCLUDED")) {
+        fail(422, "Tour requires at least one included service");
+      }
+      const images = body.images.map(({ fileId, alt, sortOrder }) => {
+        const file = db.tourImages.find((item) => item.id === fileId && item.companyId === tour.companyId);
+        if (!file) fail(422, "Tour image file does not belong to this company");
+        return { url: tourImagePath(file), alt: alt ?? null, sortOrder };
+      });
       if (body.destinations.filter((item) => item.primary).length !== 1) {
         fail(422, "Exactly one primary destination is required");
       }
@@ -112,22 +154,26 @@ export function travelRoutes(db) {
         const destination = find(db.destinations, item.destinationId, "Destination");
         return { ...pick(destination, "id", "slug", "name"), primary: Boolean(item.primary) };
       });
-      tour.images = body.images;
+      tour.images = images;
       tour.itinerary = body.days;
       tour.inclusions = body.inclusions;
     },
-    "POST tours/:id/submit": ({ id }) => {
-      const tour = find(db.tours, id, "Tour");
-      if (!tour.itinerary.length) fail(422, "Tour content is incomplete");
-      tour.status = "PENDING";
-      return tourSummary(tour);
+    "POST tours/:id/publish": ({ id }) => setTourStatus(id, "DRAFT", "PUBLISHED"),
+    "POST tours/:id/hide": ({ id }) => setTourStatus(id, "PUBLISHED", "HIDDEN"),
+    "POST tours/:id/show": ({ id }) => setTourStatus(id, "HIDDEN", "PUBLISHED"),
+    "POST companies/:company/tour-images": ({ company, file }) => {
+      const type = imageType(file);
+      if (!type || file.length > 10 * 1024 * 1024) {
+        fail(422, "Ảnh không hợp lệ. Chỉ nhận JPG hoặc PNG tối đa 10 MB.");
+      }
+      const row = { id: newId(), companyId: Number(company), fileName: file.filename, mimeType: type, content: file };
+      db.tourImages.push(row);
+      return { ...pick(row, "id", "companyId", "fileName", "mimeType"), sizeBytes: file.length, purpose: "TOUR_IMAGE" };
     },
-    "POST tours/admin/:id/review": ({ id, body }) => {
-      const tour = find(db.tours, id, "Tour");
-      if (tour.status !== "PENDING") fail(422, "Tour is not waiting for review");
-      if (!body.approved && !body.reviewNote) fail(422, "Review note is required when rejecting");
-      tour.status = body.approved ? "PUBLISHED" : "REJECTED";
-      return tourSummary(tour);
+    "GET companies/:company/tour-images/:image": ({ company, image }) => {
+      const row = find(db.tourImages, image, "File");
+      if (row.companyId !== Number(company)) fail(404, "File not found");
+      return { file: row.content, type: row.mimeType, disposition: 'inline; filename="photo"' };
     },
     // `eventCode` is a proposal (docs/api/backend-contract.md): the group made from this departure.
     "GET tours/:id/departures": ({ id }) =>

@@ -33,7 +33,7 @@ import { hoursSince, sellsSeats, TOUR_DURATIONS, TOUR_LIST_DEFAULTS, type TourLi
 const SORT_FIELDS: string[] = [];
 const STATUS_GROUPS: Record<string, string[]> = {
   published: ["PUBLISHED"],
-  draft: ["DRAFT", "PENDING", "SUBMITTED", "REJECTED"],
+  draft: ["DRAFT"],
   hidden: ["HIDDEN"],
 };
 

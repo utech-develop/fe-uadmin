@@ -17,7 +17,7 @@ export type BffRule = {
   /** Needed by system administrators. Omitted: they may not call it. */
   admin?: KnownPermission;
   /** Body field that receives the caller's backend user id, whatever the browser sent. */
-  actorBody?: "actorUserId" | "checkedBy" | "approverId" | "reviewerId";
+  actorBody?: "actorUserId" | "checkedBy" | "approverId";
   /** Query parameter that receives the caller's backend user id. */
   actorQuery?: "actorUserId";
   /** `events`: list and create are limited to the caller. `booking`: the booking must be the company's. */
@@ -25,8 +25,8 @@ export type BffRule = {
   /** Adds X-Settlement-Key from the server environment. */
   settlement?: true;
   multipart?: true;
-  /** Answers with a file to open in a browser tab, not with JSON. */
-  download?: true;
+  /** Answers with a file to open in a browser tab, not with JSON. `cached`: a public one that never changes. */
+  download?: true | "cached";
 };
 
 // Server-only authentication endpoints. Never expose them through the browser BFF.
@@ -64,8 +64,11 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "tours/companies/:company", user: "tour:manage", actorBody },
   { method: "PUT", path: "tours/:id/companies/:company", user: "tour:manage", actorBody },
   { method: "PUT", path: "tours/:id/content", user: "tour:manage", actorBody },
-  { method: "POST", path: "tours/:id/submit", user: "tour:manage", actorQuery },
-  { method: "POST", path: "tours/admin/:id/review", admin: "system.tour:review", actorBody: "reviewerId" },
+  { method: "POST", path: "tours/:id/publish", user: "tour:manage", actorQuery },
+  { method: "POST", path: "tours/:id/hide", user: "tour:manage", actorQuery },
+  { method: "POST", path: "tours/:id/show", user: "tour:manage", actorQuery },
+  { method: "POST", path: "companies/:company/tour-images", user: "tour:manage", multipart: true },
+  { method: "GET", path: "companies/:company/tour-images/:file", user: "tour:read", download: "cached" },
   { method: "GET", path: "tours/:id/departures", user: "tour:read", admin: "system.tour:review" },
   { method: "POST", path: "tours/:id/departures", user: "tour:manage", actorBody },
   { method: "PUT", path: "tours/:id/departures/:departure", user: "tour:manage", actorBody },
@@ -88,7 +91,6 @@ export const BFF_RULES: readonly BffRule[] = [
   // Proposed: only the mock backend answers these yet (docs/api/backend-contract.md).
   { method: "GET", path: "tours/companies/:company", user: "tour:read" },
   { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
-  { method: "PATCH", path: "tours/:id/companies/:company/visibility", user: "tour:manage", actorBody },
   {
     method: "POST",
     path: "tours/:id/companies/:company/departures/:departure/event",

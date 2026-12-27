@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { cn } from "@/shared/utils/cn";
 
-/** Photo stored as a link: tour, article. Shows a quiet frame while there is none or the link is broken. */
+/** Photo of a tour or an article: an https link, or a file read through this app. Shows a quiet frame while there is none or the link is broken. */
 export function CoverImage({
   src,
   alt,
@@ -17,7 +17,7 @@ export function CoverImage({
   className?: string;
 }) {
   const [broken, setBroken] = useState<string | null>(null);
-  const usable = src && /^https:\/\//.test(src) && broken !== src;
+  const usable = src && /^(https:\/\/|\/api\/bff\/)/.test(src) && broken !== src;
   return (
     <span
       className={cn(

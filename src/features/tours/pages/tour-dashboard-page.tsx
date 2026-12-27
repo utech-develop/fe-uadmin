@@ -10,7 +10,6 @@ import {
   MessageSquareQuoteIcon,
   TicketIcon,
   UsersRoundIcon,
-  UndoIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -144,7 +143,6 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
   const dueToday = bookings.filter(
     (item) => item.status === "CONFIRMED" && item.holdExpiresAt && dayKey(item.holdExpiresAt) === today,
   );
-  const rejected = (tours.data ?? []).filter((tour) => tour.status === "REJECTED");
   const noGroup = next30.filter(
     (item) => (item.departDate ?? "") <= addDays(today, 7) && (item.seatsHeld ?? 0) > 0 && !item.eventCode,
   );
@@ -189,15 +187,6 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
         detail: t("todoDueHint"),
         href: "/bookings?view=CONFIRMED",
         count: dueToday.length,
-      },
-      {
-        id: "rejected",
-        tone: "destructive" as const,
-        icon: <UndoIcon />,
-        title: t("todoRejected"),
-        detail: rejected.map((tour) => tour.code ?? tour.title).join(", "),
-        href: rejected[0] ? `/tours/${rejected[0].slug}` : "/tours",
-        count: rejected.length,
       },
       {
         id: "noGroup",

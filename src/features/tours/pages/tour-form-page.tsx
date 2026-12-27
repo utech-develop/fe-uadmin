@@ -76,7 +76,23 @@ export function TourEditPage({ slug }: { slug: string }) {
         <Callout tone="warning">{t("descriptionNote")}</Callout>
       ) : null}
       <QueryState query={query} rows={6}>
-        {(data) => <TourForm existing={data.detail} defaultValues={toTourInput(data.detail, data.categories)} />}
+        {(data) =>
+          data.detail.tour.status === "HIDDEN" ? (
+            <Panel>
+              <EmptyState
+                title={t("hiddenEdit")}
+                description={t("hiddenEditHint")}
+                action={
+                  <Button asChild variant="outline">
+                    <Link href={`/tours/${slug}`}>{t("backToTour")}</Link>
+                  </Button>
+                }
+              />
+            </Panel>
+          ) : (
+            <TourForm existing={data.detail} defaultValues={toTourInput(data.detail, data.categories)} />
+          )
+        }
       </QueryState>
     </>
   );

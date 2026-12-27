@@ -6,6 +6,9 @@ import { rules, type ValidationT } from "@/shared/utils/validation";
 export const TOUR_FILTER_DEFAULTS = { keyword: "", status: "" };
 export const TOUR_SORT_FIELDS = ["title", "priceFrom", "nextDeparture"] as const;
 export const MAX_TOUR_DAYS = 30;
+export const MIN_TOUR_IMAGES = 3;
+/** The backend takes 10 MB, the hosting platform about 4.5 MB for a whole request. */
+export const MAX_IMAGE_MB = 4;
 
 export function createDepartureSchema(t: ValidationT) {
   return z.object({
@@ -36,20 +39,21 @@ export const toLines = (text: string): string[] =>
 export function createTourSchema(t: ValidationT) {
   return z
     .object({
-      title: rules.requiredText(t, 250),
+      title: rules.requiredText(t, 120).refine((title) => title.length >= 10, t("minLength", { min: 10 })),
       slug: rules.slug(t, 160),
-      categoryId: z.string(),
+      code: rules.optionalText(t, 20),
+      categoryId: rules.requiredSelect(t),
       saleMode: z.enum(["JOIN", "PRIVATE", "BOTH"]),
-      minGroupSize: rules.int(t, 2, 10000).optional(),
+      minGroupSize: rules.int(t, 2, 500).optional(),
       referencePrice: rules.optionalAmount(t),
-      pickup: rules.optionalText(t, 200),
+      pickup: rules.optionalText(t, 300),
       summary: rules.optionalText(t, 200),
       durationDays: rules.int(t, 1, MAX_TOUR_DAYS),
       durationNights: rules.int(t, 0, MAX_TOUR_DAYS),
       departFrom: rules.requiredText(t, 120),
       transport: rules.optionalText(t, 200),
       description: rules.optionalText(t, 10_000),
-      cancelPolicy: rules.optionalText(t, 4000),
+      cancelPolicy: rules.requiredText(t, 4000),
       days: z.array(
         z.object({
           title: rules.requiredText(t, 200),
@@ -58,7 +62,7 @@ export function createTourSchema(t: ValidationT) {
       ),
       primaryDestinationId: rules.requiredSelect(t),
       otherDestinationIds: z.array(z.string()),
-      images: z.array(z.object({ url: rules.httpsUrl(t), alt: rules.optionalText(t, 250) })),
+      images: z.array(z.object({ fileId: z.number(), url: z.string(), alt: rules.optionalText(t, 250) })),
       included: lines(t),
       excluded: lines(t),
       departures: z.array(createDepartureSchema(t)),
@@ -73,9 +77,26 @@ export function createTourSchema(t: ValidationT) {
     });
 }
 export type TourInput = z.infer<ReturnType<typeof createTourSchema>>;
+
+/** Fields as the form holds them while somebody is typing. */
+type TourDraft = {
+  days?: { title?: string; stops?: { title?: string }[] }[];
+  images?: { fileId?: number }[];
+  included?: string;
+};
+/** The backend refuses a programme that lacks any of these, so a draft keeps it back until all are there. */
+export const contentChecks = (input: TourDraft) => ({
+  images: (input.images?.length ?? 0) >= MIN_TOUR_IMAGES,
+  days:
+    Boolean(input.days?.length) &&
+    (input.days ?? []).every((day) => day.title?.trim() && day.stops?.some((stop) => stop.title?.trim())),
+  included: toLines(input.included ?? "").length > 0,
+});
+export const isContentReady = (input: TourDraft) => Object.values(contentChecks(input)).every(Boolean);
 export const TOUR_DEFAULTS: TourInput = {
   title: "",
   slug: "",
+  code: "",
   categoryId: "",
   saleMode: "JOIN",
   minGroupSize: 2,
@@ -106,11 +127,6 @@ export function createLookupSchema(t: ValidationT) {
 export type LookupInput = z.infer<ReturnType<typeof createLookupSchema>>;
 
 export type BookingStatusChange = (typeof BOOKING_STATUSES)[number];
-
-export function createReviewSchema(t: ValidationT) {
-  return z.object({ tourId: rules.int(t, 1, Number.MAX_SAFE_INTEGER), reviewNote: rules.optionalText(t, 500) });
-}
-export type ReviewInput = z.infer<ReturnType<typeof createReviewSchema>>;
 
 export function createGuideSchema(t: ValidationT) {
   return z.object({

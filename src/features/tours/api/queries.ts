@@ -2,10 +2,11 @@
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { Booking, CompanyTourDetail, QuoteRequest, TourDetail, TourSummary } from "@/shared/api/contract";
+import { isApiError } from "@/shared/api/api-error";
+import type { Booking, CompanyTourDetail, QuoteRequest } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
 import { eventKeys } from "@/shared/data/events";
-import { salesKeys, toCompanyTour, tourKeys } from "@/shared/data/tours";
+import { salesKeys, tourKeys } from "@/shared/data/tours";
 import { useAction } from "@/shared/hooks/use-action";
 
 import type { BookingStatusChange, DepartureInput, GuideInput, LookupInput } from "../types/tours";
@@ -21,22 +22,18 @@ const bookingsKey = ["bookings", "recent"] as const;
  */
 export function useRecentTours() {
   const queryClient = useQueryClient();
-  const { data } = useQuery<TourDetail[]>({
+  const { data } = useQuery<CompanyTourDetail[]>({
     queryKey: tourKeys.recent,
     queryFn: () => [],
     staleTime: Infinity,
     gcTime: Infinity,
   });
-  const put = (detail: TourDetail) =>
-    queryClient.setQueryData<TourDetail[]>(tourKeys.recent, (list = []) => [
+  const put = (detail: CompanyTourDetail) =>
+    queryClient.setQueryData<CompanyTourDetail[]>(tourKeys.recent, (list = []) => [
       detail,
       ...list.filter((item) => item.tour.id !== detail.tour.id),
     ]);
-  const setSummary = (tour: TourSummary) =>
-    queryClient.setQueryData<TourDetail[]>(tourKeys.recent, (list = []) =>
-      list.map((item) => (item.tour.id === tour.id ? { ...item, tour } : item)),
-    );
-  return { recent: data ?? [], put, setSummary };
+  return { recent: data ?? [], put };
 }
 
 /**
@@ -50,9 +47,10 @@ export function useTourDetail(slug: string) {
     queryFn: () => toursApi.companyDetail(slug),
     retry: false,
   });
-  const saved = recent.find((item) => item.tour.slug === slug);
-  const draft: CompanyTourDetail | undefined = saved ? { ...saved, tour: toCompanyTour(saved.tour) } : undefined;
-  const useDraft = draft !== undefined && !query.data;
+  const draft = recent.find((item) => item.tour.slug === slug);
+  // After a tour is hidden the backend answers 404, but the query still holds what it read before.
+  const isGone = isApiError(query.error) && query.error.isNotFound;
+  const useDraft = draft !== undefined && (!query.data || isGone);
   return {
     ...query,
     data: useDraft ? draft : query.data,
@@ -62,24 +60,21 @@ export function useTourDetail(slug: string) {
   };
 }
 
-export function useSubmitTour() {
-  const { setSummary } = useRecentTours();
+/** Publishes, hides or shows a tour, and keeps it at hand because the backend only returns published ones. */
+export function useSetTourStatus() {
+  const { put } = useRecentTours();
   return useAction({
-    mutationFn: async (tourId: number) => {
-      const tour = await toursApi.submit(tourId);
-      setSummary(tour);
+    mutationFn: async ({ detail, action }: { detail: CompanyTourDetail; action: "publish" | "hide" | "show" }) => {
+      const { id } = detail.tour;
+      const tour = await (action === "publish" ? toursApi.publish(id) : toursApi.setVisibility(id, action === "hide"));
+      put({ ...detail, tour: { ...detail.tour, ...tour } });
       return tour;
     },
     invalidate: [tourKeys.all],
   });
 }
 
-export const useReviewTour = () =>
-  useAction({
-    mutationFn: (input: { tourId: number; approved: boolean; note: string }) =>
-      toursApi.review(input.tourId, input.approved, input.note),
-    invalidate: [tourKeys.catalogue],
-  });
+export const useUploadTourImage = () => useAction({ mutationFn: toursApi.uploadImage, invalidate: [] });
 
 export const useSaveDeparture = (tourId: number) =>
   useAction({
@@ -139,12 +134,6 @@ export const useSaveGuide = () =>
   useAction({
     mutationFn: (input: { id?: number; values: GuideInput }) => toursApi.saveGuide(input.values, input.id),
     invalidate: [guideKeys.all],
-  });
-
-export const useSetTourVisibility = () =>
-  useAction({
-    mutationFn: (input: { tourId: number; hidden: boolean }) => toursApi.setVisibility(input.tourId, input.hidden),
-    invalidate: [tourKeys.all],
   });
 
 export const useDepartureGroup = (tourId: number) =>

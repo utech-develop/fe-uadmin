@@ -8,6 +8,7 @@ import { fail } from "./http.mjs";
 import { organizationRoutes } from "./organization.mjs";
 import { createSeed } from "./seed.mjs";
 import { seedSystem, systemRoutes } from "./system.mjs";
+import { seedTourImages } from "./tour-images.mjs";
 import { travelRoutes } from "./travel.mjs";
 import { seedVerification, verificationRoutes } from "./verification.mjs";
 import { extendSeed, workspaceRoutes } from "./workspace.mjs";
@@ -25,6 +26,7 @@ import { extendSeed, workspaceRoutes } from "./workspace.mjs";
 export function createMockBackend() {
   const db = createSeed();
   extendSeed(db);
+  seedTourImages(db);
   seedVerification(db);
   seedSystem(db);
   const table = Object.entries({

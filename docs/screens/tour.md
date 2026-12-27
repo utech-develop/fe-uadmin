@@ -8,7 +8,7 @@ Tour của doanh nghiệp đang đăng trên cổng du lịch.
 
 ## Luồng sử dụng
 
-Đầu trang có số tour đang bán và số giữ chỗ chờ xác nhận. Lọc theo nhóm trạng thái (tất cả, đã phát hành, bản nháp gồm chờ duyệt và cần sửa, tạm ẩn), tìm theo tên hoặc mã, và "Lọc nâng cao" (điểm đến, loại tour, nơi khởi hành, cách bán, thời lượng, khoảng giá, khoảng ngày đi, còn chỗ, có giữ chỗ chờ, sắp xếp). Bộ lọc nâng cao chỉ áp dụng khi bấm Xong và hiện thành chip gỡ được. Mỗi dòng có ảnh, thời lượng, giá từ, số ngày đi, giữ chỗ chờ và trạng thái. Doanh nghiệp chưa xác minh thấy cảnh báo và đường tới [xác minh](xac-minh-doanh-nghiep.md).
+Đầu trang có số tour đang bán và số giữ chỗ chờ xác nhận. Lọc theo nhóm trạng thái (tất cả, đã phát hành, bản nháp, tạm ẩn), tìm theo tên hoặc mã, và "Lọc nâng cao" (điểm đến, loại tour, nơi khởi hành, cách bán, thời lượng, khoảng giá, khoảng ngày đi, còn chỗ, có giữ chỗ chờ, sắp xếp). Bộ lọc nâng cao chỉ áp dụng khi bấm Xong và hiện thành chip gỡ được. Mỗi dòng có ảnh, thời lượng, giá từ, số ngày đi, giữ chỗ chờ và trạng thái. Doanh nghiệp chưa xác minh thấy cảnh báo và đường tới [xác minh](xac-minh-doanh-nghiep.md).
 
 ## Nghiệm thu
 
