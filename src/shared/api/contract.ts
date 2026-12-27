@@ -640,6 +640,18 @@ export type SystemSetting = {
   isPublic: boolean;
 };
 
+/** A message to one account. The list holds every channel; the bell shows those of the app. */
+export type AppNotification = {
+  id: number;
+  channel: "APP" | "PUSH" | "SMS" | "EMAIL";
+  category: "BOOKING" | "EVENT" | "REMINDER" | "HR" | "BILLING" | "SYSTEM";
+  title: string | null;
+  body: string;
+  linkUrl: string | null;
+  createdAt: string;
+  readAt: string | null;
+};
+
 export type UserProfile = {
   id: number;
   fullName: string;

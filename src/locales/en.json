@@ -125,7 +125,13 @@
     "badge_bookings": "{count, plural, one {# hold to confirm} other {# holds to confirm}}",
     "badge_quotes": "{count, plural, one {# request without a quote} other {# requests without a quote}}",
     "accountType_sale": "Sales partner",
-    "locked": "Available after verification"
+    "locked": "Available after verification",
+    "notifications": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "noNotifications": "No notifications yet.",
+    "loadingNotifications": "Loading notifications…",
+    "notificationsError": "Notifications could not be loaded."
   },
   "pages": {
     "overview": {

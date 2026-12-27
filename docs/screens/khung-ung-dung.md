@@ -10,7 +10,7 @@ Chỉ thấy mục menu phù hợp và có thể đăng xuất về màn đăng 
 
 Mọi trang trong `(app)` dùng `AppLayout`. `Sidebar`, `Topbar` và menu tài khoản bao quanh nội dung. `accountType` chọn khu vực. `visibleNav` lọc mục và tab con theo quyền.
 
-`useShellSummary` ghép badge, danh sách “Cần chú ý” và thẻ đang điểm danh từ dữ liệu các màn. Chuông hiện lời nhắc đã gửi, đơn từ và hồ sơ chờ duyệt, hoặc lời báo trống. Thu gọn menu lưu trong cookie `uadmin_sidebar`. Menu tài khoản có đổi ngôn ngữ, hồ sơ, Gói và thanh toán (quyền billing:read), đổi mật khẩu, đăng xuất. Khi dùng thử, Xác minh doanh nghiệp nằm ngay sau Tổng quan.
+`useShellSummary` ghép badge, danh sách “Cần chú ý” và thẻ đang điểm danh từ dữ liệu các màn. Chuông có ở mọi loại tài khoản: phần “Cần chú ý” (lời nhắc đã gửi, đơn từ và hồ sơ chờ duyệt) và phần “Thông báo” gồm thông báo trong app của người dùng, đọc lại mỗi phút. Mở một thông báo thì đánh dấu đã đọc. Thu gọn menu lưu trong cookie `uadmin_sidebar`. Menu tài khoản có đổi ngôn ngữ, hồ sơ, Gói và thanh toán (quyền billing:read), đổi mật khẩu, đăng xuất. Khi dùng thử, Xác minh doanh nghiệp nằm ngay sau Tổng quan.
 
 ## Nghiệm thu
 
@@ -18,9 +18,11 @@ Từ 901px, nút thu gọn và mở rộng nằm ở cuối cùng của menu tr�
 
 [SYS-4.1-05](../requirements/unou-system-features.md#sys-4.1-05), [SYS-4.1-06](../requirements/unou-system-features.md#sys-4.1-06), [SYS-4.1-07](../requirements/unou-system-features.md#sys-4.1-07), [SYS-4.2-01](../requirements/unou-system-features.md#sys-4.2-01)
 
-Tài khoản `admin` → vào `/` → chuyển `/admin` và thấy nhãn Quản trị hệ thống dưới logo khi mở rộng. Sáu mục chính theo prototype, tiếp theo là Duyệt tour và Cẩm nang du lịch. Luồng OTP quản trị chỉ vào khu vực này. Đối chiếu trang chủ doanh nghiệp bằng tài khoản mẫu `owner`. Đã đăng nhập → chọn đăng xuất → về [đăng nhập](dang-nhap.md) theo locale. Chuyển giữa nhiều tài khoản và nâng cấp tài khoản vẫn chờ đặc tả.
+Tài khoản `admin` → vào `/` → chuyển `/admin` và thấy nhãn Quản trị hệ thống dưới logo khi mở rộng. Sáu mục chính theo prototype, tiếp theo là Tour đang đăng và Cẩm nang du lịch. Luồng OTP quản trị chỉ vào khu vực này. Đối chiếu trang chủ doanh nghiệp bằng tài khoản mẫu `owner`. Đã đăng nhập → chọn đăng xuất → về [đăng nhập](dang-nhap.md) theo locale. Chuyển giữa nhiều tài khoản và nâng cấp tài khoản vẫn chờ đặc tả.
 
 Đã kiểm thử ngày 17/12/2026 với backend giả lập: quản trị viên, chủ doanh nghiệp, hướng dẫn viên và cá nhân nhận đúng menu; hướng dẫn viên mở `/organization/billing` bị chuyển đến trang thiếu quyền; chuông hiện đúng việc của tài khoản.
+
+Đã kiểm thử ngày 27/12/2026 trên Claude in Chrome bằng backend thật, tài khoản quản trị: mở chuông → “Chưa có thông báo nào”.
 
 Kịch bản theo yêu cầu sản phẩm:
 

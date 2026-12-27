@@ -125,7 +125,13 @@
     "badge_bookings": "{count} giữ chỗ chờ xác nhận",
     "badge_quotes": "{count} yêu cầu chưa báo giá",
     "accountType_sale": "Sale – cộng tác viên",
-    "locked": "Mở sau khi xác minh"
+    "locked": "Mở sau khi xác minh",
+    "notifications": "Thông báo",
+    "bellUnread": "Thông báo, {count} chưa đọc",
+    "unread": "Chưa đọc",
+    "noNotifications": "Chưa có thông báo nào.",
+    "loadingNotifications": "Đang tải thông báo…",
+    "notificationsError": "Chưa tải được thông báo."
   },
   "pages": {
     "overview": {

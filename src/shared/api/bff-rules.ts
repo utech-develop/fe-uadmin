@@ -155,6 +155,21 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "DELETE", path: "companies/:company/verification/files/:kind", user: "organization:manage" },
 
   // System. Every account type may read its overview, so that permission stands for "signed in".
+  // The real backend takes the reader from the token; the actor is for the mock one, which has no token.
+  {
+    method: "GET",
+    path: "system/notifications",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
+  {
+    method: "PATCH",
+    path: "system/notifications/:id/read",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
   { method: "GET", path: "system/admin/settings", admin: "system.setting:manage" },
   { method: "PUT", path: "system/admin/settings/:key", admin: "system.setting:manage" },
 

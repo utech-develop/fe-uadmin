@@ -152,6 +152,58 @@ export function seedSystem(db) {
   }));
   db.setting = (key, fallback) => JSON.parse(db.systemSettings.find((item) => item.key === key)?.value ?? fallback);
   db.smsUsed = 41_230;
+
+  db.notifications = db.accounts
+    .slice(0, 7)
+    .flatMap(({ id }) => [
+      ...(id === 1
+        ? [
+            [
+              id,
+              "SYSTEM",
+              "Hồ sơ mới chờ duyệt",
+              "Biển Đông Tour vừa gửi hồ sơ xác minh.",
+              "/admin/organizations",
+              0,
+              null,
+            ],
+          ]
+        : []),
+      [id, "SYSTEM", "Bảo trì hệ thống", "Hệ thống bảo trì từ 23:00 đến 23:30 tối nay.", null, -1, null],
+      [
+        id,
+        "SYSTEM",
+        "Chào mừng đến Ovenote",
+        "Cập nhật hồ sơ để bắt đầu sử dụng.",
+        "/account/profile",
+        -20,
+        at(-20, "10:00"),
+      ],
+    ])
+    .map(([userId, category, title, body, linkUrl, day, readAt]) => ({
+      ...{ id: newId(), userId, channel: "APP", category, title, body, linkUrl, createdAt: at(day, "06:30"), readAt },
+    }));
+  db.loginLocks = [{ phone: "0987654321", lockedAt: at(-1, "22:31"), attempts: 5 }];
+
+  db.audit = [
+    [at(0, "07:57"), 2, "NOTIFICATION", "Gửi thông báo", "“Bạn chưa điểm danh tại Văn Miếu.” · 6 người"],
+    [at(0, "07:12"), 1, "AUTH", "Đăng nhập", "Trình duyệt Chrome, Hà Nội"],
+    [at(0, "06:05"), null, "SYSTEM", "Cảnh báo hạn mức SMS", "Đã dùng 82% hạn mức tháng này"],
+    [at(-1, "22:31"), null, "AUTH", "Khoá tạm đăng nhập", "098****321 · nhập sai OTP 5 lần"],
+    [at(-1, "17:05"), 15, "DATA", "Nhập người tham gia", "Hội thảo đối tác miền Trung · 210 người"],
+    [at(-2, "14:10"), 2, "ACCOUNT", "Mời thành viên", "Bùi Ngọc Hoa · Hướng dẫn viên"],
+    [at(-3, "15:50"), 12, "ACCOUNT", "Đăng ký tổ chức", "Công ty Biển Đông Tour · chờ duyệt"],
+    [at(-3, "08:30"), 11, "SETTING", "Đổi cài đặt", "Thời hạn mã OTP: 3 → 5 phút"],
+    [at(-5, "10:12"), 1, "ACCOUNT", "Thêm tài khoản", "Đỗ Hoài Thu · Cá nhân"],
+    [at(-6, "21:30"), 18, "AUTH", "Đăng nhập", "Ứng dụng di động, Hà Nội"],
+    [at(-9, "09:18"), 3, "DATA", "Xuất danh sách nhân viên", "Công ty Du lịch Xanh Travel · 9 người"],
+    [at(-14, "16:44"), 16, "NOTIFICATION", "Hẹn giờ nhắc nhở", "Trại tiếng Anh mùa đông · 64 người"],
+    [at(-34, "09:02"), 1, "ACCOUNT", "Khoá tài khoản", "Hoàng Minh Dũng · Tạo nhiều sự kiện rác"],
+    [at(-58, "14:25"), 1, "ACCOUNT", "Khoá tổ chức", "Du lịch Hướng Dương · Gửi SMS quảng cáo sai mục đích"],
+  ].map(([time, actorId, kind, action, detail], index) => ({ id: index + 1, at: time, actorId, kind, action, detail }));
+  /** Records what somebody did. `subjectId` also shows the entry on that account's page. */
+  db.log = (actorId, kind, action, detail, subjectId = null) =>
+    db.audit.unshift({ id: newId(), at: now(), actorId: Number(actorId) || null, kind, action, detail, subjectId });
 }
 
 export function systemRoutes(db) {
@@ -380,6 +432,21 @@ export function systemRoutes(db) {
       });
       db.log(null, "SETTING", "Đổi cài đặt", `${key}: ${row.value}`);
       return row;
+    },
+
+    "GET system/notifications": ({ query }) =>
+      paged(
+        db.notifications
+          .filter((item) => item.userId === Number(query.get("actorUserId")))
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        query,
+      ).map(({ userId: _, ...item }) => item),
+    "PATCH system/notifications/:id/read": ({ id, query }) => {
+      const row = db.notifications.find(
+        (item) => item.id === Number(id) && item.userId === Number(query.get("actorUserId")),
+      );
+      if (row) row.readAt ??= now();
+      return Boolean(row);
     },
 
     "GET users/me": ({ query }) => profileView(account(query.get("actorUserId"))),
