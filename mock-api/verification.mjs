@@ -1,14 +1,21 @@
 /**
- * Proposed endpoints for verifying a company and for sales partners, as the
- * prototype draws them. The real backend answers other paths or none
- * (`docs/api/backend-contract.md`, "API đề xuất"). What an administrator
- * reads about a round (`roundOf`, `verification/documents`) is as in the real one.
+ * Verification of a company, as the real backend does it: the answers are kept
+ * unread as one JSON text per round, files are uploaded on their own and named
+ * when the round is sent. The routes of sales partners are proposals.
  */
 import { conflict, fail, find, newId, now } from "./http.mjs";
 
-const STEPS = ["legal", "contact", "about", "documents"];
-const TRAVEL = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE = 15 * 1024 * 1024;
+const KINDS = ["BUSINESS_REG", "TRAVEL_LICENSE", "REP_ID", "OTHER"];
+/** By the first bytes: what the sample files and an upload can be. */
+const fileType = (file) =>
+  file?.subarray(0, 4).toString("latin1") === "%PDF"
+    ? "application/pdf"
+    : file?.[0] === 0xff && file[1] === 0xd8
+      ? "image/jpeg"
+      : file?.subarray(1, 4).toString("latin1") === "PNG"
+        ? "image/png"
+        : null;
 
 export const slugOf = (name) =>
   name
@@ -19,17 +26,10 @@ export const slugOf = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-export function blankDraft(company) {
-  return {
-    ...{ id: newId(), companyId: company.id, roundNo: 1, status: "DRAFT" },
-    ...{ values: {}, done: [], files: {}, skipped: false, savedAt: null, submittedAt: null },
-  };
-}
-
 /** The fields the real backend has for a round. */
-export const roundOf = ({ id, companyId, roundNo, status, done, values }) => ({
-  ...{ id, companyId, roundNo, status, currentStep: Math.min(done.length + 1, 5) },
-  snapshotJson: JSON.stringify(values),
+export const roundOf = ({ id, companyId, roundNo, status, currentStep, snapshot }) => ({
+  ...{ id, companyId, roundNo, status, currentStep },
+  snapshotJson: JSON.stringify(snapshot),
 });
 
 /** One page that only shows its title. */
@@ -54,20 +54,33 @@ function samplePdf(title) {
 }
 
 /** The round of the sample company that waits for an administrator. */
-function sentRound(company) {
-  const file = (fileName) => ({ fileId: newId(), fileName, size: 180_000, fileUrl: "", uploadedAt: now() });
-  return {
-    ...blankDraft(company),
-    ...{ status: "SUBMITTED", done: [...STEPS], savedAt: now(), submittedAt: now() },
-    files: { BUSINESS_REG: file("dang-ky-kinh-doanh.pdf"), TRAVEL_LICENSE: file("giay-phep-lu-hanh.pdf") },
-    values: {
+function seedSentRound(db, company) {
+  const documents = [
+    ["BUSINESS_REG", "dang-ky-kinh-doanh.pdf"],
+    ["TRAVEL_LICENSE", "giay-phep-lu-hanh.pdf"],
+  ].map(([kind, fileName]) => {
+    const file = { id: newId(), companyId: company.id, fileName, mimeType: "application/pdf" };
+    db.verificationFiles.push({ ...file, content: samplePdf(fileName) });
+    return { kind, fileId: file.id, docNo: null };
+  });
+  const files = documents.map(({ kind, fileId }, index) => [
+    kind,
+    { fileId, fileName: db.verificationFiles[index].fileName, size: 180_000 },
+  ]);
+  db.verifications.push({
+    ...{ id: newId(), companyId: company.id, roundNo: 1, status: "SUBMITTED", currentStep: 5, documents },
+    snapshot: {
       ...{ taxCode: company.taxCode, legalName: "Công ty TNHH Biển Đông Tour", shortName: "Biển Đông" },
       ...{ foundedYear: "2019", size: "M", street: "25 Bạch Đằng", ward: "Phường Hải Châu", province: "Đà Nẵng" },
       ...{ repName: "Hoàng Hải Yến", repTitle: "Giám đốc", repPhone: "0900000201", phone: "0900000200" },
       ...{ email: company.email, hours: "8:00–17:30, thứ Hai đến thứ Bảy", intro: company.description },
       ...{ strengths: "Cù Lao Chàm, Lý Sơn", invoiceSame: true, invoiceEmail: company.email },
+      form: {
+        ...{ done: ["legal", "contact", "about", "documents"], files: Object.fromEntries(files) },
+        ...{ skipped: false, savedAt: now(), submittedAt: now() },
+      },
     },
-  };
+  });
 }
 
 /** A company that signed up a day ago and has not started verification, for the sample account. */
@@ -75,10 +88,15 @@ export function seedVerification(db) {
   const company = {
     ...{ id: 3, slug: "sen-vang-travel", name: "Sen Vàng Travel", taxCode: null, hotline: null, email: null },
     ...{ address: null, logoUrl: null, description: null, verifyStatus: "UNVERIFIED", verifyNote: null },
-    types: ["TRAVEL_DOMESTIC"],
+    companyType: "TRAVEL_DOMESTIC",
   };
   db.companies.push(company);
-  db.verifications = [blankDraft(company), sentRound(db.companies.find((item) => item.id === 2))];
+  db.verifications = [];
+  db.verificationFiles = [];
+  seedSentRound(
+    db,
+    db.companies.find((item) => item.id === 2),
+  );
   db.signups = [];
   // Files of a round have no link of their own.
   for (const item of db.documents) if (item.companyId === 2) item.fileUrl = null;
@@ -91,28 +109,11 @@ export function verificationRoutes(db) {
     if (!row) fail(403, "Sales account required");
     return row;
   };
-  const draftOf = (id) => {
-    const owner = company(id);
-    let row = db.verifications.find((item) => item.companyId === owner.id);
-    if (!row) db.verifications.push((row = blankDraft(owner)));
-    return row;
-  };
-  const view = (id) => {
-    const owner = company(id);
-    const row = draftOf(id);
-    // The draft for its company, the round for administrators: the paths are the same.
-    return {
-      ...row,
-      ...roundOf(row),
-      types: owner.types ?? [],
-      verifyStatus: owner.verifyStatus,
-      verifyNote: owner.verifyNote,
-    };
-  };
-  const editable = (id) => {
-    if (company(id).verifyStatus === "PENDING") fail(422, "Hồ sơ đang chờ duyệt, không sửa được");
-    if (company(id).verifyStatus === "VERIFIED") fail(422, "Doanh nghiệp đã được xác minh");
-  };
+  const roundsOf = (id) =>
+    db.verifications.filter((item) => item.companyId === Number(id)).sort((a, b) => b.roundNo - a.roundNo);
+  const latest = (id) => roundsOf(id)[0] ?? fail(422, "Chưa có hồ sơ xác minh doanh nghiệp.");
+  const fileOf = (id, fileId) =>
+    db.verificationFiles.find((item) => item.id === Number(fileId) && item.companyId === Number(id));
 
   return {
     "GET sales/me": ({ query }) => {
@@ -159,103 +160,66 @@ export function verificationRoutes(db) {
       row.status = "active";
       return { status: row.status };
     },
-    "GET companies/:company/verification": ({ company: id }) => view(id),
-    /** Saves the draft; `step` marks that part as done, `skipped` starts the trial. */
-    "PUT companies/:company/verification": ({ company: id, body }) => {
-      const row = draftOf(id);
-      if (body.skipped !== undefined) row.skipped = Boolean(body.skipped);
-      if (body.values) {
-        editable(id);
-        if (row.status !== "DRAFT") Object.assign(row, { status: "DRAFT", roundNo: row.roundNo + 1 });
-        row.values = { ...row.values, ...body.values };
-      }
-      if (STEPS.includes(body.step) && !row.done.includes(body.step)) row.done.push(body.step);
-      row.savedAt = now();
-      return view(id);
-    },
-    "POST companies/:company/verification/files/:kind": ({ company: id, kind, file }) => {
-      editable(id);
-      if (!["BUSINESS_REG", "TRAVEL_LICENSE", "OWNER_ID", "LOGO"].includes(kind))
-        fail(400, "Loại giấy tờ không hợp lệ");
-      if (!file) fail(400, "Thiếu file");
-      if (
-        kind === "LOGO" &&
-        !file.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) &&
-        !file.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex"))
-      )
-        fail(422, "Logo phải là ảnh PNG hoặc JPG");
-      if (file.length > MAX_FILE) fail(422, "File lớn hơn 10 MB");
-      const row = draftOf(id);
-      row.files[kind] = {
-        fileId: newId(),
-        fileName: file.filename,
-        size: file.length,
-        fileUrl: `https://files.example.com/verification/${id}/${encodeURIComponent(file.filename)}`,
-        uploadedAt: now(),
-      };
-      return view(id);
-    },
-    "DELETE companies/:company/verification/files/:kind": ({ company: id, kind }) => {
-      editable(id);
-      const row = draftOf(id);
-      delete row.files[kind];
-      row.done = row.done.filter((step) => step !== "documents");
-      return view(id);
-    },
-    /** Sends the draft for review: copies it onto the company and files the papers. */
-    "POST companies/:company/verification": ({ company: id, body }) => {
-      editable(id);
-      if (!body.confirmed) fail(422, "Cần xác nhận thông tin là đúng");
+    "GET companies/:company/verification": ({ company: id }) => roundOf(latest(id)),
+    /** Replaces the draft, or starts the next round when the last one was decided. */
+    "PUT companies/:company/verification/draft": ({ company: id, body }) => {
       const owner = company(id);
-      const row = draftOf(id);
-      const values = row.values;
-      const missing = STEPS.find((step) => !row.done.includes(step));
-      if (missing) fail(422, `Phần ${missing} chưa xong`);
-      if (!row.files.BUSINESS_REG) fail(422, "Thiếu giấy chứng nhận đăng ký doanh nghiệp");
-      if ((owner.types ?? []).some((type) => TRAVEL.includes(type)) && !row.files.TRAVEL_LICENSE)
-        fail(422, "Thiếu giấy phép kinh doanh dịch vụ lữ hành");
-      if (db.companies.some((item) => item.id !== owner.id && item.taxCode && item.taxCode === values.taxCode))
-        fail(409, "Mã số thuế này đã được doanh nghiệp khác đăng ký");
-      Object.assign(owner, {
-        taxCode: values.taxCode,
-        email: values.email ?? owner.email,
-        hotline: values.hotline || values.phone || owner.hotline,
-        address: [values.street, values.ward, values.province].filter(Boolean).join(", "),
-        logoUrl: row.files.LOGO?.fileUrl ?? owner.logoUrl,
-        description: values.intro || owner.description,
-        verifyStatus: "PENDING",
-        verifyNote: null,
-      });
-      for (const [kind, file] of Object.entries(row.files)) {
-        if (kind === "LOGO") continue;
+      if (!body.snapshot || !(body.currentStep >= 1 && body.currentStep <= 5)) fail(400, "Validation failure");
+      const [last] = roundsOf(id);
+      if (last?.status === "SUBMITTED") fail(422, "Hồ sơ đang chờ duyệt, chưa thể chỉnh sửa.");
+      let row = last?.status === "DRAFT" ? last : null;
+      if (!row) {
+        row = { id: newId(), companyId: owner.id, roundNo: (last?.roundNo ?? 0) + 1, status: "DRAFT", documents: [] };
+        db.verifications.push(row);
+      }
+      Object.assign(row, { currentStep: body.currentStep, snapshot: body.snapshot });
+      return roundOf(row);
+    },
+    "POST companies/:company/verification/documents": ({ company: id, file }) => {
+      const mimeType = fileType(file);
+      if (!mimeType || file.length > MAX_FILE) fail(422, "Tệp không hợp lệ. Chỉ nhận PDF, JPG, PNG tối đa 15 MB.");
+      const row = { id: newId(), companyId: company(id).id, fileName: file.filename, mimeType };
+      db.verificationFiles.push({ ...row, content: file });
+      return { ...row, sizeBytes: file.length, purpose: "DOCUMENT" };
+    },
+    /** Like the real one, leaves the answers in the round: nothing is copied onto the company. */
+    "POST companies/:company/verification/submit": ({ company: id, body }) => {
+      const owner = company(id);
+      const documents = body.documents ?? [];
+      const has = (kind) => documents.some((item) => item.kind === kind);
+      if (!body.snapshot || !documents.length || documents.some((item) => !KINDS.includes(item.kind))) {
+        fail(400, "Validation failure");
+      }
+      if (!body.confirmed) fail(422, "Cần xác nhận thông tin là đúng.");
+      if (!has("BUSINESS_REG")) fail(422, "Tải giấy chứng nhận đăng ký doanh nghiệp.");
+      const row = roundsOf(id)[0];
+      if (row?.status !== "DRAFT") fail(422, "Không có hồ sơ nháp để gửi xác minh.");
+      if (owner.companyType?.startsWith("TRAVEL_") && !has("TRAVEL_LICENSE")) {
+        fail(422, "Doanh nghiệp lữ hành cần giấy phép kinh doanh dịch vụ lữ hành.");
+      }
+      if (documents.some((item) => !fileOf(id, item.fileId))) fail(422, "Tệp giấy tờ không tồn tại.");
+      for (const { kind } of documents) {
         db.documents.push({
-          ...{ id: newId(), companyId: owner.id, kind, fileUrl: file.fileUrl, expiryDate: null },
+          ...{ id: newId(), companyId: owner.id, kind, fileUrl: null, expiryDate: null },
           ...{ status: "PENDING", reviewNote: null },
         });
       }
-      Object.assign(row, { submittedAt: now(), status: "SUBMITTED" });
-      return view(id);
+      Object.assign(row, { status: "SUBMITTED", currentStep: 5, snapshot: body.snapshot, documents });
+      Object.assign(owner, { verifyStatus: "PENDING", verifyNote: null });
+      return roundOf(row);
     },
     "GET companies/:company/verification/documents": ({ company: id }) => {
-      const row = draftOf(id);
-      if (row.status === "DRAFT") return [];
-      return Object.entries(row.files)
-        .filter(([kind]) => kind !== "LOGO")
-        .map(([kind, { fileId, fileName }]) => ({
-          ...{ fileId, fileName, kind: kind === "OWNER_ID" ? "REP_ID" : kind, docNo: null },
-          status: row.status === "SUBMITTED" ? "PENDING" : row.status,
-          downloadUrl: `/api/v1/companies/${row.companyId}/verification/documents/${fileId}`,
-        }));
+      const [row] = roundsOf(id);
+      return (row?.documents ?? []).map(({ kind, fileId, docNo }) => ({
+        ...{ fileId, fileName: fileOf(id, fileId).fileName, kind, docNo },
+        status: row.status === "SUBMITTED" ? "PENDING" : row.status,
+        downloadUrl: `/api/v1/companies/${row.companyId}/verification/documents/${fileId}`,
+      }));
     },
     "GET companies/:company/verification/documents/:document": ({ company: id, document }) => {
-      const item = Object.values(draftOf(id).files).find(({ fileId }) => String(fileId) === document);
-      if (!item) fail(404, "Không tìm thấy tệp.");
+      const item = fileOf(id, document) ?? fail(404, "Không tìm thấy tệp.");
       const name = encodeURIComponent(item.fileName);
-      return {
-        file: samplePdf(item.fileName),
-        type: "application/pdf",
-        disposition: `attachment; filename*=UTF-8''${name}`,
-      };
+      return { file: item.content, type: item.mimeType, disposition: `attachment; filename*=UTF-8''${name}` };
     },
   };
 }

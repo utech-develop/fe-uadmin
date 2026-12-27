@@ -13,11 +13,14 @@ import { useApiErrorMessage } from "./use-api-error-message";
 export function useAction<TInput, TResult>(options: {
   mutationFn: (input: TInput) => Promise<TResult>;
   invalidate: readonly QueryKey[];
+  /** Actions with the same scope run one after another, for changes that build on each other's result. */
+  scope?: string;
 }) {
   const queryClient = useQueryClient();
   const errorMessage = useApiErrorMessage();
   const mutation = useMutation({
     mutationFn: options.mutationFn,
+    scope: options.scope ? { id: options.scope } : undefined,
     onSuccess: () => Promise.all(options.invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   });
   return {

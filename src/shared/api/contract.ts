@@ -19,28 +19,8 @@ export type Company = {
   description: string | null;
   verifyStatus: string | null;
   verifyNote: string | null;
-};
-
-/** File attached to a verification draft. */
-export type VerificationFile = { fileName: string; size: number; fileUrl: string; uploadedAt: string };
-
-/**
- * What the company has filled in to be verified, saved step by step.
- * Proposed: only the mock backend has it (`GET companies/me/verification`).
- */
-export type VerificationDraft = {
-  companyId: number;
-  values: Record<string, string | boolean | undefined>;
-  /** Finished parts: legal, contact, about, documents. */
-  done: string[];
-  files: Partial<Record<"BUSINESS_REG" | "TRAVEL_LICENSE" | "OWNER_ID" | "LOGO", VerificationFile>>;
-  /** The owner chose to try the app before verifying. */
-  skipped: boolean;
-  savedAt: string | null;
-  submittedAt: string | null;
-  types: string[];
-  verifyStatus: string | null;
-  verifyNote: string | null;
+  /** As chosen at sign-up. The real backend keeps it but does not return it yet. */
+  companyType?: string | null;
 };
 
 /** One round of asking to be verified: what the company sent, frozen at that time. */

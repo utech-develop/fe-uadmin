@@ -1,9 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { verificationKey } from "@/shared/data/company";
-import { companyKeys } from "@/shared/data/company";
+import {
+  companyKeys,
+  toVerificationDraft,
+  trialKey,
+  verificationKey,
+  type VerificationDraft,
+  type VerificationFileKind,
+} from "@/shared/data/company";
 import { systemKeys } from "@/shared/data/system";
 import { useAction } from "@/shared/hooks/use-action";
 
@@ -45,20 +51,53 @@ export const usePlansQuery = () =>
   useQuery({ queryKey: [...companyKeys.all, "plans"], queryFn: organizationApi.plans, staleTime: 5 * 60_000 });
 
 export { useVerificationQuery } from "@/shared/data/company";
-export const useSaveVerification = () =>
-  useAction({
+/** Change to the draft of the caller's company; `file: null` takes that paper out. */
+export type VerificationChange = {
+  values?: Record<string, unknown>;
+  /** Part that is finished with this save. */
+  step?: string;
+  skipped?: boolean;
+  kind?: VerificationFileKind;
+  file?: File | null;
+};
+export function useSaveVerification() {
+  const queryClient = useQueryClient();
+  return useAction({
     invalidate: [verificationKey],
-    mutationFn: (body: Parameters<typeof organizationApi.saveVerification>[0]) =>
-      organizationApi.saveVerification(body),
+    // The backend replaces the whole form, so each save has to start from the result of the one before.
+    scope: "verification",
+    async mutationFn({ values, step, skipped, kind, file }: VerificationChange) {
+      const stored = file ? await organizationApi.uploadVerificationFile(file) : null;
+      const draft = queryClient.getQueryData<VerificationDraft>(verificationKey) ?? toVerificationDraft(null);
+      const files = { ...draft.files };
+      if (kind && file === null) delete files[kind];
+      if (kind && stored) files[kind] = { fileId: stored.id, fileName: stored.fileName, size: stored.sizeBytes };
+      const done = kind && file === null ? draft.done.filter((part) => part !== "documents") : draft.done;
+      const next: VerificationDraft = {
+        values: { ...draft.values, ...values },
+        done: step && !done.includes(step) ? [...done, step] : done,
+        files,
+        skipped: skipped ?? draft.skipped,
+        savedAt: new Date().toISOString(),
+        submittedAt: null,
+      };
+      await organizationApi.saveVerification(next);
+      queryClient.setQueryData(verificationKey, next);
+    },
   });
-export const useVerificationFile = () =>
-  useAction({
-    invalidate: [verificationKey],
-    mutationFn: ({ kind, file }: { kind: string; file: File | null }) =>
-      file ? organizationApi.uploadVerificationFile(kind, file) : organizationApi.removeVerificationFile(kind),
-  });
+}
+/** Opens the rest of the app to a company whose form is waiting for review, until the page is reloaded. */
+export function useStartTrial() {
+  const queryClient = useQueryClient();
+  return () => queryClient.setQueryData(trialKey, true);
+}
 export const useSubmitVerification = () =>
-  useAction({ invalidate, mutationFn: () => organizationApi.submitVerification() });
+  useAction({
+    invalidate,
+    scope: "verification",
+    mutationFn: (draft: VerificationDraft) =>
+      organizationApi.submitVerification({ ...draft, submittedAt: new Date().toISOString() }),
+  });
 
 export const useSaveProfile = () =>
   useAction({ invalidate, mutationFn: (values: ProfileInput) => organizationApi.saveProfile(values) });

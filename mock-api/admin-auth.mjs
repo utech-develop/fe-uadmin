@@ -6,7 +6,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { conflict, fail, find, need, newId, now, oneOf } from "./http.mjs";
-import { blankDraft, slugOf } from "./verification.mjs";
+import { slugOf } from "./verification.mjs";
 
 const OTP_SECONDS = 120;
 const MAX_ATTEMPTS = 5;
@@ -121,10 +121,9 @@ export function adminAuthRoutes(db) {
         const company = {
           ...{ id: newId(), slug: `${slugOf(signup.companyName)}-${Date.now() % 10000}`, name: signup.companyName },
           ...{ taxCode: null, hotline: null, email: signup.email, address: null, logoUrl: null, description: null },
-          ...{ verifyStatus: "UNVERIFIED", verifyNote: null, types: [signup.companyType] },
+          ...{ verifyStatus: "UNVERIFIED", verifyNote: null, companyType: signup.companyType },
         };
         db.companies.push(company);
-        db.verifications.push(blankDraft(company));
         companyId = company.id;
       }
       const userId = newId();

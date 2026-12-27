@@ -4,9 +4,9 @@ import { CalendarPlusIcon, CheckIcon, FlagIcon, ScanLineIcon, ShieldCheckIcon, U
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { Company, VerificationDraft } from "@/shared/api/contract";
+import type { Company } from "@/shared/api/contract";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
-import { useCompanyQuery } from "@/shared/data/company";
+import { useCompanyQuery, type VerificationDraft } from "@/shared/data/company";
 import { Link } from "@/shared/i18n/navigation";
 import { Button } from "@/shared/ui/button";
 import { Callout } from "@/shared/ui/callout";
@@ -16,7 +16,7 @@ import { StatusBadge } from "@/shared/ui/status-badge";
 import { cn } from "@/shared/utils/cn";
 import { formatDateTime } from "@/shared/utils/format";
 
-import { useSaveVerification, useVerificationQuery } from "../api/queries";
+import { useSaveVerification, useStartTrial, useVerificationQuery } from "../api/queries";
 import {
   firstTodo,
   isTravelCompany,
@@ -74,11 +74,12 @@ function VerifyHome({ company, draft }: { company: Company; draft: VerificationD
   const t = useTranslations("verification");
   const { user } = useCurrentUser();
   const save = useSaveVerification();
-  const travel = isTravelCompany(draft.types);
+  const startTrial = useStartTrial();
+  const travel = isTravelCompany(company.companyType);
   const doneCount = VERIFY_STEPS.filter((step) => stepDone(draft, step)).length;
   const next = firstTodo(draft);
   const firstName = user?.name.split(" ").at(-1) ?? "";
-  const skip = () => save.run({ skipped: true }, t("skipped"));
+  const skip = () => void save.run({ skipped: true }, t("skipped")).catch(() => undefined);
 
   if (company.verifyStatus === "PENDING") {
     const steps = [
@@ -114,9 +115,7 @@ function VerifyHome({ company, draft }: { company: Company; draft: VerificationD
               ))}
             </ol>
             <div className="flex flex-wrap gap-2.5">
-              <Button onClick={skip} disabled={save.isPending}>
-                {t("tryWhileWaiting")}
-              </Button>
+              <Button onClick={startTrial}>{t("tryWhileWaiting")}</Button>
               <Button asChild variant="outline">
                 <Link href="/verification/submit">{t("viewSent")}</Link>
               </Button>
@@ -153,7 +152,7 @@ function VerifyHome({ company, draft }: { company: Company; draft: VerificationD
                     {done
                       ? t("stepDone")
                       : step === "documents"
-                        ? t("filesNeeded", { count: requiredFiles(draft.types).length })
+                        ? t("filesNeeded", { count: requiredFiles(company.companyType).length })
                         : ""}
                   </span>
                 </li>
@@ -238,7 +237,7 @@ export function VerificationGate({ children }: { children: ReactNode }) {
   if (company.isPending) return <LoadingState label={t("loading")} />;
   if (!needsVerification(company.data.verifyStatus)) return children;
   if (draft.isPending) return <LoadingState label={t("loading")} />;
-  // Without the proposed API there is nothing to fill in here; the profile page still shows the status.
+  // Without the verification API there is nothing to fill in here; the profile page still shows the status.
   if (!draft.data) return children;
   if (!draft.data.skipped) return <VerifyHome company={company.data} draft={draft.data} />;
   return (

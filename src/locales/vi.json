@@ -577,7 +577,6 @@
     "documentKind": {
       "BUSINESS_REG": "Giấy đăng ký doanh nghiệp",
       "TRAVEL_LICENSE": "Giấy phép kinh doanh lữ hành",
-      "OWNER_ID": "Giấy tờ người đại diện",
       "OTHER": "Giấy tờ khác",
       "REP_ID": "Giấy tờ người đại diện"
     },
@@ -2200,12 +2199,10 @@
     "invoiceEmail": "Email nhận hoá đơn",
     "invoice": "Xuất hoá đơn",
     "filesIntro": "PDF, JPG hoặc PNG, tối đa {max} MB mỗi file. Chỉ quản trị viên Ovenote xem được.",
-    "ownerId": "CCCD người đại diện",
     "fileHint": {
       "BUSINESS_REG": "Bản scan hoặc ảnh chụp rõ cả mặt có mã số thuế.",
       "TRAVEL_LICENSE": "Bắt buộc với doanh nghiệp lữ hành.",
-      "OWNER_ID": "Giúp Ovenote duyệt nhanh hơn.",
-      "LOGO": "Ảnh PNG hoặc JPG vuông, tối thiểu 256 × 256 px."
+      "REP_ID": "Giúp Ovenote duyệt nhanh hơn."
     },
     "upload": "Tải lên",
     "replace": "Thay file",
@@ -2244,8 +2241,7 @@
       "travelLicense": "Doanh nghiệp lữ hành cần giấy phép kinh doanh dịch vụ lữ hành.",
       "confirm": "Cần xác nhận thông tin là đúng."
     },
-    "yearPlaceholder": "VD: 2015",
-    "logo": "Logo doanh nghiệp"
+    "yearPlaceholder": "VD: 2015"
   },
   "sale": {
     "title": "Chào {name}",

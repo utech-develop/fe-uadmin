@@ -2,22 +2,22 @@
 
 Doanh nghiệp chưa xác minh điền hồ sơ 5 bước để Ovenote duyệt. Trong lúc đó có thể dùng thử với hạn mức nhỏ.
 
-| Route hoặc phạm vi                      | Người dùng và quyền                  | Hiện trạng                   |
-| --------------------------------------- | ------------------------------------ | ---------------------------- |
-| `/` khi chưa xác minh                   | organization:read, tài khoản tổ chức | Đã nối API đề xuất (giả lập) |
-| `/verification`, `/verification/[step]` | organization:manage                  | Đã nối API đề xuất (giả lập) |
+| Route hoặc phạm vi                      | Người dùng và quyền                  | Hiện trạng |
+| --------------------------------------- | ------------------------------------ | ---------- |
+| `/` khi chưa xác minh                   | organization:read, tài khoản tổ chức | Đã nối API |
+| `/verification`, `/verification/[step]` | organization:manage                  | Đã nối API |
 
 ## Luồng sử dụng
 
 - **Tổng quan khi chưa xác minh** (`VerificationGate`): lời chào, nhãn trạng thái, 5 bước kèm "Đã xong", nút Bắt đầu/Tiếp tục xác minh, "Tạm bỏ qua, dùng thử trước", số phần đã xong, hạn mức dùng thử và cột "Sau khi xác minh, bạn dùng được".
-- **Chờ duyệt**: tiến độ 3 bước (đã gửi, Ovenote kiểm tra, hoạt động), "Dùng thử trong lúc chờ duyệt", "Xem hồ sơ đã gửi".
+- **Chờ duyệt**: tiến độ 3 bước (đã gửi, Ovenote kiểm tra, hoạt động), "Dùng thử trong lúc chờ duyệt" (nhớ tới khi tải lại trang, vì hồ sơ đã gửi không lưu thêm được), "Xem hồ sơ đã gửi".
 - **Bị trả lại**: thông báo lý do, nút "Sửa hồ sơ và gửi lại".
 - **Dùng thử**: tổng quan bình thường, có dải báo trạng thái và nút về trang xác minh.
 - **Trang 5 bước**: cột bước bên trái (bước đã xong có dấu tích), form bên phải, thanh nút dính đáy (Để sau/Quay lại, Lưu nháp, Lưu và tiếp tục). Mỗi lần chuyển bước lưu nháp lên server.
   1. Pháp lý: mã số thuế 10 hoặc 13 số, tên theo giấy phép, tên viết tắt, năm thành lập (1950 đến năm nay), quy mô, địa chỉ 2 cấp (34 tỉnh/thành).
   2. Liên hệ: người đại diện, chức vụ, số điện thoại; số, email doanh nghiệp; hotline, website, Facebook, Zalo, giờ làm việc.
   3. Giới thiệu và thanh toán: giới thiệu ≤ 500 ký tự, thế mạnh; tài khoản ngân hàng (điền một ô thì phải đủ ba); thông tin hoá đơn (mặc định giống pháp lý).
-  4. Giấy tờ: PDF/JPG/PNG ≤ 5 MB. Bắt buộc giấy đăng ký doanh nghiệp; thêm giấy phép lữ hành nếu loại hình có lữ hành. CCCD tuỳ chọn.
+  4. Giấy tờ: PDF/JPG/PNG ≤ 4 MB. Bắt buộc giấy đăng ký doanh nghiệp; thêm giấy phép lữ hành nếu loại hình có lữ hành (chưa biết loại hình thì chỉ nhắc, backend chặn khi gửi thiếu). CCCD tuỳ chọn.
   5. Xem lại và gửi: từng phần có nút Sửa, ô xác nhận bắt buộc. Gửi xong về `/` ở trạng thái chờ duyệt, hồ sơ khoá sửa.
 - Quản trị viên duyệt ở [Chi tiết tổ chức](chi-tiet-to-chuc.md) như trước; giấy tờ đã gửi thành các dòng giấy tờ chờ duyệt.
 
@@ -32,14 +32,16 @@ Doanh nghiệp chưa xác minh điền hồ sơ 5 bước để Ovenote duyệt.
 - Bước 5 bấm Gửi khi chưa tích xác nhận → báo lỗi. Tích rồi gửi → về `/`, nhãn Chờ xác minh, tiến độ 3 bước.
 - Bấm "Dùng thử trong lúc chờ duyệt" → tổng quan sự kiện hiện kèm dải "Hồ sơ đang chờ Ovenote duyệt".
 
+Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập, chưa thử trên giao diện: gửi thiếu giấy phép lữ hành bị từ chối; gửi đủ → chờ duyệt, không sửa được; bị từ chối → lưu nháp mở vòng 2, gửi lại, duyệt → đã xác minh.
+
 ## Giới hạn và phần cần chốt
 
-- Backend chưa có API nháp xác minh và tải file. Không có API thì `/` hiện tổng quan bình thường, trang `/verification` báo chưa hỗ trợ; giấy tờ vẫn gửi bằng liên kết ở [Hồ sơ doanh nghiệp](ho-so-doanh-nghiep.md).
+- Chưa chạy được trên backend thật: tài khoản doanh nghiệp chưa có `companyId` và kho tệp R2 chưa cấu hình.
+- Backend không trả lý do từ chối và không chép thông tin hồ sơ sang doanh nghiệp.
 - Đã kiểm thử với newcompany trên Edge. Trước khi dùng thử, menu hiện biểu tượng khoá và mở trực tiếp /events quay về tổng quan. Backend thật phải kiểm tra quyền.
-- Bước giới thiệu nhận logo PNG hoặc JPG vuông từ 256 px, tối đa 5 MB. API mẫu lưu thông tin tệp, không lưu ảnh thật.
 - Hạn mức dùng thử (3 sự kiện, 100 người, 500 SMS) đang là hằng số ở FE, lấy theo prototype; nên lấy từ cài đặt hệ thống.
-- Chưa tải logo ở bước 3 như prototype.
+- Bước 3 không tải logo: backend chỉ nhận giấy tờ. Logo nhập bằng liên kết ở [Hồ sơ doanh nghiệp](ho-so-doanh-nghiep.md).
 
 ## Căn cứ
 
-[Mã nguồn](../../src/features/organization/pages/verification-page.tsx), [tổng quan khi chưa xác minh](../../src/features/organization/pages/verification-home.tsx). Tham chiếu prototype: `#xac-minh/<bước>`. [Hợp đồng backend](../api/backend-contract.md#api-đề-xuất) · [Độ phủ FE](../requirements/fe-coverage.md).
+[Mã nguồn](../../src/features/organization/pages/verification-page.tsx), [tổng quan khi chưa xác minh](../../src/features/organization/pages/verification-home.tsx). Tham chiếu prototype: `#xac-minh/<bước>`. [Hợp đồng backend](../api/backend-contract.md#quy-ước-app-tự-đặt) · [Độ phủ FE](../requirements/fe-coverage.md).

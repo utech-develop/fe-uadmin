@@ -11,10 +11,11 @@ import type {
   Payment,
   Plan,
   Subscription,
+  StoredFile,
   VerificationDocument,
-  VerificationDraft,
   VerificationRound,
 } from "@/shared/api/contract";
+import { toSnapshot, type VerificationDraft } from "@/shared/data/company";
 import type { BillingCycle, PaymentMethod } from "@/shared/api/enums";
 
 import type {
@@ -60,13 +61,22 @@ export const organizationApi = {
       note: note || null,
     }),
 
-  // Proposed verification draft: only the mock backend answers these yet.
-  saveVerification: (body: { values?: Record<string, unknown>; step?: string; skipped?: boolean }) =>
-    api.put<VerificationDraft>("companies/me/verification", body),
-  uploadVerificationFile: (kind: string, file: File) =>
-    api.upload<VerificationDraft>(`companies/me/verification/files/${kind}`, file),
-  removeVerificationFile: (kind: string) => api.delete<VerificationDraft>(`companies/me/verification/files/${kind}`),
-  submitVerification: () => api.post<VerificationDraft>("companies/me/verification", { confirmed: true }),
+  /** Every save sends the whole form; the backend starts a new round when the last one was turned down. */
+  saveVerification: (draft: VerificationDraft) =>
+    api.put<VerificationRound>("companies/me/verification/draft", {
+      currentStep: Math.min(draft.done.length + 1, 5),
+      snapshot: toSnapshot(draft),
+    }),
+  uploadVerificationFile: (file: File) => api.upload<StoredFile>("companies/me/verification/documents", file),
+  /** Only a draft can be sent, so this saves one first: after a refusal there is none yet. */
+  async submitVerification(draft: VerificationDraft) {
+    await organizationApi.saveVerification(draft);
+    return api.post<VerificationRound>("companies/me/verification/submit", {
+      snapshot: toSnapshot(draft),
+      confirmed: true,
+      documents: Object.entries(draft.files).map(([kind, { fileId }]) => ({ kind, fileId, docNo: null })),
+    });
+  },
 
   // Proposed administration of companies: only the mock backend answers these yet.
   adminState: (company: number) => api.get<AdminOrganization>(`admin/organizations/${company}`),

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import type { VerificationDraft } from "@/shared/api/contract";
 import { TRAVEL_ORG_TYPES } from "@/shared/api/enums";
+import type { VerificationDraft, VerificationFileKind } from "@/shared/data/company";
 import { rules, type ValidationT } from "@/shared/utils/validation";
 
 /** Parts of the verification, in order; the last one is review and send. */
@@ -12,9 +12,10 @@ export type FormStep = (typeof FORM_STEPS)[number];
 export const isVerifyStep = (value: string | undefined): value is VerifyStep =>
   (VERIFY_STEPS as readonly string[]).includes(value ?? "");
 
-export const VERIFY_FILES = ["BUSINESS_REG", "TRAVEL_LICENSE", "OWNER_ID"] as const;
-export type VerifyFile = (typeof VERIFY_FILES)[number];
-export const MAX_FILE_MB = 5;
+export const VERIFY_FILES = ["BUSINESS_REG", "TRAVEL_LICENSE", "REP_ID"] as const satisfies VerificationFileKind[];
+export type VerifyFile = VerificationFileKind;
+/** The backend takes 15 MB, the hosting platform about 4.5 MB for a whole request. */
+export const MAX_FILE_MB = 4;
 
 /** Two-level addresses since 01/07/2025: 34 provinces and cities. */
 export const PROVINCES = [
@@ -178,24 +179,12 @@ export function stepDefaults<S extends FormStep>(step: S, draft: VerificationDra
   return values[step] as StepValues[S];
 }
 
-export const isTravelCompany = (types: string[]) => types.some((type) => TRAVEL_ORG_TYPES.includes(type));
-export const requiredFiles = (types: string[]): VerifyFile[] =>
-  isTravelCompany(types) ? ["BUSINESS_REG", "TRAVEL_LICENSE"] : ["BUSINESS_REG"];
-export const filesDone = (draft: VerificationDraft) => requiredFiles(draft.types).every((kind) => draft.files[kind]);
+/** Unknown while the backend does not return the type of a company; then it checks the licence itself. */
+export const isTravelCompany = (type: string | null | undefined) => TRAVEL_ORG_TYPES.includes(type ?? "");
+export const requiredFiles = (type: string | null | undefined): VerifyFile[] =>
+  isTravelCompany(type) ? ["BUSINESS_REG", "TRAVEL_LICENSE"] : ["BUSINESS_REG"];
 export const stepDone = (draft: VerificationDraft, step: VerifyStep) => step !== "submit" && draft.done.includes(step);
 export const firstTodo = (draft: VerificationDraft): VerifyStep =>
   VERIFY_STEPS.find((step) => step !== "submit" && !stepDone(draft, step)) ?? "submit";
-export { needsVerification } from "@/shared/data/company";
+export { needsVerification, parseSnapshot } from "@/shared/data/company";
 export const digitsOf = digits;
-
-/** Answers saved with a verification round. The backend keeps them as text and does not check their shape. */
-export function parseSnapshot(json: string | null): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(json ?? "");
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
-}

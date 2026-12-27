@@ -2,10 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { ApiError } from "@/shared/api/api-error";
-import type { VerificationDraft } from "@/shared/api/contract";
+import { isApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/client";
-import type { Company, CompanySetting, Employee, LeaveRequest, Schedule, Subscription } from "@/shared/api/contract";
+import type {
+  Company,
+  CompanySetting,
+  Employee,
+  LeaveRequest,
+  Schedule,
+  Subscription,
+  VerificationRound,
+} from "@/shared/api/contract";
 import type { SettingKind } from "@/shared/api/enums";
 import type { KnownPermission } from "@/shared/auth/types";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
@@ -105,17 +112,68 @@ export const isVerified = (status: string | null | undefined) => status === "VER
 export const needsVerification = (status: string | null | undefined) =>
   status === "UNVERIFIED" || status === "PENDING" || status === "REJECTED" || !status;
 export const verificationKey = [...companyKeys.all, "verification"] as const;
-/** Draft of the caller's company; null when the backend has no verification API. */
-export const useVerificationQuery = (enabled = true) =>
-  useQuery({
+/** Kept apart from the draft: once the form is sent, the backend no longer takes changes to it. */
+export const trialKey = ["verification-trial"] as const;
+
+export type VerificationFileKind = "BUSINESS_REG" | "TRAVEL_LICENSE" | "REP_ID";
+export type VerificationFile = { fileId: number; fileName: string; size: number };
+
+/** What the form remembers besides the answers. The backend stores it unread, under `form` in the snapshot. */
+type VerificationProgress = {
+  /** Finished parts: legal, contact, about, documents. */
+  done: string[];
+  files: Partial<Record<VerificationFileKind, VerificationFile>>;
+  /** The owner chose to try the app before verifying. */
+  skipped: boolean;
+  savedAt: string | null;
+  submittedAt: string | null;
+};
+/** What the caller's company has filled in to be verified, saved step by step. */
+export type VerificationDraft = VerificationProgress & { values: Record<string, unknown> };
+
+/** Answers saved with a verification round. The backend keeps them as text and does not check their shape. */
+export function parseSnapshot(json: string | null): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(json ?? "");
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function toVerificationDraft(round: VerificationRound | null): VerificationDraft {
+  const { form, ...values } = parseSnapshot(round?.snapshotJson ?? null);
+  const progress = (form ?? {}) as Partial<VerificationProgress>;
+  return {
+    values,
+    done: progress.done ?? [],
+    files: progress.files ?? {},
+    skipped: progress.skipped ?? false,
+    savedAt: progress.savedAt ?? null,
+    submittedAt: progress.submittedAt ?? null,
+  };
+}
+export const toSnapshot = ({ values, ...form }: VerificationDraft) => ({ ...values, form });
+
+/** Draft of the caller's company, empty before the first save; null when the backend has no verification API. */
+export function useVerificationQuery(enabled = true) {
+  const trial = useQuery({ queryKey: trialKey, queryFn: () => false, staleTime: Infinity, gcTime: Infinity });
+  const query = useQuery({
     queryKey: verificationKey,
     queryFn: async () => {
       try {
-        return await api.get<VerificationDraft>("companies/me/verification");
+        return toVerificationDraft(await api.get<VerificationRound>("companies/me/verification"));
       } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return null;
+        if (isApiError(error) && error.status === 404) return null;
+        // How the backend says that no round was started.
+        if (isApiError(error) && error.status === 422) return toVerificationDraft(null);
         throw error;
       }
     },
     enabled,
   });
+  const data = query.data && trial.data ? { ...query.data, skipped: true } : query.data;
+  return { data, error: query.error, isPending: query.isPending };
+}

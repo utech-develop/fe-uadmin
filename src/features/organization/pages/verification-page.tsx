@@ -7,10 +7,10 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { Company, VerificationDraft } from "@/shared/api/contract";
+import type { Company } from "@/shared/api/contract";
 import type { OrgType } from "@/shared/api/enums";
 import { useCurrentUser } from "@/shared/auth/use-permission";
-import { useCompanyQuery } from "@/shared/data/company";
+import { useCompanyQuery, type VerificationDraft } from "@/shared/data/company";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { Link, useRouter } from "@/shared/i18n/navigation";
@@ -29,7 +29,7 @@ import { Panel, PanelBody } from "@/shared/ui/panel";
 import { cn } from "@/shared/utils/cn";
 import { formatTime } from "@/shared/utils/format";
 
-import { useSaveVerification, useSubmitVerification, useVerificationFile, useVerificationQuery } from "../api/queries";
+import { useSaveVerification, useSubmitVerification, useVerificationQuery } from "../api/queries";
 import { useProfileItems } from "../components/profile-items";
 import {
   BANKS,
@@ -340,9 +340,6 @@ function FormStepView({ draft, step, email }: { draft: VerificationDraft; step: 
             ) : (
               <>
                 <Section title={t("sectionAbout")}>
-                  <ul>
-                    <DocumentRow kind="LOGO" draft={draft} required={false} />
-                  </ul>
                   <TextareaField
                     control={control}
                     name="intro"
@@ -447,40 +444,25 @@ function DocumentRow({
   required,
   error,
 }: {
-  kind: VerifyFile | "LOGO";
+  kind: VerifyFile;
   draft: VerificationDraft;
   required: boolean;
   error?: string;
 }) {
   const t = useTranslations("verification");
   const tKind = useTranslations("enums.documentKind");
-  const upload = useVerificationFile();
+  const upload = useSaveVerification();
   const inputId = useId();
   const [tooBig, setTooBig] = useState(false);
   const file = draft.files[kind];
-  const [invalid, setInvalid] = useState(false);
-  const label = kind === "LOGO" ? t("logo") : kind === "OWNER_ID" ? t("ownerId") : tKind(kind);
+  const label = tKind(kind);
   const choose = async (picked: File | undefined) => {
     if (!picked) return;
-    setInvalid(false);
     setTooBig(picked.size > MAX_FILE_MB * 1024 * 1024);
     if (picked.size > MAX_FILE_MB * 1024 * 1024) return;
-    if (kind === "LOGO") {
-      const image = await createImageBitmap(picked).catch(() => null);
-      const ok =
-        image &&
-        image.width === image.height &&
-        image.width >= 256 &&
-        ["image/png", "image/jpeg"].includes(picked.type);
-      image?.close();
-      if (!ok) {
-        setInvalid(true);
-        return;
-      }
-    }
-    await upload.run({ kind, file: picked }, t("uploaded", { name: picked.name }));
+    await upload.run({ kind, file: picked }, t("uploaded", { name: picked.name })).catch(() => undefined);
   };
-  const message = invalid ? t("fileHint.LOGO") : tooBig ? t("fileTooBig", { max: MAX_FILE_MB }) : error;
+  const message = tooBig ? t("fileTooBig", { max: MAX_FILE_MB }) : error;
   return (
     <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 py-3.5">
       <span
@@ -508,7 +490,7 @@ function DocumentRow({
             variant="ghost"
             size="sm"
             disabled={upload.isPending}
-            onClick={() => upload.run({ kind, file: null })}
+            onClick={() => void upload.run({ kind, file: null }).catch(() => undefined)}
           >
             {t("remove")}
           </Button>
@@ -522,7 +504,7 @@ function DocumentRow({
         <input
           id={inputId}
           type="file"
-          accept={kind === "LOGO" ? "image/png,image/jpeg" : ACCEPT}
+          accept={ACCEPT}
           className="sr-only"
           aria-label={t("uploadLabel", { name: label })}
           onChange={(event) => {
@@ -535,13 +517,13 @@ function DocumentRow({
   );
 }
 
-function DocumentsStep({ draft }: StepProps) {
+function DocumentsStep({ draft, company }: StepProps) {
   const t = useTranslations("verification");
   const formId = useId();
   const save = useSaveVerification();
   const navigate = useStepNavigation("documents");
   const [checked, setChecked] = useState(false);
-  const needed = requiredFiles(draft.types);
+  const needed = requiredFiles(company.companyType);
   const missing = needed.filter((kind) => !draft.files[kind]);
   const errorOf = (kind: VerifyFile) =>
     checked && missing.includes(kind)
@@ -560,8 +542,11 @@ function DocumentsStep({ draft }: StepProps) {
               event.preventDefault();
               setChecked(true);
               if (missing.length) return;
-              await save.run({ step: "documents" });
-              navigate.next();
+              const isSaved = await save.run({ step: "documents" }).then(
+                () => true,
+                () => false,
+              );
+              if (isSaved) navigate.next();
             }}
           >
             <p className="text-foreground-soft">{t("filesIntro", { max: MAX_FILE_MB })}</p>
@@ -609,7 +594,7 @@ function SubmitStep({ draft, company }: StepProps) {
       step: "legal",
       items: [
         { label: t("companyName"), value: company.name },
-        { label: t("types"), value: draft.types.map((type) => tType(type as OrgType)).join(", ") },
+        ...(company.companyType ? [{ label: t("types"), value: tType(company.companyType as OrgType) }] : []),
         ...profile.legal,
       ],
     },
@@ -618,7 +603,7 @@ function SubmitStep({ draft, company }: StepProps) {
     {
       step: "documents",
       items: VERIFY_FILES.map((kind) => ({
-        label: kind === "OWNER_ID" ? t("ownerId") : tKind(kind),
+        label: tKind(kind),
         value: show(draft.files[kind]?.fileName ?? null),
       })),
     },
@@ -648,8 +633,11 @@ function SubmitStep({ draft, company }: StepProps) {
                 router.push(`/verification/${missing}`);
                 return;
               }
-              await submit.run(undefined, t("sent"));
-              router.push("/");
+              const isSent = await submit.run(draft, t("sent")).then(
+                () => true,
+                () => false,
+              );
+              if (isSent) router.push("/");
             }}
           >
             {sections.map((section) => (
@@ -710,7 +698,7 @@ function SubmitStep({ draft, company }: StepProps) {
   );
 }
 
-/** Multi-step verification of the caller's company (proposed API, mock only for now). */
+/** Multi-step verification of the caller's company. */
 export function VerificationPage({ step: requested }: { step?: string }) {
   const t = useTranslations("verification");
   const { user } = useCurrentUser();

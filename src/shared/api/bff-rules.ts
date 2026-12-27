@@ -141,23 +141,16 @@ export const BFF_RULES: readonly BffRule[] = [
     admin: "system.organization:read",
     download: true,
   },
-  // Administrators read the latest round here. Companies still expect the proposed draft of the mock backend.
+  // The latest round: administrators review it, the company goes on filling it in.
   {
     method: "GET",
     path: "companies/:company/verification",
     user: "organization:read",
     admin: "system.organization:read",
   },
-  // Proposed: verification draft of the caller's company; only the mock backend answers these yet.
-  { method: "PUT", path: "companies/:company/verification", user: "organization:manage", actorBody },
-  { method: "POST", path: "companies/:company/verification", user: "organization:manage", actorBody },
-  {
-    method: "POST",
-    path: "companies/:company/verification/files/:kind",
-    user: "organization:manage",
-    multipart: true,
-  },
-  { method: "DELETE", path: "companies/:company/verification/files/:kind", user: "organization:manage" },
+  { method: "PUT", path: "companies/:company/verification/draft", user: "organization:manage" },
+  { method: "POST", path: "companies/:company/verification/submit", user: "organization:manage" },
+  { method: "POST", path: "companies/:company/verification/documents", user: "organization:manage", multipart: true },
 
   // System. Every account type may read its overview, so that permission stands for "signed in".
   // The real backend takes the reader from the token; the actor is for the mock one, which has no token.

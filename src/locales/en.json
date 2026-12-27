@@ -577,7 +577,6 @@
     "documentKind": {
       "BUSINESS_REG": "Business registration",
       "TRAVEL_LICENSE": "Travel business licence",
-      "OWNER_ID": "Owner ID document",
       "OTHER": "Other document",
       "REP_ID": "Representative's ID document"
     },
@@ -2200,12 +2199,10 @@
     "invoiceEmail": "Invoice email",
     "invoice": "Invoice",
     "filesIntro": "PDF, JPG or PNG, up to {max} MB each. Only Ovenote administrators can see them.",
-    "ownerId": "Representative's ID card",
     "fileHint": {
       "BUSINESS_REG": "A clear scan or photo of the side with the tax code.",
       "TRAVEL_LICENSE": "Required for travel agencies.",
-      "OWNER_ID": "Helps Ovenote review faster.",
-      "LOGO": "Square PNG or JPG, at least 256 × 256 px."
+      "REP_ID": "Helps Ovenote review faster."
     },
     "upload": "Upload",
     "replace": "Replace",
@@ -2244,8 +2241,7 @@
       "travelLicense": "Travel agencies need the travel business licence.",
       "confirm": "Confirm that the details are correct."
     },
-    "yearPlaceholder": "e.g. 2015",
-    "logo": "Company logo"
+    "yearPlaceholder": "e.g. 2015"
   },
   "sale": {
     "title": "Hello {name}",
