@@ -449,6 +449,17 @@ export function systemRoutes(db) {
       for (const row of rows) row.readAt = now();
       return { updated: rows.length };
     },
+    "POST system/admin/notifications": ({ body }) => {
+      need(body, "userId", "category", "body");
+      const row = {
+        ...{ id: newId(), userId: account(body.userId).id, channel: "APP" },
+        ...pick(body, "category", "title", "body", "linkUrl"),
+        ...{ createdAt: now(), readAt: null },
+      };
+      db.notifications.push(row);
+      const { userId: _, ...item } = row;
+      return item;
+    },
     "PATCH system/notifications/:id/read": ({ id, query }) => {
       const row = db.notifications.find(
         (item) => item.id === Number(id) && item.userId === Number(query.get("actorUserId")),

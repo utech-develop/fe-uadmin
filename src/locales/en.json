@@ -2435,6 +2435,28 @@
       "submit": "Save settings",
       "saved": "System settings saved.",
       "missing": "{count, plural, one {# setting has never been saved and shows a suggested value} other {# settings have never been saved and show suggested values}}. Save settings to store them."
+    },
+    "notify": {
+      "open": "Send notification",
+      "title": "Send a notification to {name}",
+      "hint": "It appears under the bell in the receiver’s app. No SMS or email is sent.",
+      "subject": "Title",
+      "body": "Message",
+      "submit": "Send",
+      "sent": "Notification sent to {name}."
+    },
+    "eventLookup": {
+      "open": "Find by code",
+      "hint": "Enter the exact code to see any event, even one missing from the list.",
+      "code": "Event code",
+      "submit": "Find",
+      "notFound": "No event has this code.",
+      "kind": "Type",
+      "owner": "Belongs to",
+      "companyNumber": "Company no. {id}",
+      "accountNumber": "Account no. {id}",
+      "phone": "Phone",
+      "ownerOf": "the owner of event {code}"
     }
   }
 }

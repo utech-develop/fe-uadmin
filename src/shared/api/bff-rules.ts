@@ -103,6 +103,8 @@ export const BFF_RULES: readonly BffRule[] = [
   // Events
   { method: "GET", path: "events", user: "event:read", scope: "events" },
   { method: "POST", path: "events", user: "event:create", scope: "events" },
+  // By code, for administrators only.
+  { method: "GET", path: "events/:code", admin: "system.event:read" },
   { method: "GET", path: "events/:event/stops", user: "event:read" },
   { method: "POST", path: "events/:event/stops", user: "event:update", actorBody },
   { method: "GET", path: "events/:event/stops/:stop/attendance", user: "event:read" },
@@ -182,6 +184,7 @@ export const BFF_RULES: readonly BffRule[] = [
     admin: "system.overview:read",
     actorQuery,
   },
+  { method: "POST", path: "system/admin/notifications", admin: "system.account:manage" },
   { method: "GET", path: "system/admin/settings", admin: "system.setting:manage" },
   { method: "PUT", path: "system/admin/settings/:key", admin: "system.setting:manage" },
 

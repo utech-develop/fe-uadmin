@@ -2,18 +2,29 @@ import { api } from "@/shared/api/client";
 import type {
   AdminAccount,
   AdminAccountDetail,
+  AppNotification,
   AuditEntry,
   IdResponse,
   SystemOverview,
   SystemSetting,
+  TravelEvent,
 } from "@/shared/api/contract";
 
-import type { AccountInput } from "../types/system";
+import type { AccountInput, NoticeInput } from "../types/system";
 
 export type SettingChange = Omit<SystemSetting, "id">;
 export type AccountStatusInput = { status: "ACTIVE" | "LOCKED"; reason?: string };
 
-/** All but the settings are proposed endpoints: only the mock backend answers them yet (docs/api/backend-contract.md). */
+/** Who gets a message, and what it is about. */
+export type NotificationTarget = Pick<AppNotification, "category"> & {
+  userId: number;
+  companyId?: number | null;
+  linkUrl?: string;
+  refType?: string;
+  refId?: number;
+};
+
+/** The `admin/*` endpoints are proposals: only the mock backend answers them yet (docs/api/backend-contract.md). */
 export const systemApi = {
   overview: () => api.get<SystemOverview>("admin/overview"),
 
@@ -29,6 +40,10 @@ export const systemApi = {
   setAccountType: (id: number, accountType: "ADMIN" | "PERSONAL") =>
     api.patch<IdResponse>(`admin/accounts/${id}/type`, { accountType }),
   resendInvitation: (id: number) => api.post<IdResponse>(`admin/accounts/${id}/invitation`),
+
+  notify: (body: NotificationTarget & NoticeInput) => api.post<AppNotification>("system/admin/notifications", body),
+  /** Any event of the backend, by its exact code. */
+  eventByCode: (code: string) => api.get<TravelEvent>(`events/${encodeURIComponent(code)}`),
 
   auditLog: () => api.getAll<AuditEntry>("admin/audit-log"),
 

@@ -18,7 +18,7 @@ import type { AdminOrganization, Company } from "./contract";
  * mistaken for a real one: such an id is answered here and never sent on.
  */
 const ID_BASE = 900_000_000;
-const ID_FIELDS = new Set(["id", "companyId", "ownerId", "ownerUserId", "actorId"]);
+const ID_FIELDS = new Set(["id", "companyId", "ownerId", "ownerUserId", "actorId", "userId"]);
 /** The signed-in administrator plays the first sample account. */
 const CALLER_ID = 1;
 
@@ -134,6 +134,10 @@ export async function withSamples(
   const real = (data: unknown) => ({ data, isSample: false });
   const sample = (data: unknown) => ({ data, isSample: true });
   if (isSampleRequest(params)) return sample(answer(request));
+  // The receiver is in the body, not in the path.
+  if (rule.path === "system/admin/notifications" && isSampleId(request.body?.userId)) {
+    return sample(answer(request));
+  }
 
   if (rule.path === "companies/pending") {
     // Both lists take the same page: the caller reads on until the joined page is short.

@@ -2435,6 +2435,28 @@
       "submit": "Lưu cài đặt",
       "saved": "Đã lưu cài đặt hệ thống.",
       "missing": "{count} cài đặt chưa từng được lưu, đang hiện giá trị gợi ý. Bấm Lưu cài đặt để ghi lại."
+    },
+    "notify": {
+      "open": "Gửi thông báo",
+      "title": "Gửi thông báo tới {name}",
+      "hint": "Thông báo hiện ở chuông trong ứng dụng của người nhận. Không gửi SMS hay email.",
+      "subject": "Tiêu đề",
+      "body": "Nội dung",
+      "submit": "Gửi",
+      "sent": "Đã gửi thông báo tới {name}."
+    },
+    "eventLookup": {
+      "open": "Tra theo mã",
+      "hint": "Nhập đúng mã để xem một sự kiện bất kỳ, kể cả khi danh sách chưa có.",
+      "code": "Mã sự kiện",
+      "submit": "Tra cứu",
+      "notFound": "Không có sự kiện nào mang mã này.",
+      "kind": "Loại",
+      "owner": "Thuộc về",
+      "companyNumber": "Doanh nghiệp số {id}",
+      "accountNumber": "Tài khoản số {id}",
+      "phone": "Số điện thoại",
+      "ownerOf": "chủ sự kiện {code}"
     }
   }
 }

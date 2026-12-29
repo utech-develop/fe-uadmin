@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { ReasonDialog } from "@/shared/ui/form/reason-dialog";
 
 import { useResendInvitation, useSetAccountStatus, useSetAccountType } from "../api/queries";
+import { NotifyDialog } from "./notify-dialog";
 
 /** Buttons on somebody else's account. Members of an organisation keep their type: the owner manages their role. */
 export function AccountActions({ account }: { account: AdminAccount }) {
@@ -21,6 +22,7 @@ export function AccountActions({ account }: { account: AdminAccount }) {
   const name = account.fullName;
   return (
     <>
+      <NotifyDialog name={name} target={{ userId: account.id, companyId: account.companyId, category: "SYSTEM" }} />
       {account.status === "INVITED" ? (
         <Button
           variant="outline"

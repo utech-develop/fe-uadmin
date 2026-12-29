@@ -253,6 +253,7 @@ export function travelRoutes(db) {
       db.events.push(row);
       return row;
     },
+    "GET events/:code": ({ code }) => db.events.find((item) => item.code === code) ?? fail(404, "Event not found"),
     "GET events/:event/stops": (p) => ofEvent(db.stops, p.event),
     "POST events/:event/stops": ({ event: id, body }) => {
       need(body, "sortOrder", "name");

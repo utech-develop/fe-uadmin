@@ -10,6 +10,10 @@ Tra sự kiện của mọi tổ chức và cá nhân, chỉ xem.
 
 Lọc theo đang diễn ra, sắp diễn ra, đã kết thúc. Tìm theo tên, mã, chủ sự kiện. Cột “Thuộc về” mở tổ chức hoặc tài khoản sở hữu. Quản trị viên không sửa nội dung của khách hàng.
 
+“Tra theo mã” đọc thẳng một sự kiện của backend bằng mã chính xác, kể cả khi danh sách chưa có. Kết quả có thời gian, điểm tập trung, chủ sở hữu, số điện thoại đã che. Người có `system.account:manage` gửi được thông báo vào chuông của chủ sự kiện.
+
+Khi server trả dữ liệu mẫu, dưới tiêu đề có dòng báo “Dữ liệu mẫu”, ghi rõ riêng “Tra theo mã” đọc sự kiện thật.
+
 ## Nghiệm thu
 
 [SYS-4.3-03](../requirements/unou-system-features.md#sys-4.3-03)
@@ -23,6 +27,10 @@ Lọc theo đang diễn ra, sắp diễn ra, đã kết thúc. Tìm theo tên, m
 - Mở danh sách → 14 sự kiện; sự kiện sắp diễn ra hiện “Còn N ngày”, từ 2 ngày trở xuống đổi màu cảnh báo.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật, “Tra theo mã” với một sự kiện thật → hiện đúng tên, thời gian, điểm tập trung và tài khoản tạo.
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật: mở danh sách → có dòng báo “Dữ liệu mẫu” nhắc “Tra theo mã” đọc sự kiện thật, bản tiếng Anh cũng có.
 
 ## Giới hạn và phần cần chốt
 

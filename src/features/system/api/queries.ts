@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { systemKeys } from "@/shared/data/system";
 import { useAction } from "@/shared/hooks/use-action";
 
-import type { AccountInput } from "../types/system";
-import { systemApi, type AccountStatusInput, type SettingChange } from "./system-api";
+import type { AccountInput, NoticeInput } from "../types/system";
+import { systemApi, type AccountStatusInput, type NotificationTarget, type SettingChange } from "./system-api";
 
 const invalidate = [systemKeys.all];
 
@@ -25,5 +25,9 @@ export const useSetAccountType = (id: number) =>
   useAction({ invalidate, mutationFn: (type: "ADMIN" | "PERSONAL") => systemApi.setAccountType(id, type) });
 export const useResendInvitation = (id: number) =>
   useAction({ invalidate, mutationFn: () => systemApi.resendInvitation(id) });
+export const useSendNotification = () =>
+  useAction({ invalidate, mutationFn: (input: NotificationTarget & NoticeInput) => systemApi.notify(input) });
+/** A search that runs when asked, so a mutation without anything to refresh. */
+export const useFindEvent = () => useAction({ invalidate: [], mutationFn: systemApi.eventByCode });
 export const useSaveSettings = () =>
   useAction({ invalidate, mutationFn: (settings: SettingChange[]) => systemApi.saveSettings(settings) });
