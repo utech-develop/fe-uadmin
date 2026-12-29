@@ -24,7 +24,7 @@ import { OptionCards } from "@/shared/ui/option-card";
 import { QrCode } from "@/shared/ui/qr-code";
 import { formatCurrency } from "@/shared/utils/format";
 
-import { useOrder, usePaymentsQuery } from "../api/queries";
+import { useOrder, usePaymentsQuery, useReloadWhenPaid } from "../api/queries";
 import { safeUrl } from "../types/organization";
 
 export type Purchase = { plan: Plan; cycle: BillingCycle } | { smsQty: number };
@@ -35,8 +35,9 @@ function PayStep({ order }: { order: Checkout }) {
   const locale = useLocale();
   const payments = usePaymentsQuery("me", { watch: true });
   const status = payments.data?.find((item) => item.orderId === order.id)?.status;
+  useReloadWhenPaid(status === "SUCCESS");
   const url = safeUrl(order.checkoutUrl);
-  if (status === "PAID") {
+  if (status === "SUCCESS") {
     return (
       <div role="status" className="flex flex-col items-center gap-2 py-6 text-center">
         <CircleCheckIcon aria-hidden="true" className="size-10 text-primary" />

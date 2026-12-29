@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import type { Company } from "@/shared/api/contract";
 import {
@@ -53,6 +54,13 @@ export const usePaymentsQuery = (company: CompanyRef, { watch = false, enabled =
     refetchInterval: watch ? 5_000 : false,
     enabled,
   });
+/** A payment changes the plan, the messages left and the invoices: loads them again once the money has arrived. */
+export function useReloadWhenPaid(isPaid: boolean) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (isPaid) void client.invalidateQueries({ queryKey: companyKeys.all });
+  }, [client, isPaid]);
+}
 export const useInvoicesQuery = (company: CompanyRef, enabled = true) =>
   useQuery({ queryKey: keyOf(company, "invoices"), queryFn: () => organizationApi.invoices(company), enabled });
 export const usePlansQuery = () =>

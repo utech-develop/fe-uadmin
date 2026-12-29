@@ -308,9 +308,13 @@ export function organizationRoutes(db) {
       need(body, "transactionId", "amount");
       const payment = db.payments.find((item) => item.orderId === orderId) ?? fail(404, "Không tìm thấy đơn hàng");
       if (payment.amount !== body.amount) fail(422, "Số tiền không khớp đơn hàng");
-      if (payment.status === "PAID") fail(422, "Đơn hàng đã thanh toán");
-      Object.assign(payment, { status: "PAID", paidAt: now() });
-      if (payment.order?.planId) db.subscription.planId = payment.order.planId;
+      if (payment.status === "SUCCESS") fail(422, "Đơn hàng đã thanh toán");
+      Object.assign(payment, { status: "SUCCESS", paidAt: now() });
+      const plan = db.plans.find((item) => item.id === payment.order?.planId);
+      if (plan) {
+        const limits = pick(plan, "maxEmployees", "maxActiveEvents", "maxParticipantsPerEvent");
+        Object.assign(db.subscription, { planId: plan.id, ...limits });
+      }
       const state = db.companyStates.get(Number(id));
       if (state) state.smsBought = (state.smsBought ?? 0) + (payment.order?.smsQty ?? 0);
       const net = Math.round(payment.amount / 1.1);
@@ -326,7 +330,7 @@ export function organizationRoutes(db) {
           buyerTaxCode,
           amount: net,
         },
-        ...{ vatAmount: payment.amount - net, totalAmount: payment.amount, status: "PENDING", fileUrl: null },
+        ...{ vatAmount: payment.amount - net, totalAmount: payment.amount, status: "DRAFT", fileUrl: null },
       });
       return { id: orderId };
     },

@@ -626,10 +626,11 @@
     },
     "paymentStatus": {
       "PENDING": "Chờ thanh toán",
-      "PAID": "Đã thanh toán",
+      "SUCCESS": "Đã thanh toán",
       "CANCELLED": "Đã huỷ",
       "EXPIRED": "Hết hạn",
-      "FAILED": "Không thành công"
+      "FAILED": "Không thành công",
+      "REFUNDED": "Đã hoàn tiền"
     },
     "paymentKind": {
       "PLAN": "Gói dịch vụ",
@@ -637,7 +638,7 @@
       "PLAN_SMS": "Gói dịch vụ và SMS"
     },
     "invoiceStatus": {
-      "PENDING": "Chờ xuất",
+      "DRAFT": "Chờ xuất",
       "ISSUED": "Đã xuất",
       "CANCELLED": "Đã huỷ"
     },
@@ -1637,7 +1638,7 @@
     "buySmsHint": "Cộng vào số tin còn lại sau khi thanh toán.",
     "smsPacks": "Số lượng gợi ý",
     "smsQuantity": "Số tin",
-    "smsInvalid": "Nhập số tin từ 1 đến {max}.",
+    "smsInvalid": "Nhập số tin từ 1 đến {max, number}.",
     "buy": "Mua",
     "confirmOrder": "Xác nhận đơn hàng",
     "method": "Cách thanh toán",
@@ -2137,7 +2138,7 @@
     "unlockPortal": "Đăng tour lên cổng du lịch Unou để nhận khách giữ chỗ",
     "unlockProfile": "Hồ sơ doanh nghiệp hiện trên vé và tin nhắn",
     "pendingTitle": "Ovenote đang kiểm tra hồ sơ của {name}",
-    "pendingHint": "Thường xong trong 1 ngày làm việc. Bạn nhận SMS và email {email} khi có kết quả.",
+    "pendingHint": "Thường xong trong 1 ngày làm việc. Kết quả hiện ngay trên trang này.",
     "pendingSteps": "Tiến độ duyệt hồ sơ",
     "sentTitle": "Đã gửi hồ sơ",
     "reviewTitle": "Ovenote kiểm tra",

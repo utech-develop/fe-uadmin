@@ -20,6 +20,10 @@ Ba danh mục cạnh nhau. Mã tự tạo từ tên nếu để trống. Mỗi m
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Thêm phòng ban thiếu tên → báo lỗi; điền đủ → hiện trong danh mục; trùng mã → “Mã này đã dùng cho mục khác.”
+
 ## Giới hạn và phần cần chốt
 
 - Backend chưa có API xoá danh mục.

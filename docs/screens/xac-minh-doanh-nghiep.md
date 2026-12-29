@@ -32,11 +32,19 @@ Doanh nghiệp chưa xác minh điền hồ sơ 5 bước để Ovenote duyệt.
 - Bước 5 bấm Gửi khi chưa tích xác nhận → báo lỗi. Tích rồi gửi → về `/`, nhãn Chờ xác minh, tiến độ 3 bước.
 - Bấm "Dùng thử trong lúc chờ duyệt" → tổng quan sự kiện hiện kèm dải "Hồ sơ đang chờ Ovenote duyệt".
 
-Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập, chưa thử trên giao diện: gửi thiếu giấy phép lữ hành bị từ chối; gửi đủ → chờ duyệt, không sửa được; bị từ chối → lưu nháp mở vòng 2, gửi lại, duyệt → đã xác minh.
+Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập: gửi thiếu giấy phép lữ hành bị từ chối; gửi đủ → chờ duyệt, không sửa được; bị từ chối → lưu nháp mở vòng 2, gửi lại, duyệt → đã xác minh.
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Đi đủ 5 bước với `newcompany`: ô trống, mã số thuế và năm thành lập sai, website sai, thiếu số tài khoản, thiếu giấy tờ, chưa tích xác nhận → đều báo lỗi đúng chỗ.
+- Tệp không phải PDF thật → backend từ chối, app hiện lý do.
+- Chọn ngân hàng rồi bỏ chọn → sang được bước 4.
+- Gửi → chờ duyệt → quản trị viên từ chối có lý do → doanh nghiệp thấy lý do, gửi lại lần 2 → duyệt → “Đã xác minh”.
 
 ## Giới hạn và phần cần chốt
 
 - Chưa chạy được trên backend thật: tài khoản doanh nghiệp chưa có `companyId` và kho tệp R2 chưa cấu hình.
+- Backend không gửi SMS hay email báo kết quả (đã đối chiếu mã nguồn ngày 29/12/2026), nên trang chỉ nói kết quả hiện tại đây.
 - Backend không trả lý do từ chối và không chép thông tin hồ sơ sang doanh nghiệp.
 - Đã kiểm thử với newcompany trên Edge. Trước khi dùng thử, menu hiện biểu tượng khoá và mở trực tiếp /events quay về tổng quan. Backend thật phải kiểm tra quyền.
 - Hạn mức dùng thử (3 sự kiện, 100 người, 500 SMS) đang là hằng số ở FE, lấy theo prototype; nên lấy từ cài đặt hệ thống.

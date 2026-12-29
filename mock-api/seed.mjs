@@ -349,7 +349,7 @@ export function createSeed() {
       [901, "DH0214", "SMS", "VIETQR", 1_750_000, at(-18, "10:20")],
       [902, "DH0041", "PLAN", "CARD", 11_900_000, at(-120, "14:05")],
     ],
-  ).map((item) => row({ ...item, companyId: 1, status: "PAID", expiresAt: null }));
+  ).map((item) => row({ ...item, companyId: 1, status: "SUCCESS", expiresAt: null }));
   const invoices = payments.map((item, index) => {
     const amount = Math.round(item.amount / 1.1);
     const invoiceNo = ["00001842", "00000311"][index];

@@ -23,7 +23,7 @@ import { Chip, ChipGroup } from "@/shared/ui/chip";
 import { DescriptionList } from "@/shared/ui/description-list";
 import { FieldError } from "@/shared/ui/field";
 import { LoadingState } from "@/shared/ui/feedback/states";
-import { CheckboxField, SelectField, TextareaField, TextField } from "@/shared/ui/form/form-fields";
+import { CheckboxField, SearchSelectField, SelectField, TextareaField, TextField } from "@/shared/ui/form/form-fields";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Panel, PanelBody } from "@/shared/ui/panel";
 import { cn } from "@/shared/utils/cn";
@@ -359,7 +359,7 @@ function FormStepView({ draft, step, email }: { draft: VerificationDraft; step: 
                 </Section>
                 <Section title={t("sectionBank")} hint={t("bankHint")}>
                   <Grid>
-                    <SelectField
+                    <SearchSelectField
                       control={control}
                       name="bank"
                       label={t("bank")}

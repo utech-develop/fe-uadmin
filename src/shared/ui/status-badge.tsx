@@ -47,6 +47,7 @@ const VARIANTS: Record<string, BadgeVariant> = {
   SCHEDULED: "info",
   SENT: "default",
   SUBMITTED: "warning",
+  SUCCESS: "default",
   TODO: "neutral",
   UNVERIFIED: "warning",
   VERIFIED: "default",

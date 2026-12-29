@@ -289,7 +289,7 @@ function BillingPanels({ company }: { company: number }) {
       <InvoicesPanel
         company={company}
         action={(invoice) =>
-          invoice.status === "PENDING" ? (
+          invoice.status === "DRAFT" ? (
             <Button size="sm" variant="outline" onClick={() => setIssuing(invoice)}>
               {t("issue")}
             </Button>

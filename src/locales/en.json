@@ -626,10 +626,11 @@
     },
     "paymentStatus": {
       "PENDING": "Waiting for payment",
-      "PAID": "Paid",
+      "SUCCESS": "Paid",
       "CANCELLED": "Cancelled",
       "EXPIRED": "Expired",
-      "FAILED": "Failed"
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded"
     },
     "paymentKind": {
       "PLAN": "Plan",
@@ -637,7 +638,7 @@
       "PLAN_SMS": "Plan and SMS credit"
     },
     "invoiceStatus": {
-      "PENDING": "Not issued yet",
+      "DRAFT": "Not issued yet",
       "ISSUED": "Issued",
       "CANCELLED": "Cancelled"
     },
@@ -1637,7 +1638,7 @@
     "buySmsHint": "Added to your balance once paid.",
     "smsPacks": "Suggested amounts",
     "smsQuantity": "Messages",
-    "smsInvalid": "Enter 1 to {max} messages.",
+    "smsInvalid": "Enter 1 to {max, number} messages.",
     "buy": "Buy",
     "confirmOrder": "Confirm order",
     "method": "Payment method",
@@ -2137,7 +2138,7 @@
     "unlockPortal": "Publish tours on the Unou travel portal and take holds",
     "unlockProfile": "Show the company profile on tickets and messages",
     "pendingTitle": "Ovenote is checking the application of {name}",
-    "pendingHint": "Usually within 1 working day. You get an SMS and an email at {email} with the result.",
+    "pendingHint": "Usually within 1 working day. The result appears on this page.",
     "pendingSteps": "Review progress",
     "sentTitle": "Application sent",
     "reviewTitle": "Ovenote checks it",
