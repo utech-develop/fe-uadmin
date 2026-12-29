@@ -8,7 +8,7 @@ import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
 import { ApiError, isApiError } from "./api-error";
 import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
-import type { Booking, QuoteRequest, TravelEvent } from "./contract";
+import type { Booking, Employee, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
 import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
 import { SAMPLE_DATA_HEADER } from "./sample-data";
@@ -101,6 +101,24 @@ async function findOwnBooking(
   return booking;
 }
 
+/**
+ * Requests are approved by a row of the staff list, not by an account. The
+ * company's only account is its owner (ADR 0014), whose row the backend adds at
+ * sign-up.
+ */
+async function ownerEmployeeId(identity: BackendIdentity, headers: Record<string, string>): Promise<number> {
+  const size = 100;
+  for (let page = 0; page < 50; page += 1) {
+    const query = new URLSearchParams({ page: String(page), size: String(size) });
+    const path = `companies/${identity.companyId}/employees`;
+    const staff = await backendRequest<Employee[]>({ method: "GET", path, query, headers });
+    const owner = staff.find((item) => item.accessRole === "OWNER");
+    if (owner) return owner.id;
+    if (staff.length < size) break;
+  }
+  throw refuse(422, "NO_OWNER", "The company has no owner in its staff list");
+}
+
 function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentUser, identity: BackendIdentity) {
   return rule.path
     .split("/")
@@ -177,7 +195,10 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   if (rule.multipart) form = await readUpload(request);
   else if (request.method !== "GET" && request.method !== "DELETE" && !rule.actorQuery) {
     body = await readJsonBody(request);
-    if (rule.actorBody) body[rule.actorBody] = identity.userId;
+    if (rule.actorBody) {
+      body[rule.actorBody] =
+        rule.actorBody === "approverId" ? await ownerEmployeeId(identity, headers) : identity.userId;
+    }
     if (rule.scope === "events") {
       body.ownerUserId = identity.userId;
       body.companyId = identity.companyId;

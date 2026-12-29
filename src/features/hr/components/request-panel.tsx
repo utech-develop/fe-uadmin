@@ -17,10 +17,11 @@ import { ItemList, ItemRow } from "@/shared/ui/item-list";
 import { Panel } from "@/shared/ui/panel";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { StatusBadge } from "@/shared/ui/status-badge";
-import { Toolbar } from "@/shared/ui/toolbar";
+import { Toolbar, ToolbarActions } from "@/shared/ui/toolbar";
 import { dayKey, formatDate, formatDateTime, formatTime } from "@/shared/utils/format";
 
 import { useReviewRequest } from "../api/queries";
+import { RequestDialog } from "./request-dialog";
 
 function period({ fromAt, toAt }: LeaveRequest): string {
   if (!fromAt) return "";
@@ -57,6 +58,11 @@ export function RequestPanel({ status, onStatusChange }: { status: string; onSta
             { value: "all", label: t("allRequests"), count: all.length },
           ]}
         />
+        {canManage ? (
+          <ToolbarActions>
+            <RequestDialog />
+          </ToolbarActions>
+        ) : null}
       </Toolbar>
       <Panel>
         <QueryState query={query} rows={4}>

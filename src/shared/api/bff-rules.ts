@@ -16,7 +16,10 @@ export type BffRule = {
   user?: KnownPermission;
   /** Needed by system administrators. Omitted: they may not call it. */
   admin?: KnownPermission;
-  /** Body field that receives the caller's backend user id, whatever the browser sent. */
+  /**
+   * Body field that receives the caller's backend user id, whatever the browser sent.
+   * `approverId` receives the id of the owner in the staff list instead.
+   */
   actorBody?: "actorUserId" | "checkedBy" | "approverId";
   /** Query parameter that receives the caller's backend user id. */
   actorQuery?: "actorUserId";
@@ -228,6 +231,8 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "PATCH", path: "companies/:company/employees/:employee", user: "staff:manage" },
   { method: "GET", path: "companies/:company/employees/:employee/tasks", user: "staff:read" },
   { method: "PUT", path: "companies/:company/employees/:employee/attendance", user: "attendance:manage" },
+  { method: "POST", path: "companies/:company/employees/:employee/clock", user: "attendance:manage" },
+  { method: "POST", path: "companies/:company/employees/:employee/requests", user: "attendance:manage" },
   // The caller is not in the company yet: the backend matches the token with the account's phone number.
   {
     method: "POST",

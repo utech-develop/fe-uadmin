@@ -22,9 +22,13 @@ Lịch theo tuần, mỗi người một hàng. Lọc người có lịch và ng
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Chọn sự kiện → lấy sẵn nội dung và giờ. Người đã có lịch trùng → hiện lịch trùng, nút Phân công bị khoá.
+- Người rảnh → lưu được, lịch hiện đủ các ngày. Gỡ lịch có bước xác nhận → lịch biến mất.
+
 ## Giới hạn và phần cần chốt
 
-- Chưa thử xoá lịch.
 - Cần xác nhận trùng lịch nên chặn hẳn hay chỉ cảnh báo.
 
 ## Căn cứ

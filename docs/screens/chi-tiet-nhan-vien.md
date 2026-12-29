@@ -20,6 +20,10 @@ Thông tin liên hệ, việc được giao, lịch công của tháng và các 
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Mở nhân viên số 4 và số 5 → thấy việc được giao, bảng công tháng, thông tin và lịch sắp tới.
+
 ## Giới hạn và phần cần chốt
 
 - Chưa có điểm nào cần chốt riêng cho màn này.

@@ -61,6 +61,7 @@ export function AssignDialog({ start, onClose }: { start: AssignmentStart; onClo
     },
   });
   const { control, setValue, getValues } = form;
+  const { isSubmitted } = form.formState;
   const [employeeId, kind, startAt, endAt] = useWatch({ control, name: ["employeeId", "kind", "startAt", "endAt"] });
   const schedules = useSchedulesOfMonths(monthsOf(startAt, endAt));
   const from = Date.parse(toOffsetDateTime(startAt) ?? "");
@@ -80,7 +81,7 @@ export function AssignDialog({ start, onClose }: { start: AssignmentStart; onClo
     if (form.getFieldState("title").isTouched) return;
     const event = openEvents.find((item) => String(item.id) === getValues("eventId"));
     const role = roles.find((item) => String(item.id) === getValues("roleId"));
-    setValue("title", (role?.name ?? event?.name ?? "").slice(0, 200));
+    setValue("title", (role?.name ?? event?.name ?? "").slice(0, 200), { shouldValidate: isSubmitted });
   }
 
   const onSubmit = useFormSubmit(form, async (values) => {

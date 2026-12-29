@@ -125,6 +125,17 @@ export function adminAuthRoutes(db) {
         };
         db.companies.push(company);
         companyId = company.id;
+        db.employees.push({
+          ...{
+            id: newId(),
+            companyId,
+            code: "OWNER",
+            fullName: signup.fullName,
+            accessRole: "OWNER",
+            status: "ACTIVE",
+          },
+          ...{ phone: signup.phone, email: signup.email, departmentId: null, positionId: null },
+        });
       }
       const userId = newId();
       db.accounts.push({

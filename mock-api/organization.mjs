@@ -29,6 +29,11 @@ export function organizationRoutes(db) {
 
   /** Invitations not accepted yet, by token. */
   const invitations = new Map();
+  const working = (id, employee) =>
+    ofCompany(db.employees, id).find((item) => item.id === Number(employee) && item.status === "ACTIVE");
+  const lockEmployee = (id, employee) =>
+    working(id, employee) ?? fail(422, "Nhân viên không thuộc doanh nghiệp hoặc chưa hoạt động");
+
   function invite(companyId, body) {
     need(body, "code", "fullName", "phone", "role");
     oneOf(body.role, ["MANAGER", "OPERATOR", "GUIDE"], "role");
@@ -72,6 +77,12 @@ export function organizationRoutes(db) {
     if (key !== "mock-settlement-key") fail(422, "Không xác thực được giao dịch");
     return Number(id);
   }
+
+  /** Rows about the employees of one company. */
+  const ofStaff = (rows, id) => {
+    const ids = new Set(ofCompany(db.employees, id).map((item) => item.id));
+    return rows.filter((item) => ids.has(item.employeeId));
+  };
 
   /** What is left of the monthly quota plus the messages bought on top of it. */
   const smsBalanceOf = (id) => {
@@ -175,6 +186,29 @@ export function organizationRoutes(db) {
       Object.assign(row, { mark: body.mark, workUnits: units[body.mark], source: "MANUAL" });
       return { id: employeeId };
     },
+    "POST companies/:company/employees/:employee/clock": ({ company: id, employee, body }) => {
+      oneOf(body.action, ["IN", "OUT"], "action");
+      const { id: employeeId, fullName } = lockEmployee(id, employee);
+      const sheet = db.sheets.find((item) => item.employeeId === employeeId && item.workDate === db.today);
+      if (body.action === "IN") {
+        if (sheet) fail(422, "Đã có công trong ngày");
+        const day = { employeeId, fullName, workDate: db.today, checkInAt: now(), checkOutAt: null };
+        db.sheets.push({ ...day, mark: "V", workUnits: 0, source: "APP" });
+      } else {
+        if (!sheet?.checkInAt || sheet.checkOutAt) fail(422, "Chưa vào ca hoặc đã kết ca");
+        Object.assign(sheet, { checkOutAt: now(), mark: "X", workUnits: 1 });
+      }
+      return { id: employeeId };
+    },
+    "POST companies/:company/employees/:employee/requests": ({ company: id, employee, body }) => {
+      need(body, "kind", "fromAt", "toAt", "reason");
+      oneOf(body.kind, ["LEAVE", "LATE", "EARLY", "OVERTIME", "REMOTE", "CORRECTION"], "kind");
+      dateTimes(body, "fromAt", "toAt");
+      if (Date.parse(body.toAt) <= Date.parse(body.fromAt)) fail(422, "Thời gian kết thúc phải sau thời gian bắt đầu");
+      const row = { id: newId(), employeeId: lockEmployee(id, employee).id, status: "PENDING", approveNote: null };
+      db.requests.push(Object.assign(row, pick(body, "kind", "fromAt", "toAt", "reason")));
+      return { id: row.id };
+    },
     "POST companies/:company/invitations/accept": ({ company: id, body }) => {
       need(body, "token", "actorUserId");
       const invitation = invitations.get(body.token);
@@ -187,27 +221,29 @@ export function organizationRoutes(db) {
       invitations.delete(body.token);
       return { id: row.id };
     },
-    "GET companies/:company/attendance/today": ({ query }) =>
+    "GET companies/:company/attendance/today": ({ company: id, query }) =>
       paged(
-        db.sheets.filter((item) => item.workDate === db.today),
+        ofStaff(db.sheets, id).filter((item) => item.workDate === db.today),
         query,
       ),
-    "GET companies/:company/attendance": ({ query }) => {
+    "GET companies/:company/attendance": ({ company: id, query }) => {
       const [month, employee] = [query.get("month") ?? "", Number(query.get("employeeId"))];
       if (!/^\d{4}-\d{2}$/.test(month)) fail(400, "Failed to convert 'month'");
-      const rows = db.sheets.filter((item) => item.workDate.startsWith(month));
+      const rows = ofStaff(db.sheets, id).filter((item) => item.workDate.startsWith(month));
       return paged(employee ? rows.filter((item) => item.employeeId === employee) : rows, query);
     },
-    "GET companies/:company/requests": ({ query }) => paged(db.requests, query),
-    "PATCH companies/:company/requests/:leave": ({ leave, body }) => {
+    "GET companies/:company/requests": ({ company: id, query }) => paged(ofStaff(db.requests, id), query),
+    "PATCH companies/:company/requests/:leave": ({ company: id, leave, body }) => {
       const row = db.requests.find((item) => item.id === Number(leave) && item.status === "PENDING");
-      if (!row) fail(422, "Đơn hoặc người duyệt không hợp lệ");
+      if (!row || !working(id, body.approverId)) fail(422, "Đơn hoặc người duyệt không hợp lệ");
       Object.assign(row, { status: body.approved ? "APPROVED" : "REJECTED", approveNote: body.note ?? null });
       return { id: row.id };
     },
-    "GET companies/:company/schedules": ({ query }) => {
+    "GET companies/:company/schedules": ({ company: id, query }) => {
       const [month, employee] = [query.get("month") ?? "", Number(query.get("employeeId"))];
-      const rows = db.schedules.filter((item) => item.startAt.slice(0, 7) <= month && item.endAt.slice(0, 7) >= month);
+      const rows = ofStaff(db.schedules, id).filter(
+        (item) => item.startAt.slice(0, 7) <= month && item.endAt.slice(0, 7) >= month,
+      );
       return paged(employee ? rows.filter((item) => item.employeeId === employee) : rows, query);
     },
     "POST companies/:company/schedules": ({ body }) => {

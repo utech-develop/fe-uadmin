@@ -33,6 +33,7 @@ export const EMPLOYEE_ROLES = ["MANAGER", "OPERATOR", "GUIDE"] as const;
 export const EMPLOYEE_STATUSES = ["ACTIVE", "ON_LEAVE", "LOCKED", "LEFT"] as const;
 /** X full day, H half day, M late, T on tour, P approved leave, V absent without leave. */
 export const WORK_MARKS = ["X", "H", "M", "T", "P", "V"] as const;
+export const LEAVE_KINDS = ["LEAVE", "LATE", "EARLY", "OVERTIME", "REMOTE", "CORRECTION"] as const;
 export const SCHEDULE_KINDS = ["EVENT", "SHIFT", "BUSY"] as const;
 export const DOCUMENT_KINDS = ["BUSINESS_REG", "TRAVEL_LICENSE", "REP_ID", "OTHER"] as const;
 export const PAYMENT_METHODS = ["VIETQR", "CARD"] as const;

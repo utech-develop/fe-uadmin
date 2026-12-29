@@ -73,6 +73,11 @@ export function createSeed() {
     departmentId: setting("DEPARTMENT", department),
     positionId: setting("POSITION", position),
   }));
+  // Made at sign-up: the row that approves requests for the company's account.
+  employees.push({
+    ...{ id: 10, companyId: 1, code: "OWNER", fullName: "Chủ tài khoản", accessRole: "OWNER", status: "ACTIVE" },
+    ...{ phone: "0900000110", email: "chu@example.com", departmentId: null, positionId: null },
+  });
 
   const destinations = table(
     ["slug", "name", "region"],

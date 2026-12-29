@@ -9,7 +9,14 @@ import type {
 } from "@/shared/api/contract";
 import { toOffsetDateTime } from "@/shared/utils/format";
 
-import type { AssignmentInput, CorrectionInput, EmployeeInput, InviteInput, PolicyInput } from "../types/hr";
+import type {
+  AssignmentInput,
+  CorrectionInput,
+  EmployeeInput,
+  InviteInput,
+  LeaveInput,
+  PolicyInput,
+} from "../types/hr";
 
 const BASE = "companies/me";
 const id = (value: string) => (value ? Number(value) : null);
@@ -38,6 +45,13 @@ export const hrApi = {
     api.getAll<AttendanceSheet>(`${BASE}/attendance`, { month, employeeId }),
   correct: (employeeId: number, values: CorrectionInput) =>
     api.put<IdResponse>(`${BASE}/employees/${employeeId}/attendance`, values),
+  /** Clocks somebody in or out at the server's current time. */
+  clock: (employeeId: number, action: "IN" | "OUT") =>
+    api.post<IdResponse>(`${BASE}/employees/${employeeId}/clock`, { action }),
+  createRequest: ({ employeeId, kind, fromAt, toAt, reason }: LeaveInput) =>
+    api.post<IdResponse>(`${BASE}/employees/${employeeId}/requests`, {
+      ...{ kind, reason, fromAt: toOffsetDateTime(fromAt), toAt: toOffsetDateTime(toAt) },
+    }),
   review: (requestId: number, approved: boolean, note: string) =>
     api.patch<IdResponse>(`${BASE}/requests/${requestId}`, { approved, note: note || null }),
   policy: () => api.get<WorkPolicy>(`${BASE}/policy`),
