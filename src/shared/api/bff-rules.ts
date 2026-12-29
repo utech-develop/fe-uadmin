@@ -154,6 +154,8 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "companies/:company/verification/submit", user: "organization:manage" },
   { method: "POST", path: "companies/:company/verification/documents", user: "organization:manage", multipart: true },
 
+  { method: "GET", path: "travel-companies/:slug", admin: "system.organization:read" },
+
   // System. Every account type may read its overview, so that permission stands for "signed in".
   // The real backend takes the reader from the token; the actor is for the mock one, which has no token.
   {

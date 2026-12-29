@@ -1741,7 +1741,12 @@
     "files": "Giấy tờ đã nộp",
     "noFiles": "Hồ sơ không có giấy tờ nào.",
     "docNumber": "Số {number}",
-    "openFile": "Mở {name}"
+    "openFile": "Mở {name}",
+    "tours": "Tour đang đăng trên cổng",
+    "noTours": "Chưa có tour nào đang đăng",
+    "tourFrom": "Khởi hành từ {place}",
+    "tourNext": "Chuyến gần nhất {date}",
+    "tourNoDeparture": "Chưa có ngày khởi hành"
   },
   "sales": {
     "title": "Danh sách giữ chỗ",

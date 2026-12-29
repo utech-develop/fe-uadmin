@@ -175,6 +175,14 @@ export function travelRoutes(db) {
       if (row.companyId !== Number(company)) fail(404, "File not found");
       return { file: row.content, type: row.mimeType, disposition: 'inline; filename="photo"' };
     },
+    "GET travel-companies/:slug": ({ slug }) => {
+      const company = db.companies.find((item) => item.slug === slug && item.verifyStatus === "VERIFIED");
+      if (!company) fail(404, "Company not found");
+      return {
+        ...pick(company, "id", "slug", "name", "hotline", "email", "address", "logoUrl", "description"),
+        tours: db.tours.filter((tour) => tour.companyId === company.id && tour.status === "PUBLISHED").map(tourSummary),
+      };
+    },
     // `eventCode` is a proposal (docs/api/backend-contract.md): the group made from this departure.
     "GET tours/:id/departures": ({ id }) =>
       db.departures

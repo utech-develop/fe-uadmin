@@ -205,6 +205,19 @@ export type TourSummary = {
   status: string;
 };
 
+/** A verified company as the public site shows it. */
+export type TravelCompanyProfile = {
+  id: number;
+  slug: string;
+  name: string;
+  hotline: string | null;
+  email: string | null;
+  address: string | null;
+  logoUrl: string | null;
+  description: string | null;
+  tours: TourSummary[];
+};
+
 export type TourDeparture = {
   id: number;
   tourId: number | null;

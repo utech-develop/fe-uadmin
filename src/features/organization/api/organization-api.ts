@@ -12,6 +12,8 @@ import type {
   Plan,
   Subscription,
   StoredFile,
+  TourSummary,
+  TravelCompanyProfile,
   VerificationDocument,
   VerificationRound,
 } from "@/shared/api/contract";
@@ -44,6 +46,18 @@ export const organizationApi = {
   documents: (company: CompanyRef) => api.getAll<CompanyDocument>(`companies/${company}/documents`),
   addDocument: (values: DocumentInput) =>
     api.post<IdResponse>("companies/me/documents", { ...values, expiryDate: values.expiryDate || null }),
+  /**
+   * Tours of a company on the public site; null when it has no page there. The
+   * page is found by slug, so one that belongs to another company does not count.
+   */
+  publicTours: ({ id, slug }: Pick<Company, "id" | "slug">): Promise<TourSummary[] | null> =>
+    api.get<TravelCompanyProfile>(`travel-companies/${encodeURIComponent(slug)}`).then(
+      (profile) => (profile.id === id ? profile.tours : null),
+      (error: unknown) => {
+        if (isApiError(error) && error.status === 404) return null;
+        throw error;
+      },
+    ),
   /** Latest round of a company, or null when it never started one. */
   verificationRound: (company: number) =>
     api.get<VerificationRound>(`companies/${company}/verification`).catch((error: unknown) => {

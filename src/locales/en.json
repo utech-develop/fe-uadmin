@@ -1741,7 +1741,12 @@
     "files": "Submitted documents",
     "noFiles": "The submission has no documents.",
     "docNumber": "No. {number}",
-    "openFile": "Open {name}"
+    "openFile": "Open {name}",
+    "tours": "Tours on the public site",
+    "noTours": "No published tours",
+    "tourFrom": "Departs from {place}",
+    "tourNext": "Next departure {date}",
+    "tourNoDeparture": "No departures yet"
   },
   "sales": {
     "title": "Seat holds",

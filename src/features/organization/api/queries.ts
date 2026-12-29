@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { Company } from "@/shared/api/contract";
 import {
   companyKeys,
   toVerificationDraft,
@@ -35,6 +36,13 @@ export const useDocumentsQuery = (company: CompanyRef) =>
   useQuery({ queryKey: keyOf(company, "documents"), queryFn: () => organizationApi.documents(company) });
 export const useEmployeesOf = (company: CompanyRef) =>
   useQuery({ queryKey: keyOf(company, "employees"), queryFn: () => organizationApi.employees(company) });
+/** Only verified companies have a page on the public site. */
+export const usePublicToursOf = (company: Company) =>
+  useQuery({
+    queryKey: keyOf(company.id, "public-tours"),
+    queryFn: () => organizationApi.publicTours(company),
+    enabled: company.verifyStatus === "VERIFIED",
+  });
 export const useSubscriptionOf = (company: CompanyRef) =>
   useQuery({ queryKey: keyOf(company, "subscription"), queryFn: () => organizationApi.subscription(company) });
 /** `watch` re-reads often, while somebody is paying. */
