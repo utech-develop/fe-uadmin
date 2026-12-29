@@ -8,7 +8,7 @@ import { rules, type ValidationT } from "@/shared/utils/validation";
 export const WON_BOOKINGS = ["PAID", "TICKETED"];
 export const CLOSED_BOOKINGS = ["CANCELLED", "EXPIRED"];
 /** Filters of the booking list, in the order of the prototype. */
-export const BOOKING_VIEWS = ["PENDING", "CONFIRMED", "PAID", "TICKETED", "closed", "all"] as const;
+export const BOOKING_VIEWS = ["REQUESTED", "CONFIRMED", "PAID", "TICKETED", "closed", "all"] as const;
 export type BookingView = (typeof BOOKING_VIEWS)[number];
 export const BOOKING_FILTER_DEFAULTS = { keyword: "", view: "" };
 export const CANCEL_REASONS = ["customer", "unreachable", "unpaid", "departureCancelled"] as const;

@@ -12,7 +12,7 @@ export const REMINDER_CHANNELS = ["APP", "SMS"] as const;
 export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
 
 export const DEPARTURE_STATUSES = ["OPEN", "CLOSED", "CANCELLED"] as const;
-export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "CANCELLED", "EXPIRED"] as const;
+export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "TICKETED", "CANCELLED", "EXPIRED"] as const;
 /** What a company does, picked at sign-up. Travel agencies must send their travel licence. */
 export const ORG_TYPES = ["TRAVEL_DOMESTIC", "TRAVEL_INTL", "AGENCY", "EVENT", "OTHER"] as const;
 export const TRAVEL_ORG_TYPES: readonly string[] = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];

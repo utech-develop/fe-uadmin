@@ -606,7 +606,7 @@
       "CANCELLED": "Đã huỷ"
     },
     "bookingStatus": {
-      "PENDING": "Chờ xác nhận",
+      "REQUESTED": "Chờ xác nhận",
       "HELD": "Đang giữ chỗ",
       "HOLD": "Đang giữ chỗ",
       "CONFIRMED": "Chờ chuyển khoản",
@@ -1242,7 +1242,8 @@
     "codeHint": "Mã nội bộ của doanh nghiệp, không bắt buộc. Ví dụ: XT-HL3N.",
     "hiddenEdit": "Tour đang tạm ẩn nên chưa sửa được",
     "hiddenEditHint": "Hiện lại tour trên cổng rồi sửa.",
-    "backToTour": "Về trang tour"
+    "backToTour": "Về trang tour",
+    "groupStopsMissing": "Đã tạo đoàn {code} nhưng thiếu {count} điểm dừng. Mở đoàn để thêm lại."
   },
   "bookings": {
     "code": "Mã đặt chỗ",
@@ -1285,6 +1286,7 @@
     "expireHint": "Chỗ được trả lại vì khách không hoàn tất trong hạn.",
     "changed_CONFIRMED": "Đã xác nhận đặt chỗ {code}.",
     "changed_PAID": "Đã ghi nhận thanh toán cho {code}.",
+    "changed_TICKETED": "Đã xếp {code} vào đoàn.",
     "changed_CANCELLED": "Đã huỷ đặt chỗ {code}.",
     "changed_EXPIRED": "Đã kết thúc giữ chỗ {code}."
   },
@@ -1790,7 +1792,7 @@
     "searchLabel": "Tìm giữ chỗ",
     "searchPlaceholder": "Mã, tên hoặc số điện thoại",
     "view": {
-      "PENDING": "Chờ xác nhận",
+      "REQUESTED": "Chờ xác nhận",
       "CONFIRMED": "Chờ chuyển khoản",
       "PAID": "Đã thanh toán",
       "TICKETED": "Đã xếp đoàn",
@@ -1806,7 +1808,8 @@
     "markPaid": "Đã nhận tiền",
     "paid": "Đã ghi nhận {amount} từ {name}.",
     "assign": "Xếp vào đoàn",
-    "ticketed": "Đã xếp {guests} khách vào đoàn {group} và gửi vé QR.",
+    "ticketed": "Đã xếp {guests} khách vào đoàn {group}.",
+    "ticketedPartly": "Đã xếp vào đoàn {group} nhưng còn thiếu {guests} khách, {stops} điểm dừng. Mở đoàn để thêm lại.",
     "cancel": "Huỷ giữ chỗ",
     "cancelTitle": "Huỷ giữ chỗ {code}?",
     "cancelHint": "{guests} chỗ sẽ được trả lại cho ngày đi này.",
@@ -1822,10 +1825,10 @@
     "bookingTitle": "Giữ chỗ {code}",
     "progress": "Tiến trình",
     "step": {
-      "PENDING": "Khách gửi yêu cầu",
+      "REQUESTED": "Khách gửi yêu cầu",
       "CONFIRMED": "Doanh nghiệp xác nhận, giữ chỗ 24 giờ",
       "PAID": "Khách chuyển khoản",
-      "TICKETED": "Xếp vào đoàn, gửi vé QR"
+      "TICKETED": "Xếp vào đoàn"
     },
     "stepDone": "đã xong",
     "close": "Đóng",

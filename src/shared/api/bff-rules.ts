@@ -96,14 +96,7 @@ export const BFF_RULES: readonly BffRule[] = [
   // Proposed: only the mock backend answers these yet (docs/api/backend-contract.md).
   { method: "GET", path: "tours/companies/:company", user: "tour:read" },
   { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
-  {
-    method: "POST",
-    path: "tours/:id/companies/:company/departures/:departure/event",
-    user: "tour:manage",
-    actorBody,
-  },
   { method: "GET", path: "bookings/companies/:company", user: "booking:manage" },
-  { method: "POST", path: "bookings/:code/ticket", user: "booking:manage", scope: "booking", actorBody },
 
   // Events
   { method: "GET", path: "events", user: "event:read", scope: "events" },

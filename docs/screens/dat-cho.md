@@ -23,9 +23,16 @@ Khi backend không có API danh sách (404), trang quay về cách cũ: tra bằ
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- UNU-A1B2C3: xác nhận → đã nhận tiền → xếp vào đoàn → tạo đoàn mới với 9 điểm dừng và 2 khách.
+- UNU-D4E5F6 cùng ngày đi: xếp vào đúng đoàn đã tạo, không sinh đoàn thứ hai.
+- Huỷ UNU-270208-0433: chưa chọn lý do → báo lỗi; có lý do → “Đã huỷ”, kèm lý do.
+
 ## Giới hạn và phần cần chốt
 
-- API danh sách giữ chỗ và xếp vào đoàn là đề xuất, chỉ backend giả lập có. Backend thật vẫn chỉ tra theo mã và số điện thoại.
+- API danh sách giữ chỗ là đề xuất, chỉ backend giả lập có. Backend thật vẫn chỉ tra theo mã và số điện thoại; thẻ tra cứu có đủ các bước, kể cả xếp vào đoàn.
+- Xếp vào đoàn nay dùng API có thật (đã đối chiếu mã nguồn ngày 29/12/2026): tạo đoàn nếu ngày đó chưa có, đổi sang `TICKETED`, thêm từng khách. Thiếu khách hoặc điểm dừng thì app báo số còn thiếu. Vé gửi ở màn [Người tham gia](nguoi-tham-gia.md).
 
 ## Căn cứ
 

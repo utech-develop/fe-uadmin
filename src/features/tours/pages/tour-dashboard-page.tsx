@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 import { demoSales } from "../types/demo-sales";
 import { useCompanyQuery, isVerified } from "@/shared/data/company";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
+import { useDepartureGroupCodes } from "@/shared/data/events";
 import { useCompanyBookingsQuery, useCompanyToursQuery, useDeparturesOf, useQuotesQuery } from "@/shared/data/tours";
 import { useNow } from "@/shared/hooks/use-now";
 import { Link } from "@/shared/i18n/navigation";
@@ -116,6 +117,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
   const quotes = useQuotesQuery();
   const actual = useDeparturesOf(demo ? [] : (tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
   const departures = sample ? { byTour: sample.byTour, isPending: false } : actual;
+  const groupCodes = useDepartureGroupCodes();
   const [range, setRange] = useState<DashboardRange>(30);
   const [metric, setMetric] = useState<DashboardMetric>("revenue");
   const [showTable, setShowTable] = useState(false);
@@ -136,7 +138,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
   const fill = fillOf(next30.filter((item) => item.status === "OPEN"));
   const steps = funnel(current.rows);
 
-  const pending = bookings.filter((item) => item.status === "PENDING");
+  const pending = bookings.filter((item) => item.status === "REQUESTED");
   const oldestPending = Math.max(0, ...pending.map((item) => hoursSince(item.createdAt ?? "", now)));
   const newQuotes = (demo ? [] : (quotes.data ?? [])).filter((item) => item.status === "NEW");
   const oldestQuote = Math.max(0, ...newQuotes.map((item) => hoursSince(item.createdAt, now)));
@@ -144,7 +146,11 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
     (item) => item.status === "CONFIRMED" && item.holdExpiresAt && dayKey(item.holdExpiresAt) === today,
   );
   const noGroup = next30.filter(
-    (item) => (item.departDate ?? "") <= addDays(today, 7) && (item.seatsHeld ?? 0) > 0 && !item.eventCode,
+    (item) =>
+      (item.departDate ?? "") <= addDays(today, 7) &&
+      (item.seatsHeld ?? 0) > 0 &&
+      groupCodes &&
+      !groupCodes.has(item.id),
   );
   const thin = next30.filter(
     (item) =>
@@ -220,7 +226,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
       const mine = current.rows.filter((item) => item.tourId === tour.id);
       const theirs = previous.rows.filter((item) => item.tourId === tour.id);
       const won = mine.filter((item) => WON_BOOKINGS.includes(item.status));
-      const decided = mine.filter((item) => item.status !== "PENDING" && item.status !== "CONFIRMED").length;
+      const decided = mine.filter((item) => item.status !== "REQUESTED" && item.status !== "CONFIRMED").length;
       const revenue = won.reduce((sum, item) => sum + bookingTotal(item), 0);
       const prevRevenue = theirs
         .filter((item) => WON_BOOKINGS.includes(item.status))
@@ -489,6 +495,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {next30.slice(0, 10).map((item) => {
                 const [held, capacity] = [item.seatsHeld ?? 0, item.capacity ?? 0];
                 const state = departureState(item, today);
+                const groupCode = demo ? undefined : groupCodes?.get(item.id);
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium whitespace-nowrap tabular-nums">
@@ -523,8 +530,8 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
                       </Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {item.eventCode ? (
-                        <TextLink href={`/events/${item.eventCode}`}>{item.eventCode}</TextLink>
+                      {groupCode ? (
+                        <TextLink href={`/events/${groupCode}`}>{groupCode}</TextLink>
                       ) : (
                         <span className="text-muted-foreground">{t("noGroup")}</span>
                       )}

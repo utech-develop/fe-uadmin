@@ -175,6 +175,7 @@ export function travelRoutes(db) {
       if (row.companyId !== Number(company)) fail(404, "File not found");
       return { file: row.content, type: row.mimeType, disposition: 'inline; filename="photo"' };
     },
+    "GET tours/:id/departures": ({ id }) => db.departures.filter((item) => item.tourId === Number(id)),
     "GET travel-companies/:slug": ({ slug }) => {
       const company = db.companies.find((item) => item.slug === slug && item.verifyStatus === "VERIFIED");
       if (!company) fail(404, "Company not found");
@@ -183,11 +184,6 @@ export function travelRoutes(db) {
         tours: db.tours.filter((tour) => tour.companyId === company.id && tour.status === "PUBLISHED").map(tourSummary),
       };
     },
-    // `eventCode` is a proposal (docs/api/backend-contract.md): the group made from this departure.
-    "GET tours/:id/departures": ({ id }) =>
-      db.departures
-        .filter((item) => item.tourId === Number(id))
-        .map((item) => ({ ...item, eventCode: db.events.find((row) => row.departureId === item.id)?.code ?? null })),
     "POST tours/:id/departures": ({ id, body }) => {
       find(db.tours, id, "Tour");
       const departure = { id: newId(), tourId: Number(id), ...departureBody(body), seatsHeld: 0, status: "OPEN" };
@@ -226,15 +222,21 @@ export function travelRoutes(db) {
       db.bookings.find((item) => item.code === query.get("code") && item.contactPhone === query.get("phone")) ??
       fail(404, "Booking not found"),
     "PATCH bookings/:code/status": ({ code, body }) => {
-      oneOf(body.status, ["CONFIRMED", "PAID", "CANCELLED", "EXPIRED"], "booking status");
+      oneOf(body.status, ["CONFIRMED", "PAID", "TICKETED", "CANCELLED", "EXPIRED"], "booking status");
       const booking = db.bookings.find((item) => item.code === code) ?? fail(404, "Booking not found");
-      if (booking.status === "CANCELLED") fail(422, "Booking status cannot change");
+      const next = {
+        REQUESTED: ["CONFIRMED", "CANCELLED", "EXPIRED"],
+        CONFIRMED: ["PAID", "CANCELLED", "EXPIRED"],
+        PAID: ["TICKETED", "CANCELLED"],
+      };
+      if (!next[booking.status]?.includes(body.status)) fail(422, "Invalid booking status transition");
       booking.status = body.status;
       if (body.status === "CONFIRMED") {
         booking.confirmedAt = now();
         booking.holdExpiresAt = new Date(Date.now() + 86_400_000).toISOString();
       }
       if (body.status === "PAID") booking.paidAt = now();
+      if (body.status === "TICKETED") booking.ticketedAt = now();
       if (body.status === "CANCELLED") booking.cancelReason = body.reason ?? null;
       recountSeats(db);
       return booking;

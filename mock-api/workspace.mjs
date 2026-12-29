@@ -211,7 +211,7 @@ export function extendSeed(db) {
       ...{ confirmedAt: null, paidAt: null, ticketedAt: null, note: null, cancelReason: null },
       ...extra,
     };
-    if (status !== "PENDING" && status !== "EXPIRED")
+    if (status !== "REQUESTED" && status !== "EXPIRED")
       row.confirmedAt = new Date(Date.parse(createdAt) + 2 * 3_600_000).toISOString();
     if (["PAID", "TICKETED"].includes(status))
       row.paidAt = new Date(Date.parse(createdAt) + 20 * 3_600_000).toISOString();
@@ -247,7 +247,7 @@ export function extendSeed(db) {
   }
   // Fresh requests waiting for a call, as on the morning of the prototype.
   const [, later, last] = db.departures.filter((row) => row.tourId === halong.id && row.departDate > localDate());
-  booking(later, "PENDING", 2, new Date(Date.now() - 150 * 60_000).toISOString(), {
+  booking(later, "REQUESTED", 2, new Date(Date.now() - 150 * 60_000).toISOString(), {
     ...{
       code: "UNU-A1B2C3",
       contactName: "Đỗ Thu Giang",
@@ -256,7 +256,7 @@ export function extendSeed(db) {
     },
     note: "Muốn phòng đôi gần nhau",
   });
-  booking(last, "PENDING", 3, new Date(Date.now() - 40 * 60_000).toISOString());
+  booking(last, "REQUESTED", 3, new Date(Date.now() - 40 * 60_000).toISOString());
   booking(later, "CONFIRMED", 4, new Date(Date.now() - 20 * 3_600_000).toISOString(), {
     ...{ code: "UNU-D4E5F6", contactName: "Ngô Quang Hiếu", contactPhone: "0900000302" },
   });
@@ -500,20 +500,6 @@ function createGroup(db, tour, { code, name, date, departureId = null, meetingPo
   return event;
 }
 
-function groupFromDeparture(db, departure) {
-  const existing = db.events.find((row) => row.departureId === departure.id);
-  if (existing) return existing;
-  const tour = find(db.tours, departure.tourId, "Tour");
-  const ddmm = departure.departDate.slice(8, 10) + departure.departDate.slice(5, 7);
-  return createGroup(db, tour, {
-    ...{
-      code: `${tour.code ?? `T${tour.id}`}-${ddmm}`,
-      name: `${tour.title.split(" – ")[0]} – ${ddmm.slice(0, 2)}/${ddmm.slice(2)}`,
-    },
-    ...{ date: departure.departDate, departureId: departure.id },
-  });
-}
-
 function groupFromQuote(db, quote) {
   const tour = find(db.tours, quote.tourId, "Tour");
   const latest = quote.versions.at(-1);
@@ -532,11 +518,6 @@ function groupFromQuote(db, quote) {
 
 export function workspaceRoutes(db) {
   const own = (rows, company) => rows.filter((row) => row.companyId === Number(company));
-  const ownTour = (id, company) => {
-    const tour = find(db.tours, id, "Tour");
-    if (tour.companyId !== Number(company)) fail(404, "Tour not found");
-    return tour;
-  };
   const companyTour = (tour) => {
     const open = db.departures.filter(
       (row) => row.tourId === tour.id && row.status === "OPEN" && row.departDate >= localDate(),
@@ -593,31 +574,7 @@ export function workspaceRoutes(db) {
           })),
       };
     },
-    "POST tours/:id/companies/:company/departures/:departure/event": ({ id, company, departure }) => {
-      ownTour(id, company);
-      const row = find(db.departures, departure, "Departure");
-      if (row.departDate < localDate()) fail(422, "Departure is in the past");
-      const event = groupFromDeparture(db, row);
-      return { ...row, eventCode: event.code };
-    },
-
     "GET bookings/companies/:company": ({ company }) => own(db.bookings, company).map(companyBooking),
-    "POST bookings/:code/ticket": ({ code }) => {
-      const booking = db.bookings.find((row) => row.code === code) ?? fail(404, "Booking not found");
-      if (booking.status !== "PAID") fail(422, "Only paid bookings can join a group");
-      const departure = find(db.departures, booking.departureId, "Departure");
-      const event = groupFromDeparture(db, departure);
-      for (let index = 0; index < booking.adults + booking.children; index += 1) {
-        const id = newId();
-        db.participants.push({
-          ...{ id, eventId: event.id, ticketCode: `VE${id}`, ticketStatus: "SENT", ticketSentAt: now() },
-          ...{ fullName: index ? `${booking.contactName} (khách ${index + 1})` : booking.contactName },
-          ...{ phone: index ? null : booking.contactPhone, email: null, idNumber: null, birthDate: null, gender: null },
-        });
-      }
-      Object.assign(booking, { status: "TICKETED", ticketedAt: now() });
-      return companyBooking(booking);
-    },
 
     // Private tour quotes, with the rules and names of the real service.
     "GET companies/:company/quote-requests": ({ company, query }) =>

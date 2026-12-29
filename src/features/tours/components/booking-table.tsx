@@ -38,7 +38,7 @@ export function BookingTable({ tourId }: { tourId?: number }) {
   const { keyword } = params.filters ?? BOOKING_FILTER_DEFAULTS;
   const view = (BOOKING_VIEWS as readonly string[]).includes(params.filters?.view ?? "")
     ? (params.filters?.view as BookingView)
-    : "PENDING";
+    : "REQUESTED";
   const search = useKeywordFilter(keyword, (value) => setFilters({ keyword: value }));
 
   const all = (query.data ?? []).filter((booking) => tourId === undefined || booking.tourId === tourId);
@@ -132,14 +132,14 @@ export function BookingTable({ tourId }: { tourId?: number }) {
     },
   ];
 
-  const isFiltered = Boolean(keyword) || view !== "PENDING";
+  const isFiltered = Boolean(keyword) || view !== "REQUESTED";
   return (
     <>
       <Toolbar>
         <SegmentedControl
           label={t("filterLabel")}
           value={view}
-          onValueChange={(value) => setFilters({ view: value === "PENDING" ? "" : value })}
+          onValueChange={(value) => setFilters({ view: value === "REQUESTED" ? "" : value })}
           options={BOOKING_VIEWS.map((value) => ({
             value,
             label: t(`view.${value}`),
@@ -164,8 +164,8 @@ export function BookingTable({ tourId }: { tourId?: number }) {
         isLoading={query.isPending}
         error={query.error ? errorMessage(query.error) : null}
         onRetry={query.refetch}
-        emptyTitle={view === "PENDING" && !keyword ? t("emptyPending") : t("emptyFiltered")}
-        emptyDescription={view === "PENDING" && !keyword ? t("emptyPendingHint") : tCommon("noMatchHint")}
+        emptyTitle={view === "REQUESTED" && !keyword ? t("emptyPending") : t("emptyFiltered")}
+        emptyDescription={view === "REQUESTED" && !keyword ? t("emptyPendingHint") : tCommon("noMatchHint")}
         emptyAction={
           isFiltered ? (
             <Button

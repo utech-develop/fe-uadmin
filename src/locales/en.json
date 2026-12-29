@@ -606,7 +606,7 @@
       "CANCELLED": "Cancelled"
     },
     "bookingStatus": {
-      "PENDING": "Waiting for confirmation",
+      "REQUESTED": "Waiting for confirmation",
       "HELD": "Seats held",
       "HOLD": "Seats held",
       "CONFIRMED": "Waiting for transfer",
@@ -1242,7 +1242,8 @@
     "codeHint": "Your own code, optional. Example: XT-HL3N.",
     "hiddenEdit": "A hidden tour cannot be edited",
     "hiddenEditHint": "Show the tour on the portal again, then edit it.",
-    "backToTour": "Back to the tour"
+    "backToTour": "Back to the tour",
+    "groupStopsMissing": "Group {code} was made without {count, plural, one {# stop} other {# stops}}. Open the group to add what is missing."
   },
   "bookings": {
     "code": "Booking code",
@@ -1285,6 +1286,7 @@
     "expireHint": "The seats are released because the customer did not complete in time.",
     "changed_CONFIRMED": "Booking {code} confirmed.",
     "changed_PAID": "Payment recorded for {code}.",
+    "changed_TICKETED": "{code} joined the group.",
     "changed_CANCELLED": "Booking {code} cancelled.",
     "changed_EXPIRED": "Hold of {code} ended."
   },
@@ -1790,7 +1792,7 @@
     "searchLabel": "Search holds",
     "searchPlaceholder": "Code, name or phone number",
     "view": {
-      "PENDING": "To confirm",
+      "REQUESTED": "To confirm",
       "CONFIRMED": "Waiting for transfer",
       "PAID": "Paid",
       "TICKETED": "In a group",
@@ -1806,7 +1808,8 @@
     "markPaid": "Money received",
     "paid": "Recorded {amount} from {name}.",
     "assign": "Put into group",
-    "ticketed": "{guests} guests joined group {group} and got their QR tickets.",
+    "ticketed": "{guests} guests joined group {group}.",
+    "ticketedPartly": "Joined group {group}, but {guests} guests and {stops} stops are missing. Open the group to add them.",
     "cancel": "Cancel hold",
     "cancelTitle": "Cancel hold {code}?",
     "cancelHint": "{guests} seats go back to this departure.",
@@ -1822,10 +1825,10 @@
     "bookingTitle": "Hold {code}",
     "progress": "Progress",
     "step": {
-      "PENDING": "Customer sent the request",
+      "REQUESTED": "Customer sent the request",
       "CONFIRMED": "Company confirmed, seats held 24 hours",
       "PAID": "Customer transferred the money",
-      "TICKETED": "Put into a group, QR tickets sent"
+      "TICKETED": "Put into a group"
     },
     "stepDone": "done",
     "close": "Close",

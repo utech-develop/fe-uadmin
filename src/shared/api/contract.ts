@@ -227,8 +227,6 @@ export type TourDeparture = {
   capacity: number | null;
   seatsHeld: number | null;
   status: string;
-  /** Proposed: code of the group made from this departure. */
-  eventCode?: string | null;
 };
 
 export type TourDetail = {

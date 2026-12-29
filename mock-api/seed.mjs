@@ -158,7 +158,7 @@ export function createSeed() {
       ),
     );
   const bookings = [
-    ["UNU-A1B2C3", "PENDING", 2, 1, "Đỗ Thu Giang"],
+    ["UNU-A1B2C3", "REQUESTED", 2, 1, "Đỗ Thu Giang"],
     ["UNU-D4E5F6", "CONFIRMED", 4, 0, "Ngô Quang Hiếu"],
   ].map(([code, status, adults, children, contactName], index) => {
     const { id: departureId, tourId, adultPrice, childPrice } = departures[index];

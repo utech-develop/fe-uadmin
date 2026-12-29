@@ -118,7 +118,7 @@ export function TourListPage() {
   const search = useKeywordFilter(filters.keyword, (keyword) => setFilters({ keyword }));
   const money = (value: number) => formatCurrency(value, locale);
 
-  const pendingBookings = (bookings.data ?? []).filter((item) => item.status === "PENDING");
+  const pendingBookings = (bookings.data ?? []).filter((item) => item.status === "REQUESTED");
   const newQuotes = (quotes.data ?? []).filter((item) => item.status === "NEW");
   const rows: Row[] = tours.map((tour) => {
     const upcoming = (departures.byTour.get(tour.id) ?? [])

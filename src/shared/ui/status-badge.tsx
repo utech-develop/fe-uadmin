@@ -43,6 +43,7 @@ const VARIANTS: Record<string, BadgeVariant> = {
   PRESENT: "default",
   PUBLISHED: "default",
   REJECTED: "destructive",
+  REQUESTED: "warning",
   SCHEDULED: "info",
   SENT: "default",
   SUBMITTED: "warning",

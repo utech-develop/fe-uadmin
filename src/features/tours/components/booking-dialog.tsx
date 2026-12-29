@@ -3,7 +3,6 @@
 import { PhoneIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import type { CompanyBooking } from "@/shared/api/contract";
 import { Button } from "@/shared/ui/button";
@@ -15,19 +14,19 @@ import { StatusBadge } from "@/shared/ui/status-badge";
 import { TextLink } from "@/shared/ui/text-link";
 import { formatCurrency, formatDate, formatDateTime, maskPhone } from "@/shared/utils/format";
 
-import { useBookingStatus, useTicketBooking } from "../api/queries";
+import { useBookingStatus } from "../api/queries";
 import { ProgressSteps } from "./progress-steps";
+import { TicketBookingButton } from "./ticket-booking-button";
 import { bookingGuests, bookingTotal, CANCEL_REASONS, CLOSED_BOOKINGS } from "../types/sales";
 
-const STEPS = ["PENDING", "CONFIRMED", "PAID", "TICKETED"] as const;
+const STEPS = ["REQUESTED", "CONFIRMED", "PAID", "TICKETED"] as const;
 
 /** The next step of a booking, shown in the table row and the dialog. */
 export function BookingNextAction({ booking, size = "sm" }: { booking: CompanyBooking; size?: "sm" | "default" }) {
   const t = useTranslations("sales");
   const status = useBookingStatus();
-  const ticket = useTicketBooking();
-  const isBusy = status.variables?.booking.code === booking.code || ticket.variables?.code === booking.code;
-  if (booking.status === "PENDING") {
+  const isBusy = status.variables?.booking.code === booking.code;
+  if (booking.status === "REQUESTED") {
     return (
       <Button
         size={size}
@@ -63,21 +62,12 @@ export function BookingNextAction({ booking, size = "sm" }: { booking: CompanyBo
   }
   if (booking.status === "PAID") {
     return (
-      <Button
+      <TicketBookingButton
+        booking={booking}
+        slug={booking.tourSlug}
         size={size}
         variant={size === "sm" ? "outline" : "default"}
-        disabled={isBusy}
-        onClick={() =>
-          void ticket
-            .run(booking)
-            .then((result) =>
-              toast.success(t("ticketed", { guests: bookingGuests(result), group: result.eventCode ?? "" })),
-            )
-            .catch(() => undefined)
-        }
-      >
-        {t("assign")}
-      </Button>
+      />
     );
   }
   return null;
