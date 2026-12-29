@@ -5,7 +5,12 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { AppNotification } from "@/shared/api/contract";
-import { useMarkNotificationRead, useNotificationsQuery } from "@/shared/data/notifications";
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotificationsQuery,
+  useUnreadCountQuery,
+} from "@/shared/data/notifications";
 import { Link } from "@/shared/i18n/navigation";
 import type { ShellActivity } from "@/shared/shell/types";
 import { Button } from "@/shared/ui/button";
@@ -63,13 +68,53 @@ function NotificationRow({ item, onRead }: { item: AppNotification; onRead: () =
   );
 }
 
-/** Work waiting for this account, then the messages the backend sent it. `activities` is null where there is no such work. */
-export function ActivityPopover({ activities }: { activities: ShellActivity[] | null }) {
+/** Mounted while the bell is open, so the list is read only then. */
+function MessageSection({ unread }: { unread: number }) {
   const t = useTranslations("shell");
   const notifications = useNotificationsQuery();
   const markRead = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
   const messages = notifications.data ?? [];
-  const unread = messages.filter((item) => item.readAt === null).length;
+  return (
+    <section>
+      <div className="flex min-h-12 items-center justify-between gap-3 border-b px-4 py-2">
+        <h2 className="text-sm font-semibold">{t("notifications")}</h2>
+        {unread ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            disabled={markAll.isPending}
+            onClick={() => void markAll.run(undefined).catch(() => undefined)}
+          >
+            {t("markAllRead")}
+          </Button>
+        ) : null}
+      </div>
+      {messages.length ? (
+        <ul className="divide-y">
+          {messages.map((item) => (
+            <li key={item.id}>
+              <NotificationRow item={item} onRead={() => void markRead.run(item.id).catch(() => undefined)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="px-4 py-6 text-center text-muted-foreground">
+          {notifications.isPending
+            ? t("loadingNotifications")
+            : notifications.error
+              ? t("notificationsError")
+              : t("noNotifications")}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Work waiting for this account, then the messages the backend sent it. `activities` is null where there is no such work. */
+export function ActivityPopover({ activities }: { activities: ShellActivity[] | null }) {
+  const t = useTranslations("shell");
+  const unread = useUnreadCountQuery().data ?? 0;
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -115,26 +160,7 @@ export function ActivityPopover({ activities }: { activities: ShellActivity[] | 
             )}
           </section>
         ) : null}
-        <section>
-          <h2 className="border-b px-4 py-3 text-sm font-semibold">{t("notifications")}</h2>
-          {messages.length ? (
-            <ul className="divide-y">
-              {messages.map((item) => (
-                <li key={item.id}>
-                  <NotificationRow item={item} onRead={() => void markRead.run(item.id).catch(() => undefined)} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-4 py-6 text-center text-muted-foreground">
-              {notifications.isPending
-                ? t("loadingNotifications")
-                : notifications.error
-                  ? t("notificationsError")
-                  : t("noNotifications")}
-            </p>
-          )}
-        </section>
+        <MessageSection unread={unread} />
       </PopoverContent>
     </Popover>
   );

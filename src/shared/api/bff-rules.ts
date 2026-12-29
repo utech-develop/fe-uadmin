@@ -162,6 +162,20 @@ export const BFF_RULES: readonly BffRule[] = [
     actorQuery,
   },
   {
+    method: "GET",
+    path: "system/notifications/unread-count",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
+  {
+    method: "POST",
+    path: "system/notifications/read-all",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
+  {
     method: "PATCH",
     path: "system/notifications/:id/read",
     user: "overview:read",

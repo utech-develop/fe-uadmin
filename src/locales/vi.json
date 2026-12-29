@@ -131,7 +131,8 @@
     "unread": "Chưa đọc",
     "noNotifications": "Chưa có thông báo nào.",
     "loadingNotifications": "Đang tải thông báo…",
-    "notificationsError": "Chưa tải được thông báo."
+    "notificationsError": "Chưa tải được thông báo.",
+    "markAllRead": "Đánh dấu đã đọc tất cả"
   },
   "pages": {
     "overview": {

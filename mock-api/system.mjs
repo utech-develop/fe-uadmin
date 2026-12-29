@@ -242,6 +242,8 @@ export function systemRoutes(db) {
     ...pick(row, "id", "at", "actorId", "kind", "action", "detail"),
     actorName: accounts().find((item) => item.id === row.actorId)?.fullName ?? null,
   });
+  const unreadOf = (query) =>
+    db.notifications.filter((item) => item.userId === Number(query.get("actorUserId")) && item.readAt === null);
   const audit = () => [...db.audit].sort((a, b) => b.at.localeCompare(a.at));
   const organizationView = (company) => {
     const members = accounts().filter((row) => row.companyId === company.id);
@@ -441,6 +443,12 @@ export function systemRoutes(db) {
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
         query,
       ).map(({ userId: _, ...item }) => item),
+    "GET system/notifications/unread-count": ({ query }) => ({ unread: unreadOf(query).length }),
+    "POST system/notifications/read-all": ({ query }) => {
+      const rows = unreadOf(query);
+      for (const row of rows) row.readAt = now();
+      return { updated: rows.length };
+    },
     "PATCH system/notifications/:id/read": ({ id, query }) => {
       const row = db.notifications.find(
         (item) => item.id === Number(id) && item.userId === Number(query.get("actorUserId")),

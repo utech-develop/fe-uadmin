@@ -131,7 +131,8 @@
     "unread": "Unread",
     "noNotifications": "No notifications yet.",
     "loadingNotifications": "Loading notifications…",
-    "notificationsError": "Notifications could not be loaded."
+    "notificationsError": "Notifications could not be loaded.",
+    "markAllRead": "Mark all as read"
   },
   "pages": {
     "overview": {
