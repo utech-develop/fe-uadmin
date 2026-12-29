@@ -1299,6 +1299,7 @@
     "searchLabel": "Search published tours"
   },
   "guides": {
+    "noCategories": "There is no guide topic yet, so an article cannot be saved. Topics have to be added on the server first.",
     "create": "New article",
     "edit": "Edit article",
     "published": "Published articles",
@@ -1866,7 +1867,7 @@
     "emptyFiltered": "No requests match",
     "compose": "Send a quote",
     "composeAgain": "Quote version {no}",
-    "composeHint": "The customer gets the quote by text and email, with the deposit transfer details.",
+    "composeHint": "The quote is saved, but no message goes to the customer yet. Call or text them afterwards, with the deposit transfer details.",
     "pricing": "Pricing",
     "pricingPerPerson": "Per guest",
     "pricingPerPersonHint": "Adult and child prices times the guests.",

@@ -1299,6 +1299,7 @@
     "searchLabel": "Tìm tour đang đăng"
   },
   "guides": {
+    "noCategories": "Hệ thống chưa có chủ đề cẩm nang nào nên chưa lưu được bài. Cần thêm chủ đề ở phía máy chủ trước.",
     "create": "Viết bài",
     "edit": "Sửa bài",
     "published": "Bài đang đăng",
@@ -1866,7 +1867,7 @@
     "emptyFiltered": "Không có yêu cầu nào khớp",
     "compose": "Gửi báo giá",
     "composeAgain": "Báo giá lần {no}",
-    "composeHint": "Khách nhận báo giá qua tin nhắn và email, kèm thông tin chuyển khoản tiền cọc.",
+    "composeHint": "Hệ thống lưu báo giá nhưng chưa tự gửi tin cho khách. Gửi xong, hãy gọi hoặc nhắn cho khách kèm thông tin chuyển khoản tiền cọc.",
     "pricing": "Cách tính giá",
     "pricingPerPerson": "Theo từng khách",
     "pricingPerPersonHint": "Giá người lớn và trẻ em nhân số khách.",

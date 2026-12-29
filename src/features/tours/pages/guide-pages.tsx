@@ -148,7 +148,7 @@ function GuideForm({
         }
       : GUIDE_DEFAULTS,
   });
-  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const { isDirty, isSubmitted, isSubmitting, isSubmitSuccessful } = form.formState;
   useUnsavedChanges(isDirty && !isSubmitting && !isSubmitSuccessful, t("leaveWarning"));
   const [coverUrl, content] = useWatch({ control: form.control, name: ["coverUrl", "content"] });
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
@@ -161,6 +161,7 @@ function GuideForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      {categories.length ? null : <Callout tone="warning">{t("noCategories")}</Callout>}
       <PageColumns
         aside={
           <>
@@ -215,7 +216,10 @@ function GuideForm({
                 required
                 onInput={(event) => {
                   if (article || form.getFieldState("slug").isTouched) return;
-                  form.setValue("slug", slugify(event.currentTarget.value), { shouldDirty: true });
+                  form.setValue("slug", slugify(event.currentTarget.value), {
+                    shouldDirty: true,
+                    shouldValidate: isSubmitted,
+                  });
                 }}
               />
               <TextField
@@ -271,7 +275,7 @@ function GuideForm({
         <Button variant="outline" asChild>
           <Link href="/admin/guides">{tCommon("cancel")}</Link>
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || !categories.length}>
           {isSubmitting ? <Loader2Icon aria-hidden="true" className="animate-spin" /> : null}
           {tCommon("save")}
         </Button>

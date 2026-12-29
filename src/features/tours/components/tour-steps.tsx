@@ -23,6 +23,7 @@ export function TourInfoStep() {
   const { control, setValue, getFieldState, formState } = useFormContext<TourInput>();
   // A saved tour keeps its link: changing it breaks every link already shared.
   const hasLink = Boolean(formState.defaultValues?.slug);
+  const { isSubmitted } = formState;
   const categories = useTourCategoriesQuery();
   return (
     <Panel id="title" className="scroll-mt-20">
@@ -40,7 +41,7 @@ export function TourInfoStep() {
             onInput={(event) => {
               if (hasLink) return;
               if (getFieldState("slug").isDirty && getFieldState("slug").isTouched) return;
-              setValue("slug", slugify(event.currentTarget.value), { shouldDirty: true });
+              setValue("slug", slugify(event.currentTarget.value), { shouldDirty: true, shouldValidate: isSubmitted });
             }}
           />
           <TextField
@@ -278,7 +279,8 @@ function Services({ name }: { name: "included" | "excluded" }) {
 export function TourContentStep() {
   const t = useTranslations("tours");
   const tCommon = useTranslations("common");
-  const { control, setValue } = useFormContext<TourInput>();
+  const { control, setValue, formState } = useFormContext<TourInput>();
+  const { isSubmitted } = formState;
   const policy = useWatch({ control, name: "cancelPolicy" });
   const destinations = useDestinationsQuery();
   const { fields, append, remove, move } = useFieldArray({ control, name: "images" });
@@ -404,7 +406,9 @@ export function TourContentStep() {
               <Chip
                 key={i}
                 selected={policy === t(`text${i}`)}
-                onClick={() => setValue("cancelPolicy", t(`text${i}`), { shouldDirty: true })}
+                onClick={() =>
+                  setValue("cancelPolicy", t(`text${i}`), { shouldDirty: true, shouldValidate: isSubmitted })
+                }
               >
                 {t(`policy${i}`)}
               </Chip>
