@@ -103,7 +103,7 @@ export function adminAuthRoutes(db) {
       const signupId = newId();
       const signup = { ...body, ...newCode() };
       signups.set(signupId, signup);
-      return { signupId, otpExpiresInSeconds: OTP_SECONDS, developmentCode: signup.code };
+      return { signupId, otpExpiresInSeconds: OTP_SECONDS, otpChannels: ["EMAIL"], developmentCode: signup.code };
     },
     "POST signups/:id/confirm": ({ id, body }) => {
       const signup = signups.get(Number(id)) ?? fail(422, "Đơn đăng ký không tồn tại hoặc đã hết hạn.");

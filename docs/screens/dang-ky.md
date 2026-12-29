@@ -1,6 +1,6 @@
 # Đăng ký doanh nghiệp và cá nhân
 
-Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận số điện thoại bằng OTP rồi [đăng nhập](dang-nhap.md). Doanh nghiệp bổ sung giấy tờ sau, ở màn [xác minh](xac-minh-doanh-nghiep.md).
+Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận bằng mã OTP rồi [đăng nhập](dang-nhap.md). Doanh nghiệp bổ sung giấy tờ sau, ở màn [xác minh](xac-minh-doanh-nghiep.md).
 
 | Route hoặc phạm vi | Người dùng và quyền | Hiện trạng |
 | ------------------ | ------------------- | ---------- |
@@ -12,7 +12,7 @@ Khách tự tạo tài khoản bằng vài thông tin cơ bản, xác nhận s�
 - Bước 1/2: chọn Doanh nghiệp hoặc Cá nhân; nhập họ tên, số điện thoại, email; đồng ý điều khoản sử dụng.
   - Doanh nghiệp: thêm tên và một loại hình. Mã số thuế, địa chỉ, giấy tờ để sau.
   - Cá nhân: có thể nhập mã mời của doanh nghiệp.
-- Bước 2/2: nhập mã OTP 6 số. Ở dev và staging, mã hiện qua toast khi backend trả `developmentCode`. "Sửa thông tin" quay lại bước 1, giữ nguyên các ô. "Gửi lại mã" tạo đơn mới thay đơn cũ.
+- Bước 2/2: nhập mã OTP 6 số. Trang ghi mã đã gửi tới email, số điện thoại hay cả hai theo `otpChannels` của backend; địa chỉ nhận được che bớt. Ở dev và staging, mã hiện qua toast khi backend trả `developmentCode`. "Sửa thông tin" quay lại bước 1, giữ nguyên các ô. "Gửi lại mã" tạo đơn mới thay đơn cũ.
 - Xác nhận xong: báo đã tạo tài khoản, chuyển sang `/login` với số điện thoại điền sẵn.
 - Lỗi nghiệp vụ (số đã có tài khoản, mã mời sai, mã OTP sai hoặc hết hạn) hiện nguyên câu tiếng Việt của backend. Trùng email hoặc số điện thoại lúc xác nhận có câu riêng. Lỗi nằm ngay trên nút gửi.
 - Từ 901px: cột ảnh đứng yên khi cuộn, nút Tiếp tục ghim ở đáy màn hình. Màn hẹp hơn: ảnh nằm trên, cả trang cuộn, nút nằm cuối biểu mẫu.
