@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import type { Company, Invoice, Payment } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
+import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint, useAdminEventsQuery } from "@/shared/data/system";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { useNow } from "@/shared/hooks/use-now";
@@ -284,6 +285,7 @@ function CompanyBody({ company }: { company: Company }) {
         description={t("companyNumber", { id: company.id })}
         actions={canReview && state ? <LockOrganizationButton organization={state} /> : undefined}
       />
+      <SampleDataNotice path={`companies/${company.id}`} />
       {isLocked ? (
         <Callout tone="destructive" title={t("isLocked")}>
           {t("isLockedHint", { reason: state.lockReason ?? "—" })}

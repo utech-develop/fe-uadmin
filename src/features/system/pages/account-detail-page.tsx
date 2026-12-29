@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { AdminAccountDetail } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
+import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint } from "@/shared/data/system";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { useNow } from "@/shared/hooks/use-now";
@@ -126,6 +127,7 @@ function AccountBody({ account }: { account: AdminAccountDetail }) {
         }
         actions={canManage && !isSelf ? <AccountActions account={account} /> : undefined}
       />
+      <SampleDataNotice path={`admin/accounts/${account.id}`} />
       {account.status === "LOCKED" ? (
         <Callout tone="destructive" title={t("isLocked")}>
           {account.lockReason ? t("reasonIs", { reason: account.lockReason }) : null}

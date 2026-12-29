@@ -10,6 +10,7 @@ Trình duyệt → `client.ts` → `/api/bff/*` → `bff.server.ts` → `backend
 | `identity.server.ts`      | Nối tài khoản mẫu với id trong backend                                                                                                     |
 | `backend.server.ts`       | `backendRequest`: gọi `API_BASE_URL`, đổi lỗi của backend thành `ApiError`; `backendDownload` cho endpoint trả tệp                         |
 | `sample-admin.server.ts`  | Dữ liệu mẫu cho `admin/*` khi backend trả 404, chỉ ở dev và staging ([ADR 0013](../../../docs/decisions/0013-du-lieu-mau-khu-quan-tri.md)) |
+| `sample-data.ts`          | Header `X-Sample-Data` và danh sách đường dẫn đang trả dữ liệu mẫu, cho `SampleDataNotice`                                                 |
 | `contract.ts`, `enums.ts` | Kiểu phản hồi theo Swagger, và các giá trị backend chấp nhận                                                                               |
 | `types.ts`, `paginate.ts` | `Page<T>` (trang bắt đầu từ 1), `ListParams`, `paginate`                                                                                   |
 | `api-error.ts`            | `ApiError` (`status`, `code`, `message`, `fieldErrors`, `hasServerMessage`) và `isApiError`                                                |

@@ -10,6 +10,8 @@ Xem số liệu tổ chức, tài khoản, sự kiện, SMS và việc cần x�
 
 Bốn chỉ số: tổ chức, tài khoản cá nhân, sự kiện đang mở, SMS tháng này. Ba chỉ số đầu mở danh sách tương ứng. Bên dưới là 6 hoạt động gần nhất và khối “Cần xử lý” gồm hồ sơ chờ duyệt, SMS từ 80% hạn mức, số điện thoại bị khoá tạm vì nhập sai OTP.
 
+Khi server trả dữ liệu mẫu, dưới tiêu đề có dòng báo “Dữ liệu mẫu”.
+
 ## Nghiệm thu
 
 [SYS-4.3-01](../requirements/unou-system-features.md#sys-4.3-01)
@@ -26,6 +28,8 @@ Bốn chỉ số: tổ chức, tài khoản cá nhân, sự kiện đang mở, S
 - Mở `/en/admin` → hiện bản tiếng Anh.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật: mở `/admin` → có dòng báo “Dữ liệu mẫu” dưới tiêu đề; chuyển sang Cài đặt rồi quay lại → dòng báo mất rồi hiện lại.
 
 ## Giới hạn và phần cần chốt
 

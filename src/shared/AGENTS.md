@@ -66,6 +66,7 @@ Tìm trong bảng trước khi tự viết class cho một khối giao diện. X
 | Hỏi lý do khi từ chối, huỷ              | `ReasonDialog`                                                                                   |
 | Nhập Excel có kiểm tra từng dòng        | `ImportDialog`                                                                                   |
 | Hộp thoại khác                          | `Dialog` + `DialogBody` (`size`: `sm`, `default`, `wide`)                                        |
+| Báo màn đang hiện dữ liệu mẫu           | `SampleDataNotice` (`@/shared/data/sample-data-notice`), `path` là đường dẫn truyền cho `api`    |
 | Một truy vấn: đang tải, lỗi, dữ liệu    | `QueryState`                                                                                     |
 | Đang tải, rỗng, lỗi                     | `LoadingState`, `EmptyState` (`icon`, `boxed`), `ErrorState`, `Skeleton`                         |
 | Báo kết quả thao tác                    | `toast` từ `sonner`                                                                              |

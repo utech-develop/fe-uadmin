@@ -10,6 +10,8 @@ Tra ai đã làm gì, vào lúc nào.
 
 Lọc theo loại hoạt động, tìm theo người thực hiện, hành động, chi tiết. Tên người mở trang tài khoản. “Xuất Excel” lưu các dòng khớp bộ lọc.
 
+Khi server trả dữ liệu mẫu, dưới tiêu đề có dòng báo “Dữ liệu mẫu”.
+
 ## Nghiệm thu
 
 [SYS-4.3-04](../requirements/unou-system-features.md#sys-4.3-04)
@@ -26,6 +28,8 @@ Lọc theo loại hoạt động, tìm theo người thực hiện, hành độn
 - Tìm “otp” → còn 2 dòng.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật: mở danh sách → có dòng báo “Dữ liệu mẫu”.
 
 ## Giới hạn và phần cần chốt
 

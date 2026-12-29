@@ -209,7 +209,7 @@
     },
     "adminSettings": {
       "title": "Cài đặt hệ thống",
-      "description": "Áp dụng cho mọi tài khoản. Mỗi lần lưu được ghi vào nhật ký."
+      "description": "Áp dụng cho mọi tài khoản."
     },
     "tours": {
       "title": "Quản lý Tour",
@@ -2264,6 +2264,12 @@
     "failed": "Không thể sao chép link",
     "seats": "{count} chỗ trống",
     "pendingCount": "{count} đang chờ duyệt"
+  },
+  "sampleData": {
+    "title": "Dữ liệu mẫu",
+    "page": "Máy chủ chưa cung cấp dữ liệu cho màn này. Nội dung và số liệu trên trang chỉ để xem thử, không phải dữ liệu thật.",
+    "organizations": "Máy chủ chưa có danh sách tổ chức nên phần lớn danh sách là tổ chức mẫu để xem thử. Doanh nghiệp thật đang chờ duyệt, nếu có, cũng nằm trong danh sách. Trang chi tiết của tổ chức mẫu cũng có dòng báo này.",
+    "events": "Máy chủ chưa có danh sách sự kiện nên danh sách này chỉ để xem thử. Riêng “Tra theo mã” đọc sự kiện thật."
   },
   "system": {
     "notConnected": "Màn này chưa dùng được",

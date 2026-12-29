@@ -209,7 +209,7 @@
     },
     "adminSettings": {
       "title": "System settings",
-      "description": "Applies to every account. Each change is recorded in the activity log."
+      "description": "Applies to every account."
     },
     "tours": {
       "title": "Tours",
@@ -2264,6 +2264,12 @@
     "failed": "Could not copy link",
     "seats": "{count} seats available",
     "pendingCount": "{count} pending"
+  },
+  "sampleData": {
+    "title": "Sample data",
+    "page": "The server does not provide the data for this screen yet. Everything on this page is only a preview, not real data.",
+    "organizations": "The server has no list of organisations yet, so most of these are samples for preview. Real companies waiting for review, if any, are also in the list. The detail page of a sample organisation shows this notice too.",
+    "events": "The server has no list of events yet, so this list is only a preview. “Find by code” reads real events."
   },
   "system": {
     "notConnected": "This screen is not available yet",

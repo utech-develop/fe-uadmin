@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 
 import { Can } from "@/shared/auth";
 import { usePendingCompaniesQuery } from "@/shared/data/company";
+import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint, useAdminOrganizationsQuery } from "@/shared/data/system";
 import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useRouter } from "@/shared/i18n/navigation";
@@ -139,6 +140,7 @@ export function AdminOrganizationsPage() {
           ) : undefined
         }
       />
+      <SampleDataNotice path="admin/organizations" content="organizations" />
       {isMissing ? (
         <PendingOrganizations />
       ) : (

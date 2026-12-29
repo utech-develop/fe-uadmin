@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import type { SystemOverview } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
+import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint } from "@/shared/data/system";
 import { QueryState } from "@/shared/ui/feedback/query-state";
 import { EmptyState } from "@/shared/ui/feedback/states";
@@ -165,6 +166,7 @@ export function SystemOverviewPage() {
         title={tPages("adminOverview.title")}
         description={`${tCommon(`weekday_${weekdayOf(today)}` as "weekday_0")}, ${formatDate(today)}`}
       />
+      <SampleDataNotice path="admin/overview" />
       {isMissingEndpoint(query.error) ? (
         <NotConnected />
       ) : (

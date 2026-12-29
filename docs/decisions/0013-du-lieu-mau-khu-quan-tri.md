@@ -13,6 +13,7 @@ Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin
 - Mã của bản ghi mẫu bắt đầu từ 900.000.000. Yêu cầu có mã này chỉ dữ liệu mẫu trả lời, không gửi sang backend. Mã nhỏ hơn thuộc về backend, 404 giữ nguyên.
 - Doanh nghiệp thật đang chờ duyệt vẫn đứng đầu danh sách tổ chức, trước các tổ chức mẫu.
 - Thay đổi trên bản ghi mẫu nằm trong bộ nhớ, mất khi khởi động lại server.
+- Phản hồi có dữ liệu mẫu kèm header `X-Sample-Data`. Màn đọc phản hồi đó hiện dòng báo “Dữ liệu mẫu” (`SampleDataNotice`); backend tự trả lời thì dòng báo mất (bổ sung 29/12/2026).
 
 ## Hệ quả
 
@@ -22,4 +23,4 @@ Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin
 
 ## Khi nào xem lại
 
-Khi backend có đủ endpoint `admin/*`: xoá `sample-admin.server.ts` và nhánh gọi nó trong `bff.server.ts`.
+Khi backend có đủ endpoint `admin/*`: xoá `sample-admin.server.ts`, `sample-data.ts`, `SampleDataNotice` và nhánh gọi chúng trong `bff.server.ts`, `client.ts`.

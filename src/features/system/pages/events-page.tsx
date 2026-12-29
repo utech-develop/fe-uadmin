@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { AdminEvent } from "@/shared/api/contract";
 import { paginate } from "@/shared/api/paginate";
 import { eventTiming } from "@/shared/data/events";
+import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint, useAdminEventsQuery } from "@/shared/data/system";
 import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
@@ -169,6 +170,7 @@ export function SystemEventsPage() {
   const tPages = useTranslations("pages");
   return (
     <>
+      <SampleDataNotice path="admin/events" content="events" />
       <PageHeader title={tPages("adminEvents.title")} description={tPages("adminEvents.description")} />
       <EventTable />
     </>

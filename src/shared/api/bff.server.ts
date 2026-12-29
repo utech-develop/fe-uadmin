@@ -11,7 +11,9 @@ import { matchBffRule, type BffRule } from "./bff-rules";
 import type { Booking, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
 import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
+import { SAMPLE_DATA_HEADER } from "./sample-data";
 
+const NO_STORE = { "Cache-Control": "no-store" };
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Text ids are slugs and codes; everything else is a number. */
@@ -192,8 +194,11 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     (rule.download ? backendDownload : backendRequest<unknown>)({
       ...{ method: rule.method, path, query, body, form, headers },
     });
-  const result = await (useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send());
-  return rule.download ? fileResponse(result as BackendFile, rule.download === "cached") : result;
+  const { data, isSample } = useSamples
+    ? await withSamples({ rule, path, params, query, body, user, headers }, send)
+    : { data: await send(), isSample: false };
+  if (rule.download) return fileResponse(data as BackendFile, rule.download === "cached");
+  return isSample ? Response.json(data ?? null, { headers: { ...NO_STORE, [SAMPLE_DATA_HEADER]: "1" } }) : data;
 }
 
 /**
@@ -201,16 +206,15 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
  * and who acts for which company comes from the session cookie, never from the request.
  */
 export async function handleBffRequest(request: Request, segments: string[]): Promise<Response> {
-  const headers = { "Cache-Control": "no-store" };
   try {
     const result = await forward(request, segments);
-    return result instanceof Response ? result : Response.json(result ?? null, { headers });
+    return result instanceof Response ? result : Response.json(result ?? null, { headers: NO_STORE });
   } catch (error) {
     if (isApiError(error)) {
       const { status, code, message, fieldErrors, hasServerMessage } = error;
-      return Response.json({ code, message, fieldErrors, hasServerMessage }, { status, headers });
+      return Response.json({ code, message, fieldErrors, hasServerMessage }, { status, headers: NO_STORE });
     }
     console.error("BFF request failed", request.method, segments[0], error instanceof Error ? error.name : "unknown");
-    return Response.json({ code: "INTERNAL", message: "Internal error" }, { status: 500, headers });
+    return Response.json({ code: "INTERNAL", message: "Internal error" }, { status: 500, headers: NO_STORE });
   }
 }

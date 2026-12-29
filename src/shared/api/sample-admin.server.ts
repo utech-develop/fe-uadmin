@@ -124,26 +124,32 @@ const toOrganization = (company: Company): AdminOrganization => ({
 /**
  * Asks the backend first and falls back to samples when it answers 404 to an
  * `admin/*` endpoint. Real companies waiting for review stay in the lists next to the samples.
+ * `isSample` tells the screen to say so.
  */
-export async function withSamples(request: SampleRequest, send: () => Promise<unknown>): Promise<unknown> {
+export async function withSamples(
+  request: SampleRequest,
+  send: () => Promise<unknown>,
+): Promise<{ data: unknown; isSample: boolean }> {
   const { rule, params, query, headers } = request;
-  if (isSampleRequest(params)) return answer(request);
+  const real = (data: unknown) => ({ data, isSample: false });
+  const sample = (data: unknown) => ({ data, isSample: true });
+  if (isSampleRequest(params)) return sample(answer(request));
 
   if (rule.path === "companies/pending") {
     // Both lists take the same page: the caller reads on until the joined page is short.
-    const real = (await send()) as Company[];
-    return (await lacksOrganizations(headers)) ? [...real, ...answer<Company[]>(request)] : real;
+    const pending = (await send()) as Company[];
+    return (await lacksOrganizations(headers)) ? sample([...pending, ...answer<Company[]>(request)]) : real(pending);
   }
-  if (!rule.path.startsWith("admin/")) return send();
+  if (!rule.path.startsWith("admin/")) return real(await send());
   try {
-    return await send();
+    return real(await send());
   } catch (error) {
     // An id below the base belongs to the backend, so its 404 stands.
     if (!isMissing(error) || Object.keys(params).length) throw error;
   }
   if (rule.path === "admin/organizations" && rule.method === "GET") {
     const pending = await backendRequest<Company[]>({ method: "GET", path: "companies/pending", query, headers });
-    return [...pending.map(toOrganization), ...answer<AdminOrganization[]>(request)];
+    return sample([...pending.map(toOrganization), ...answer<AdminOrganization[]>(request)]);
   }
-  return answer(request);
+  return sample(answer(request));
 }
