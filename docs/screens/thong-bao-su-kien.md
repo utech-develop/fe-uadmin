@@ -19,11 +19,17 @@ Chọn người nhận (tất cả hoặc người chưa điểm danh), kênh (�
 - Để trống nội dung và giờ gửi → báo lỗi đúng ô.
 - Chọn điểm dừng và “Trước giờ tập trung” 30 phút → lời nhắc hẹn đúng 06:00 cho giờ tập trung 06:30.
 
+Đã kiểm thử ngày 29/12/2026 với backend thật: hẹn một lời nhắc qua ứng dụng → hiện “Đã hẹn”; bấm “Huỷ gửi” và xác nhận → “Đã huỷ”.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Chọn “Trước giờ tập trung” mà chưa chọn điểm dừng, hẹn giờ đã qua → báo lỗi; điền đủ → “Đã hẹn”.
 
 ## Giới hạn và phần cần chốt
 
-- Chưa kiểm thử việc tin thật sự tới máy người nhận.
+- **Tin không tới người nhận.** Đã đối chiếu mã nguồn backend ngày 29/12/2026 (`e56df4f`): lời nhắc chỉ được lưu với trạng thái `SCHEDULED`, không có tiến trình nào gửi đi, kể cả khi chọn “Gửi ngay”.
 
 ## Căn cứ
 

@@ -21,11 +21,16 @@ Vé hiện mã QR và mã chữ để sao chép. “Đánh dấu đã gửi vé�
 - Mở vé → thấy mã QR và mã vé.
 - Bấm “Đánh dấu đã gửi vé” → hiện hộp xác nhận nêu rõ hệ thống không tự gửi và không bỏ đánh dấu được.
 
+Đã kiểm thử ngày 29/12/2026 với backend thật: thêm một người chỉ có tên, mở vé, xác nhận “Đã gửi vé” cho 2 người → cả hai chuyển từ “Chưa gửi vé” sang “Đã gửi vé”.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Mở vé, đánh dấu đã gửi vé cho cả danh sách → chuyển sang “Đã gửi vé”.
 
 ## Giới hạn và phần cần chốt
 
-- Chưa bấm xác nhận cuối cùng khi kiểm thử.
 - Backend chưa tự gửi vé và chưa cho sửa, xoá người tham gia.
 
 ## Căn cứ

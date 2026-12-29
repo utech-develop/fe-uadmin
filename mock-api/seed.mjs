@@ -226,7 +226,7 @@ export function createSeed() {
         birthDate: `${1970 + Math.floor(next() * 40)}-0${1 + Math.floor(next() * 9)}-1${Math.floor(next() * 9)}`,
         gender: next() < 0.5 ? "MALE" : "FEMALE",
         ticketCode: `VE${owner.id}${number}`,
-        ticketStatus: isSent ? "SENT" : "ISSUED",
+        ticketStatus: isSent ? "SENT" : "NOT_SENT",
         ticketSentAt: isSent ? at(-2, "09:00") : null,
       });
     });

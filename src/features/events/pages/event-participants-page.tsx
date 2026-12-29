@@ -31,7 +31,7 @@ import { useEvent } from "../components/event-layout";
 import { ParticipantDialog } from "../components/participant-dialog";
 import { ParticipantImportDialog } from "../components/participant-import-dialog";
 import { TicketDialog } from "../components/ticket-dialog";
-import { PARTICIPANT_FILTER_DEFAULTS } from "../types/events";
+import { hasTicket, PARTICIPANT_FILTER_DEFAULTS } from "../types/events";
 
 const SHOW = ["", "missing", "unsent"] as const;
 /** Without a phone nobody can be called, without an ID a hotel or boat cannot register them. */
@@ -60,7 +60,7 @@ export function EventParticipantsPage() {
   const groups: Record<string, Participant[]> = {
     "": people,
     missing: people.filter((person) => lacking(person).length > 0),
-    unsent: people.filter((person) => person.ticketStatus !== "SENT"),
+    unsent: people.filter((person) => !hasTicket(person)),
   };
   const found = (groups[show] ?? people)
     .filter(
@@ -106,7 +106,7 @@ export function EventParticipantsPage() {
         <StatusBadge
           name="ticketStatus"
           value={person.ticketStatus}
-          variant={person.ticketStatus === "SENT" ? "default" : "neutral"}
+          variant={hasTicket(person) ? "default" : "neutral"}
         />
       ),
     },

@@ -20,6 +20,10 @@ Ba số liệu: chờ gửi, đã gửi, SMS còn lại. Lọc theo trạng thá
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Mở trang sau khi hẹn hai lời nhắc → số chờ gửi và danh sách cập nhật, SMS còn lại khớp gói.
+
 ## Giới hạn và phần cần chốt
 
 - Chưa thử gửi từ trang này; hộp thoại gửi là hộp thoại đã thử ở [thông báo của sự kiện](thong-bao-su-kien.md).

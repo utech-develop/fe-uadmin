@@ -642,9 +642,9 @@
       "CANCELLED": "Cancelled"
     },
     "ticketStatus": {
-      "ISSUED": "Ticket not sent",
-      "PENDING": "Ticket not sent",
-      "SENT": "Ticket sent"
+      "NOT_SENT": "Ticket not sent",
+      "SENT": "Ticket sent",
+      "RECEIVED": "Ticket received"
     },
     "attendanceSource": {
       "APP": "App",
@@ -952,7 +952,7 @@
     "statsEmptyHint": "Choose a longer period.",
     "statEvents": "Events run",
     "overStops": "{count, plural, one {Over # stop} other {Over # stops}}",
-    "lateShare": "{rate}% of arrivals",
+    "lateShare": "{rate} of arrivals",
     "workload": "Workload",
     "workloadHint": "Tasks given to each person.",
     "taskCount": "{count, plural, one {# task} other {# tasks}}",

@@ -44,6 +44,7 @@ import { tasksOptions, useStatsQuery, useStopsQuery } from "../api/queries";
 import { eventPeriod } from "../components/event-format";
 import { StopProgress } from "../components/stop-progress";
 import { isTaskLate } from "../components/task-row";
+import { hasTicket } from "../types/events";
 
 /** Running event with its route of today and who is missing at the open stop. */
 function LiveEvent({ event, now }: { event: TravelEvent; now: number }) {
@@ -158,7 +159,7 @@ export function DashboardPage() {
     ...upcoming.flatMap((event) => {
       const list = people.byEvent.get(event.id) ?? [];
       const lacking = list.filter((person) => !person.phone || !person.idNumber).length;
-      const unsent = list.filter((person) => person.ticketStatus !== "SENT").length;
+      const unsent = list.filter((person) => !hasTicket(person)).length;
       const base = { tone: "warning" as const, detail: event.name, order: `2${event.startAt}` };
       const link = `/events/${event.code}/participants`;
       return [

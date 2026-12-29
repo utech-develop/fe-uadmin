@@ -214,9 +214,11 @@ export function StatsPage() {
                     label: t("lateArrivals"),
                     value: sum((row) => row.late),
                     hint: t("lateShare", {
-                      rate: percent(
-                        sum((row) => row.late),
-                        sum((row) => row.came),
+                      rate: rateText(
+                        percent(
+                          sum((row) => row.late),
+                          sum((row) => row.came),
+                        ),
                       ),
                     }),
                   },

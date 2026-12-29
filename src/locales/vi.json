@@ -642,9 +642,9 @@
       "CANCELLED": "Đã huỷ"
     },
     "ticketStatus": {
-      "ISSUED": "Chưa gửi vé",
-      "PENDING": "Chưa gửi vé",
-      "SENT": "Đã gửi vé"
+      "NOT_SENT": "Chưa gửi vé",
+      "SENT": "Đã gửi vé",
+      "RECEIVED": "Đã nhận vé"
     },
     "attendanceSource": {
       "APP": "Chấm trên ứng dụng",
@@ -952,7 +952,7 @@
     "statsEmptyHint": "Chọn khoảng thời gian dài hơn.",
     "statEvents": "Sự kiện đã chạy",
     "overStops": "{count, plural, other {Qua # điểm dừng}}",
-    "lateShare": "{rate}% số lượt có mặt",
+    "lateShare": "{rate} số lượt có mặt",
     "workload": "Khối lượng việc",
     "workloadHint": "Việc được giao theo từng người.",
     "taskCount": "{count, plural, other {# việc}}",

@@ -23,6 +23,10 @@ Khi giao việc, app cảnh báo nếu người được chọn bận vào ngày
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Giai đoạn có ngày kết thúc trước ngày bắt đầu → báo lỗi. Giao việc cho người đang có lịch vào ngày đến hạn → hiện cảnh báo, vẫn giao được.
+
 ## Giới hạn và phần cần chốt
 
 - Backend chưa có API sửa, xoá giai đoạn và việc.

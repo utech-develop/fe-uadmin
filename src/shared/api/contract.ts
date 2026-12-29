@@ -321,6 +321,7 @@ export type Participant = {
   birthDate: string | null;
   gender: string | null;
   ticketCode: string | null;
+  /** NOT_SENT, SENT or RECEIVED. */
   ticketStatus: string | null;
   ticketSentAt: string | null;
 };

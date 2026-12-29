@@ -70,6 +70,9 @@ export function createParticipantSchema(t: ValidationT) {
     gender: z.union([z.literal(""), z.enum(GENDERS)]),
   });
 }
+/** The person has the QR ticket, opened or not. */
+export const hasTicket = (person: { ticketStatus: string | null }) =>
+  person.ticketStatus === "SENT" || person.ticketStatus === "RECEIVED";
 export type ParticipantInput = z.infer<ReturnType<typeof createParticipantSchema>>;
 export const PARTICIPANT_DEFAULTS: ParticipantInput = {
   fullName: "",

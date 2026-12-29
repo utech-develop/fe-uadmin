@@ -278,8 +278,15 @@ export function travelRoutes(db) {
       db.stops.push(row);
       return row;
     },
-    "GET events/:event/stops/:stop/attendance": ({ stop }) =>
-      db.attendance.filter((item) => item.stopId === Number(stop)),
+    "GET events/:event/stops/:stop/attendance": ({ event: eventId, stop }) =>
+      ofEvent(db.participants, eventId).map(
+        (person) =>
+          db.attendance.find((item) => item.stopId === Number(stop) && item.participantId === person.id) ?? {
+            ...{ id: null, eventId: Number(eventId), stopId: Number(stop), participantId: person.id },
+            ...{ participantName: person.fullName, phone: person.phone, status: "NOT_CHECKED" },
+            ...{ method: null, checkedAt: null, checkedBy: null },
+          },
+      ),
     "GET events/:event/stops/:stop/attendance/stats": (p) => attendanceStats(p.event, p.stop),
     "POST events/:event/stops/:stop/attendance": ({ event: eventId, stop, body }) => {
       need(body, "status", "method", "checkedBy");
@@ -332,7 +339,7 @@ export function travelRoutes(db) {
       }
       const id = newId();
       const row = {
-        ...{ id, eventId: Number(eventId), ticketCode: `VE${id}`, ticketStatus: "ISSUED", ticketSentAt: null },
+        ...{ id, eventId: Number(eventId), ticketCode: `VE${id}`, ticketStatus: "NOT_SENT", ticketSentAt: null },
         ...pick(body, "fullName", "phone", "email", "idNumber", "birthDate", "gender"),
       };
       db.participants.push(row);
