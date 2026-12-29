@@ -108,7 +108,7 @@ function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentU
       if (!part.startsWith(":")) return part;
       const name = part.slice(1);
       const value = params[name];
-      if (name === "company" && user.accountType !== "admin") {
+      if (name === "company" && user.accountType !== "admin" && !rule.anyCompany) {
         if (value !== "me" || !identity.companyId) throw notFound();
         return String(identity.companyId);
       }

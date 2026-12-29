@@ -30,12 +30,13 @@ import { rules } from "@/shared/utils/validation";
 
 import { useSaveName } from "../api/profile-api";
 import { ChangePhoneButton } from "../components/change-phone-dialog";
+import { JoinCompanyPanel } from "../components/join-company-panel";
 
 /** What the session knows, for a backend without the profile endpoint. */
 const fromSession = (user: CurrentUser): UserProfile => ({
   id: 0,
   fullName: user.name,
-  phone: null,
+  phone: user.phone ?? null,
   email: user.email || null,
   accountType: user.accountType.toUpperCase(),
   orgRole: user.orgRole?.toUpperCase() ?? null,
@@ -119,6 +120,8 @@ function ProfileBody({ profile, canEdit }: { profile: UserProfile; canEdit: bool
               items={[
                 ...(profile.companyName ? [{ label: t("organization"), value: profile.companyName }] : []),
                 ...(profile.orgRole ? [{ label: t("role"), value: roleLabel(profile.orgRole) }] : []),
+                // The editable layout shows the number in its own panel.
+                ...(!canEdit && profile.phone ? [{ label: t("phone"), value: profile.phone }] : []),
                 { label: t("email"), value: profile.email || "—" },
                 ...(profile.createdAt ? [{ label: t("createdAt"), value: formatDate(profile.createdAt) }] : []),
               ]}
@@ -145,6 +148,7 @@ function ProfileBody({ profile, canEdit }: { profile: UserProfile; canEdit: bool
       ) : (
         <Callout tone="info">{t("readOnly")}</Callout>
       )}
+      {profile.accountType === "PERSONAL" ? <JoinCompanyPanel /> : null}
     </PageColumns>
   );
 }

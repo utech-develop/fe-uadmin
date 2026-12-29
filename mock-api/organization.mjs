@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 
 import { conflict, dateTimes, fail, find, need, newId, now, oneOf, paged, pick } from "./http.mjs";
@@ -26,16 +27,29 @@ export function organizationRoutes(db) {
   const company = (id) => find(db.companies, id, "Company");
   const ofCompany = (rows, id) => rows.filter((row) => row.companyId === Number(id));
 
+  /** Invitations not accepted yet, by token. */
+  const invitations = new Map();
   function invite(companyId, body) {
     need(body, "code", "fullName", "phone", "role");
     oneOf(body.role, ["MANAGER", "OPERATOR", "GUIDE"], "role");
-    if (db.employees.some((item) => item.code === body.code || item.phone === body.phone)) conflict();
-    const id = newId();
-    db.employees.push({
-      ...{ id, companyId: Number(companyId), accessRole: body.role, status: "INVITED" },
-      ...pick(body, "code", "fullName", "phone", "email", "departmentId", "positionId"),
-    });
-    return { employeeId: id, token: `moi-${id}-demo` };
+    const staff = ofCompany(db.employees, companyId);
+    const known = staff.find((item) => item.phone === body.phone);
+    if (staff.some((item) => item !== known && item.code === body.code)) conflict();
+    // As the backend: the same phone again only for who left, or whose code has expired.
+    const isOpen = [...invitations.values()].some(
+      (item) => item.employeeId === known?.id && item.expiresAt > Date.now(),
+    );
+    if (known && known.status !== "LEFT" && (known.status !== "INVITED" || isOpen)) {
+      fail(422, "Trùng số điện thoại hoặc phòng ban, chức danh không hợp lệ");
+    }
+    const id = known?.id ?? newId();
+    const row = known ?? { id, companyId: Number(companyId) };
+    if (!known) db.employees.push(row);
+    Object.assign(row, { accessRole: body.role, status: "INVITED" });
+    Object.assign(row, pick(body, "code", "fullName", "phone", "email", "departmentId", "positionId"));
+    const token = randomUUID().replaceAll("-", "");
+    invitations.set(token, { companyId: Number(companyId), employeeId: id, expiresAt: Date.now() + 7 * 86_400_000 });
+    return { employeeId: id, token };
   }
 
   function review(id, body) {
@@ -136,6 +150,9 @@ export function organizationRoutes(db) {
       need(body, "role", "status");
       oneOf(body.status, ["ACTIVE", "ON_LEAVE", "LOCKED", "LEFT"], "status");
       const row = find(db.employees, employee, "Employee");
+      if (row.accessRole === "OWNER" || ["INVITED", "LEFT"].includes(row.status)) {
+        fail(422, "Không thể thay đổi nhân viên này");
+      }
       const role = { accessRole: body.role, status: body.status };
       Object.assign(row, role, pick(body, "departmentId", "positionId"));
       return { id: row.id };
@@ -157,6 +174,18 @@ export function organizationRoutes(db) {
       const units = { X: 1, H: 0.5, M: 1, T: db.policy.tourDayUnits, P: 0, V: 0 };
       Object.assign(row, { mark: body.mark, workUnits: units[body.mark], source: "MANUAL" });
       return { id: employeeId };
+    },
+    "POST companies/:company/invitations/accept": ({ company: id, body }) => {
+      need(body, "token", "actorUserId");
+      const invitation = invitations.get(body.token);
+      const row = db.employees.find((item) => item.id === invitation?.employeeId);
+      const account = db.accounts.find((item) => item.id === Number(body.actorUserId));
+      if (invitation?.companyId !== Number(id) || row?.status !== "INVITED" || account?.phone !== row.phone) {
+        fail(422, "Lời mời không hợp lệ hoặc đã hết hạn");
+      }
+      row.status = "ACTIVE";
+      invitations.delete(body.token);
+      return { id: row.id };
     },
     "GET companies/:company/attendance/today": ({ query }) =>
       paged(

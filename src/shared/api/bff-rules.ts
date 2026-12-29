@@ -20,6 +20,8 @@ export type BffRule = {
   actorBody?: "actorUserId" | "checkedBy" | "approverId";
   /** Query parameter that receives the caller's backend user id. */
   actorQuery?: "actorUserId";
+  /** `:company` is any company's id, for calls the backend checks by itself (an invitation token). */
+  anyCompany?: true;
   /** `events`: list and create are limited to the caller. `booking`: the booking must be the company's. */
   scope?: "events" | "booking";
   /** Adds X-Settlement-Key from the server environment. */
@@ -226,6 +228,14 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "PATCH", path: "companies/:company/employees/:employee", user: "staff:manage" },
   { method: "GET", path: "companies/:company/employees/:employee/tasks", user: "staff:read" },
   { method: "PUT", path: "companies/:company/employees/:employee/attendance", user: "attendance:manage" },
+  // The caller is not in the company yet: the backend matches the token with the account's phone number.
+  {
+    method: "POST",
+    path: "companies/:company/invitations/accept",
+    user: "overview:read",
+    actorBody,
+    anyCompany: true,
+  },
   { method: "GET", path: "companies/:company/attendance", user: "attendance:read" },
   { method: "GET", path: "companies/:company/attendance/today", user: "attendance:read" },
   { method: "GET", path: "companies/:company/requests", user: "attendance:read" },
