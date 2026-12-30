@@ -1,6 +1,6 @@
 # src/shared: phần dùng chung
 
-Chỉ import `src/shared`, `src/locales` và `src/mock-data` (riêng `auth/` và `api/identity.server.ts`). Không chứa nghiệp vụ của một feature cụ thể; chỉ chuyển code xuống đây khi ít nhất hai nơi cần.
+Chỉ import `src/shared`, `src/locales` (riêng `auth/` và `api/identity.server.ts`). Không chứa nghiệp vụ của một feature cụ thể; chỉ chuyển code xuống đây khi ít nhất hai nơi cần.
 
 | Thư mục         | Nội dung                                                                                                                                                                         |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

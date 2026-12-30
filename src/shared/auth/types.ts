@@ -5,7 +5,7 @@
 export const ACCOUNT_TYPES = ["admin", "org", "personal", "sale"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
-/** Role inside an organisation. Only the demo accounts have one; accounts of the backend do not (ADR 0014). */
+/** Role inside an organisation, when the backend provides one. */
 export type OrgRole = "owner" | "manager" | "operator" | "guide";
 
 export type WorkspacePermission =
@@ -39,6 +39,7 @@ export const SYSTEM_PERMISSIONS = [
   "system.account:manage",
   "system.event:read",
   "system.audit:read",
+  "system.notification:send",
   "system.setting:manage",
   "system.tour:review",
   "system.guide:manage",
@@ -94,5 +95,4 @@ export type CurrentUser = {
   organization: { id: string; name: string } | null;
   orgRole: OrgRole | null;
   permissions: Permission[];
-  canChangePassword: boolean;
 };

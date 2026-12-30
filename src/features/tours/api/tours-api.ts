@@ -1,5 +1,4 @@
 import { api } from "@/shared/api/client";
-import { ApiError } from "@/shared/api/api-error";
 import type {
   Booking,
   CompanyBooking,
@@ -122,28 +121,10 @@ const withImages = <T extends TourDetail>(detail: T): T => ({
 export const toursApi = {
   detail: async (slug: string) => withImages(await api.get<TourDetail>(`tours/${encodeURIComponent(slug)}`)),
 
-  /** Proposed endpoint: any tour of the company. Falls back to the public page of a published tour. */
+  /** Reads any tour belonging to the caller's company, including drafts and hidden tours. */
   async companyDetail(slug: string): Promise<CompanyTourDetail> {
-    try {
-      return withImages(await api.get<CompanyTourDetail>(`tours/companies/me/${encodeURIComponent(slug)}`));
-    } catch (error) {
-      if (!(error instanceof ApiError && error.isNotFound)) throw error;
-      const detail = await toursApi.detail(slug);
-      return {
-        ...detail,
-        tour: {
-          ...detail.tour,
-          ...{ code: null, saleMode: "JOIN", minGroupSize: null, referencePrice: null, summary: null },
-          ...{
-            transport: detail.transport,
-            updatedAt: null,
-            imageCount: detail.images.length,
-            coverImage: detail.images[0]?.url ?? null,
-          },
-          destinationNames: detail.destinations.map((item) => item.name),
-        },
-      };
-    }
+    const detail = await api.get<CompanyTourDetail>(`tours/companies/me/${encodeURIComponent(slug)}`);
+    return withImages({ ...detail, tour: { ...detail.tour, coverImage: tourImageSrc(detail.tour.coverImage) } });
   },
   publish: (tourId: number) => api.post<TourSummary>(`tours/${tourId}/publish`),
   setVisibility: (tourId: number, hidden: boolean) =>

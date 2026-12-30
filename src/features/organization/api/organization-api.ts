@@ -78,7 +78,7 @@ export const organizationApi = {
     });
   },
 
-  // Proposed administration of companies: only the mock backend answers these yet.
+  // Proposed administration endpoints; backend support is tracked in docs/api/backend-contract.md.
   adminState: (company: number) => api.get<AdminOrganization>(`admin/organizations/${company}`),
   addOrganization: ({ email, address, ...values }: OrganizationInput) =>
     api.post<IdResponse>("admin/organizations", { ...values, email: email || null, address: address || null }),

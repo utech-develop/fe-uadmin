@@ -27,7 +27,7 @@ type Challenge = { phone: string; expiresAt: number; resendAt: number };
 type LoginError =
   "unknownPhone" | "invalidPhone" | "tooMany" | "sendFailed" | "invalidCode" | "sessionExpired" | "unavailable";
 
-export function LoginForm({ mock }: { mock: boolean }) {
+export function LoginForm() {
   const t = useTranslations("auth.login");
   const tv = useTranslations("validation");
   const login = useLogin();
@@ -175,7 +175,6 @@ export function LoginForm({ mock }: { mock: boolean }) {
               type="tel"
               autoComplete="tel-national"
               readOnly={sending}
-              description={mock ? t("demoPhone", { phone: "0900000001" }) : undefined}
               required
             />
             <Button type="submit" size="lg" disabled={sending}>

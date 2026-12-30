@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCardIcon, FlagIcon, KeyRoundIcon, LanguagesIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { CreditCardIcon, FlagIcon, LanguagesIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
@@ -83,14 +83,6 @@ export function AccountMenu({ user, locked }: { user: CurrentUser; locked: boole
             <Link href="/organization/billing">
               <CreditCardIcon aria-hidden="true" />
               {nav("billing")}
-            </Link>
-          </DropdownMenuItem>
-        )}
-        {user.canChangePassword && (
-          <DropdownMenuItem asChild>
-            <Link href="/account/change-password">
-              <KeyRoundIcon aria-hidden="true" />
-              {t("changePassword")}
             </Link>
           </DropdownMenuItem>
         )}

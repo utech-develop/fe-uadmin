@@ -3,14 +3,13 @@ import "server-only";
 import { hasPermission } from "@/shared/auth/permissions";
 import { getRenewedSessionToken } from "@/shared/auth/session.server";
 import type { CurrentUser } from "@/shared/auth/types";
-import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
+import { getServerEnv } from "@/shared/config/env.server";
 
 import { ApiError, isApiError } from "./api-error";
 import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
 import type { Booking, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
-import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
 
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -138,12 +137,9 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   const match = matchBffRule(request.method, segments);
   if (!match) throw notFound();
   const { rule, params } = match;
-  if (rule.path === "sales/me/demo-approval" && !usesMockAuth()) throw notFound();
   const permission = user.accountType === "admin" ? rule.admin : rule.user;
   if (!permission || !hasPermission(user, permission)) throw refuse(403, "FORBIDDEN", "Not allowed");
-  const identity = session.backend
-    ? { userId: Number(user.id), companyId: user.organization ? Number(user.organization.id) : null }
-    : backendIdentity(user);
+  const identity = backendIdentity(user);
   const headers: Record<string, string> = session.backend
     ? { Authorization: `Bearer ${session.backend.accessToken}` }
     : {};
@@ -182,8 +178,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     }
   }
 
-  const useSamples = mayUseSamples(session);
-  if (rule.settlement && !(useSamples && isSampleRequest(params))) {
+  if (rule.settlement) {
     const key = getServerEnv().BACKEND_SETTLEMENT_KEY;
     if (!key) throw refuse(503, "NO_SETTLEMENT_KEY", "BACKEND_SETTLEMENT_KEY is not set");
     headers["X-Settlement-Key"] = key;
@@ -192,7 +187,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     (rule.download ? backendDownload : backendRequest<unknown>)({
       ...{ method: rule.method, path, query, body, form, headers },
     });
-  const result = await (useSamples ? withSamples({ rule, path, params, query, body, user, headers }, send) : send());
+  const result = await send();
   return rule.download ? fileResponse(result as BackendFile, rule.download === "cached") : result;
 }
 

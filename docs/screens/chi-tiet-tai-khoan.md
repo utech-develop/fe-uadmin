@@ -31,7 +31,7 @@ Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thi�
 
 ## Giới hạn và phần cần chốt
 
-- API là đề xuất. Ở dev và staging, backend trả 404 thì BFF trả dữ liệu mẫu ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)). Ở production màn hiện “Màn này chưa dùng được”.
+- API là đề xuất. FE gọi backend ở mọi môi trường; khi endpoint chưa có, backend trả 404 và màn báo chưa dùng được.
 - Backend phải thu hồi phiên khi khoá. Backend giả lập chưa chặn tài khoản mẫu đăng nhập sau khi khoá.
 
 ## Căn cứ

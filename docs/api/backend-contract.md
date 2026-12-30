@@ -34,7 +34,7 @@ Trạng thái do backend tự đặt (hồ sơ, tour, thanh toán, hoá đơn) c
 2. Nhóm [auth-admin](https://api.lienketstudio.io.vn/v3/api-docs/auth-admin) có `POST /auth/admin/otp` (phone), `POST /auth/admin/verify` (phone, code, platform WEB), `GET /auth/admin/me` (Bearer), refresh và logout. Các đường dẫn dùng tiền tố `/api/v1`. OTP có 6 chữ số, hiệu lực theo `expiresInSeconds`. App dùng refreshToken để gia hạn phiên ([ADR 0015](../decisions/0015-gia-han-phien.md)) và đăng xuất.
 3. Ngày 17/12/2026 các danh sách nghiệp vụ trả về rỗng và `companies/{id}` trả 404.
 
-4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App đã đọc trường này; thiếu thì tài khoản doanh nghiệp đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md)).
+4. `auth/admin/verify` và `auth/admin/me` cần trả `companyId` cho `BUSINESS_OWNER`. App ưu tiên trường trong `/me` và dùng trường từ `/verify` làm dự phòng; nếu cả hai thiếu thì tài khoản đăng nhập được nhưng chưa dùng được khu vực làm việc ([ADR 0014](../decisions/0014-ba-loai-tai-khoan.md), [ADR 0017](../decisions/0017-company-id-auth-fallback.md)).
 
 5. Kho tệp chưa cấu hình: ngày 25/12/2026 `GET companies/{id}/verification/documents/{fileId}` trả 422 "Chưa cấu hình đầy đủ thông tin R2". Doanh nghiệp chưa tải được giấy tờ và ảnh tour lên, quản trị viên chưa mở được giấy tờ.
 6. Thông báo lỗi của nhóm `verification` bị vỡ mã hoá chữ. App không hiện các câu này mà dùng câu chung theo mã lỗi.
@@ -70,8 +70,6 @@ Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup
 
 | Thiếu                                                 | App đang làm gì thay                                                     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| Tour của công ty, gồm bản nháp và tour tạm ẩn         | Dùng API đề xuất; thiếu thì danh sách chỉ có tour đã đăng của công ty    |
-| Danh sách đặt chỗ của công ty                         | Dùng API đề xuất; thiếu thì tra từng đặt chỗ bằng mã và số điện thoại    |
 | Danh sách mọi doanh nghiệp, khoá hoặc mở doanh nghiệp | Dùng API đề xuất; thiếu thì hiện danh sách chờ duyệt, hoặc mở bằng mã số |
 | Sửa, huỷ, xoá sự kiện; lưu nháp; sửa người tham gia   | Không có nút tương ứng                                                   |
 | Sửa, xoá điểm dừng, giai đoạn, việc, thành viên       | Chỉ thêm; việc đổi được trạng thái                                       |
@@ -80,19 +78,17 @@ Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup
 | Gửi vé cho khách                                      | Chỉ ghi nhận đã gửi; người dùng tự gửi mã vé                             |
 | Đơn giá SMS                                           | Giá hiện sau khi tạo đơn                                                 |
 
+## API đã bổ sung cho quản lý tour
+
+BE đã triển khai và FE đã gọi các API sau: danh sách tour công ty, chi tiết tour công ty ở mọi trạng thái, danh sách booking công ty, tạo hoặc đọc đoàn từ ngày khởi hành, và gán booking đã thanh toán vào đoàn. Response booking ánh xạ `REQUESTED` của BE sang `PENDING` cho FE. Các contract và request kiểm tra nằm trong repo BE ở `postman/specs/tour-management.yaml` và `postman/collections/Tour Management/`.
+
 ## API đề xuất
 
-Prototype mới cần các API dưới đây. Backend thật chưa có; **chỉ backend giả lập** (`mock-api/workspace.mjs`, `mock-api/verification.mjs`, `mock-api/system.mjs`) trả lời. Ở dev và staging, BFF dùng lại phần này cho endpoint `admin/*` mà backend trả 404 ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)). Đường dẫn và quyền đã có trong [bff-rules.ts](../../src/shared/api/bff-rules.ts), kiểu dữ liệu trong [contract.ts](../../src/shared/api/contract.ts). Cần backend chốt tên trường trước khi làm thật.
+Các API dưới đây là hợp đồng đề xuất. FE gọi backend thật và chuyển tiếp trạng thái lỗi nếu endpoint chưa được triển khai. Đường dẫn và quyền nằm trong [bff-rules.ts](../../src/shared/api/bff-rules.ts), kiểu dữ liệu trong [contract.ts](../../src/shared/api/contract.ts). Cần backend chốt tên trường trước khi tích hợp.
 
 | Endpoint                                                             | Quyền                      | Dùng ở                                                             |
 | -------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| `GET tours/companies/{company}`                                      | tour:read                  | Danh sách tour mọi trạng thái, tổng quan                           |
-| `GET tours/companies/{company}/{slug}`                               | tour:read                  | Chi tiết tour nháp, tạm ẩn                                         |
-| `POST tours/{id}/companies/{company}/departures/{departure}/event`   | tour:manage                | Tạo đoàn (sự kiện) từ ngày khởi hành                               |
-| `GET bookings/companies/{company}`                                   | booking:manage             | Danh sách giữ chỗ, tổng quan                                       |
-| `POST bookings/{code}/ticket?phone=`                                 | booking:manage             | Xếp giữ chỗ đã thanh toán vào đoàn                                 |
 | `GET sales/me`, `POST sales/me/join`                                 | sale:read                  | Danh sách tour và tham gia bằng mã mời. Server gắn actorUserId.    |
-| `POST sales/me/demo-approval`                                        | sale:read                  | Chỉ giả lập duyệt, không triển khai trên backend thật.             |
 | `GET admin/overview`                                                 | system.overview:read       | Tổng quan hệ thống                                                 |
 | `GET admin/organizations`, `GET admin/organizations/{id}`            | system.organization:read   | Danh sách tổ chức; trạng thái khoá và SMS của một tổ chức          |
 | `POST admin/organizations`                                           | system.organization:manage | Thêm tổ chức kèm chủ tài khoản, duyệt ngay                         |

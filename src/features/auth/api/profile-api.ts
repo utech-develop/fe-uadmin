@@ -8,7 +8,7 @@ import { useAction } from "@/shared/hooks/use-action";
 // An administrator also sees their own account in the account list and the log.
 const invalidate = [profileKey, systemKeys.all];
 
-/** Proposed endpoints: only the mock backend answers them yet (docs/api/backend-contract.md). */
+/** Proposed endpoints; backend support is tracked in docs/api/backend-contract.md. */
 export const useSaveName = () =>
   useAction({ invalidate, mutationFn: (fullName: string) => api.patch<UserProfile>("users/me", { fullName }) });
 export const useRequestPhoneCode = () =>

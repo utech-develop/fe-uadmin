@@ -17,14 +17,10 @@ import { useSaleOverview } from "../api/sale";
 export function SalePage({ name }: { name: string }) {
   const t = useTranslations("sale"),
     s = useTranslations("auth.signup");
-  const { query, join, approve } = useSaleOverview();
+  const { query, join } = useSaleOverview();
   const form = useForm({ defaultValues: { invite: "" } });
   const submit = useFormSubmit(form, async ({ invite }) => {
     const code = invite.trim().toUpperCase();
-    if (code !== "XANH24") {
-      form.setError("invite", { message: s("badInvite") });
-      return;
-    }
     await join.mutate(code);
   });
   async function copy(slug: string, ref: string) {
@@ -64,11 +60,6 @@ export function SalePage({ name }: { name: string }) {
                         <>
                           <strong>{data.company}</strong>
                           <p>{t(data.status)}</p>
-                          {data.status === "pending" && (
-                            <Button disabled={approve.isPending} onClick={() => void approve.run(undefined)}>
-                              {t("approve")}
-                            </Button>
-                          )}
                         </>
                       ) : (
                         t("none")

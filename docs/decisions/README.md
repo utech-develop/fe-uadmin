@@ -13,15 +13,17 @@ Mỗi file ghi một quyết định: vì sao chọn, đổi lại thì mất g�
 | [0007](0007-mock-data.md)                   | Dùng dữ liệu mẫu trực tiếp, production từ chối tài khoản mẫu          | Thay một phần bởi 0009 |
 | [0008](0008-one-app-two-areas.md)           | Một app cho hai khu vực, một bảng quyền                               | Đã chấp nhận           |
 | [0009](0009-backend-through-bff.md)         | Gọi backend thật qua BFF, server điền định danh                       | Đã chấp nhận           |
-| [0010](0010-admin-auth.md)                  | Xác thực quản trị qua backend                                         | Đã chấp nhận           |
+| [0010](0010-admin-auth.md)                  | Xác thực quản trị qua backend                                         | Thay bởi 0018          |
 | [0011](0011-admin-otp.md)                   | Xác minh quản trị bằng OTP qua SMS                                    | Thay một phần bởi 0015 |
 | [0012](0012-development-otp.md)             | Hiện mã thử nghiệm do backend cấp ở dev và staging                    | Đã chấp nhận           |
-| [0013](0013-du-lieu-mau-khu-quan-tri.md)    | Dữ liệu mẫu cho khu quản trị ở dev và staging khi backend chưa có API | Đã chấp nhận           |
+| [0013](0013-du-lieu-mau-khu-quan-tri.md)    | Dữ liệu mẫu cho khu quản trị ở dev và staging khi backend chưa có API | Thay bởi 0018          |
 | [0014](0014-ba-loai-tai-khoan.md)           | Đăng nhập và đăng ký theo loại tài khoản của backend                  | Đã chấp nhận           |
 | [0015](0015-gia-han-phien.md)               | Tự gia hạn phiên bằng refresh token                                   | Đã chấp nhận           |
 | [0016](0016-phat-hanh-tour-khong-duyet.md)  | Doanh nghiệp tự phát hành tour, không qua duyệt                       | Đã chấp nhận           |
+| [0017](0017-company-id-auth-fallback.md)    | Dùng companyId từ kết quả xác minh khi /me bỏ sót                     | Đã chấp nhận           |
+| [0018](0018-no-frontend-mock-data.md)       | FE chỉ dùng dữ liệu backend thật                                      | Đã chấp nhận           |
 
-Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0010 thay phần đăng nhập mặc định của 0007 và giữ tài khoản mẫu cho backend local. 0014 thay điều kiện chỉ quản trị viên của 0010 và 0011. 0015 thay phần hết hạn phiên của 0011. ADR 0001 đến 0008 ghi ngày 15/12/2026, 0009 ghi ngày 17/12/2026. Cần xác nhận người phê duyệt nếu quy trình yêu cầu ghi tên.
+Quan hệ thay thế: 0009 thay phần dữ liệu của 0007. 0018 thay các nhánh mock còn lại của 0010 và 0013. Các ADR cũ được giữ làm lịch sử; trạng thái hiện tại nằm trong mã nguồn và ADR 0018.
 
 Các quyết định 0002 đến 0004 kế thừa từ fe-ucms, kiểm chứng lại khi dựng app này.
 

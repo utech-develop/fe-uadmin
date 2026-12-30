@@ -3,7 +3,6 @@ import "server-only";
 import type { JWT } from "next-auth/jwt";
 
 import { isApiError } from "@/shared/api/api-error";
-import { usesMockAuth } from "@/shared/config/env.server";
 
 import { refreshBackendSession } from "./backend-login.server";
 import { isActiveSession, isKnownSession } from "./permissions";
@@ -41,9 +40,8 @@ function renewOnce(token: JWT, refreshToken: string): Promise<JWT | null> {
  * the access token has run out and the backend cannot be reached.
  */
 export async function renewSession(token: JWT | null): Promise<{ token: JWT | null; isRenewed: boolean }> {
-  const mock = usesMockAuth();
-  if (!isKnownSession(token, mock)) return { token: null, isRenewed: false };
-  const current = isActiveSession(token, mock) ? token : null;
+  if (!isKnownSession(token)) return { token: null, isRenewed: false };
+  const current = isActiveSession(token) ? token : null;
   const { backend } = token;
   if (!backend?.refreshToken || backend.expiresAt - Date.now() > RENEW_BEFORE_MS) {
     return { token: current, isRenewed: false };

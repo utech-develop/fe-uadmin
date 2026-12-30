@@ -3,7 +3,7 @@ export type FieldErrors = Record<string, string>;
 /**
  * The only error shape the UI deals with. The data functions in each
  * feature's `api/` throw it with an HTTP-like `status`, so the error handling
- * stays the same when a real backend replaces the mock data.
+ * stays the same as backend endpoints are implemented.
  */
 export class ApiError extends Error {
   readonly status: number;

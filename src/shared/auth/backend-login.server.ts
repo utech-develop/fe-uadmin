@@ -14,7 +14,7 @@ const account = z.object({
   fullName: z.string(),
   /** `CUSTOMER` belongs to the public website and cannot open this app. */
   accountType: z.enum(["SUPER_ADMIN", "BUSINESS_OWNER", "INDIVIDUAL"]),
-  /** Company of a `BUSINESS_OWNER`. The real backend does not send it yet (docs/api/backend-contract.md). */
+  /** Company of a `BUSINESS_OWNER`; `/verify` is a fallback when `/me` omits it (ADR 0017). */
   companyId: z.number().int().positive().nullish(),
 });
 const authResult = z.object({
@@ -76,7 +76,9 @@ export async function authenticateByOtp(phone: string, code: string) {
       }),
     );
     const headers = { Authorization: `Bearer ${result.accessToken}` };
-    const profile = account.parse(await backendRequest({ method: "GET", path: ADMIN_AUTH_PATHS.me, headers }));
+    const me = account.parse(await backendRequest({ method: "GET", path: ADMIN_AUTH_PATHS.me, headers }));
+    // Some backend versions include companyId in the verified account but omit it from /me.
+    const profile = { ...me, companyId: me.companyId ?? result.account.companyId };
     if (profile.id !== result.account.id) return null;
     const currentUser: CurrentUser = {
       ...(await accessOf(profile, headers)),
@@ -84,7 +86,6 @@ export async function authenticateByOtp(phone: string, code: string) {
       name: profile.fullName,
       email: "",
       orgRole: null,
-      canChangePassword: false,
     };
     return {
       id: currentUser.id,

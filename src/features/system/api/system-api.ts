@@ -3,7 +3,11 @@ import type {
   AdminAccount,
   AdminAccountDetail,
   AuditEntry,
+  AppNotification,
   IdResponse,
+  SendSystemNotificationInput,
+  SystemPermissionInfo,
+  SystemRole,
   SystemOverview,
   SystemSetting,
 } from "@/shared/api/contract";
@@ -13,7 +17,7 @@ import type { AccountInput } from "../types/system";
 export type SettingChange = Omit<SystemSetting, "id">;
 export type AccountStatusInput = { status: "ACTIVE" | "LOCKED"; reason?: string };
 
-/** All but the settings are proposed endpoints: only the mock backend answers them yet (docs/api/backend-contract.md). */
+/** All but the settings are proposed endpoints; backend support is tracked in docs/api/backend-contract.md. */
 export const systemApi = {
   overview: () => api.get<SystemOverview>("admin/overview"),
 
@@ -31,6 +35,11 @@ export const systemApi = {
   resendInvitation: (id: number) => api.post<IdResponse>(`admin/accounts/${id}/invitation`),
 
   auditLog: () => api.getAll<AuditEntry>("admin/audit-log"),
+
+  roles: () => api.get<SystemRole[]>("system/admin/roles"),
+  permissions: () => api.get<SystemPermissionInfo[]>("system/admin/permissions"),
+  sendNotification: (input: SendSystemNotificationInput) =>
+    api.post<AppNotification>("system/admin/notifications", input),
 
   settings: () => api.get<SystemSetting[]>("system/admin/settings"),
   /** One request per setting. Saving again after a failure half way is safe: each request replaces its setting. */

@@ -14,7 +14,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
-import { demoSales } from "../types/demo-sales";
 import { useCompanyQuery, isVerified } from "@/shared/data/company";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
 import { useCompanyBookingsQuery, useCompanyToursQuery, useDeparturesOf, useQuotesQuery } from "@/shared/data/tours";
@@ -22,7 +21,6 @@ import { useNow } from "@/shared/hooks/use-now";
 import { Link } from "@/shared/i18n/navigation";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Callout } from "@/shared/ui/callout";
 import { EmptyState, LoadingState } from "@/shared/ui/feedback/states";
 import { ItemList, ItemRow, ToneIcon, type IconTone } from "@/shared/ui/item-list";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -103,24 +101,22 @@ function Kpi({
   );
 }
 
-function TourDashboard({ demo = false }: { demo?: boolean }) {
+function TourDashboard() {
   const t = useTranslations("tourDashboard");
   const tState = useTranslations("tours.departureState");
   const locale = useLocale();
   const now = useNow();
   const today = todayIso();
   const query = useCompanyToursQuery();
-  const sample = demo ? demoSales(today, [t("sampleOne"), t("sampleTwo")]) : null;
-  const tours = sample ? { data: sample.tours, isPending: false } : query;
+  const tours = query;
   const bookingsQuery = useCompanyBookingsQuery();
   const quotes = useQuotesQuery();
-  const actual = useDeparturesOf(demo ? [] : (tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
-  const departures = sample ? { byTour: sample.byTour, isPending: false } : actual;
+  const departures = useDeparturesOf((tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
   const [range, setRange] = useState<DashboardRange>(30);
   const [metric, setMetric] = useState<DashboardMetric>("revenue");
   const [showTable, setShowTable] = useState(false);
 
-  const bookings = sample?.bookings ?? bookingsQuery.data ?? [];
+  const bookings = bookingsQuery.data ?? [];
   const money = (value: number) => formatCurrency(value, locale);
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const current = periodStats(bookings, today, range);
@@ -138,7 +134,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
 
   const pending = bookings.filter((item) => item.status === "PENDING");
   const oldestPending = Math.max(0, ...pending.map((item) => hoursSince(item.createdAt ?? "", now)));
-  const newQuotes = (demo ? [] : (quotes.data ?? [])).filter((item) => item.status === "NEW");
+  const newQuotes = (quotes.data ?? []).filter((item) => item.status === "NEW");
   const oldestQuote = Math.max(0, ...newQuotes.map((item) => hoursSince(item.createdAt, now)));
   const dueToday = bookings.filter(
     (item) => item.status === "CONFIRMED" && item.holdExpiresAt && dayKey(item.holdExpiresAt) === today,
@@ -265,7 +261,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
       ]),
     ]);
 
-  if (tours.isPending || (!demo && bookingsQuery.isPending)) return <LoadingState label={t("loading")} />;
+  if (tours.isPending || bookingsQuery.isPending) return <LoadingState label={t("loading")} />;
 
   return (
     <>
@@ -285,7 +281,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               onValueChange={(value) => setRange(Number(value) as DashboardRange)}
               options={DASHBOARD_RANGES.map((days) => ({ value: String(days), label: t("days", { count: days }) }))}
             />
-            <Button variant="outline" disabled={demo} onClick={exportReport}>
+            <Button variant="outline" onClick={exportReport}>
               <DownloadIcon aria-hidden="true" />
               {t("export")}
             </Button>
@@ -372,7 +368,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {todos.map((item) => (
                 <ItemRow
                   key={item.id}
-                  href={demo ? undefined : item.href}
+                  href={item.href}
                   media={<ToneIcon tone={item.tone}>{item.icon}</ToneIcon>}
                   title={item.title}
                   detail={item.detail}
@@ -439,13 +435,9 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {perTour.map((row) => (
                 <TableRow key={row.tour.id}>
                   <TableCell className="min-w-40">
-                    {demo ? (
-                      row.tour.title
-                    ) : (
-                      <TextLink href={`/tours/${row.tour.slug}`} className="line-clamp-2">
-                        {row.tour.title}
-                      </TextLink>
-                    )}
+                    <TextLink href={`/tours/${row.tour.slug}`} className="line-clamp-2">
+                      {row.tour.title}
+                    </TextLink>
                     <span className="block text-[13px] text-muted-foreground">{row.tour.code}</span>
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
@@ -495,13 +487,9 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
                       {formatDate(item.departDate)}
                     </TableCell>
                     <TableCell>
-                      {demo ? (
-                        item.tour.title
-                      ) : (
-                        <TextLink href={`/tours/${item.tour.slug}/departures`} className="line-clamp-1">
-                          {item.tour.title}
-                        </TextLink>
-                      )}
+                      <TextLink href={`/tours/${item.tour.slug}/departures`} className="line-clamp-1">
+                        {item.tour.title}
+                      </TextLink>
                     </TableCell>
                     <TableCell>
                       <div className="flex min-w-28 flex-col gap-1">
@@ -552,7 +540,6 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
   const canRead = usePermission("tour:read");
   const canSell = usePermission("booking:manage");
   const tours = useCompanyToursQuery();
-  const [demo, setDemo] = useState(false);
   const company = useCompanyQuery();
   const manage = usePermission("tour:manage");
   const create = useTranslations("tours");
@@ -562,21 +549,7 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
   if (tours.error) return fallback;
   if (!tours.data.length) {
     if (!manage || !isVerified(company.data?.verifyStatus)) return fallback;
-    return demo ? (
-      <>
-        <Callout
-          title={t("sample")}
-          action={
-            <Button variant="outline" onClick={() => setDemo(false)}>
-              {t("exitSample")}
-            </Button>
-          }
-        >
-          {t("sampleNote")}
-        </Callout>
-        <TourDashboard demo />
-      </>
-    ) : (
+    return (
       <>
         <PageHeader title={t("title")} />
         <Panel>
@@ -587,9 +560,6 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild>
                   <Link href="/tours/new">{create("create")}</Link>
-                </Button>
-                <Button variant="outline" onClick={() => setDemo(true)}>
-                  {t("sample")}
                 </Button>
               </div>
             }

@@ -45,4 +45,4 @@ Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thi�
 
 [Mã nguồn](<../../src/app/[locale]/(app)/page.tsx>). Tham chiếu prototype: `#tong-quan`. [Hợp đồng backend](../api/backend-contract.md) · [Độ phủ FE](../requirements/fe-coverage.md).
 
-Doanh nghiệp đã xác minh có quyền quản lý tour và giữ chỗ nhưng chưa có tour có thể tạo tour hoặc xem thử báo cáo. Đã kiểm thử trên Edge khi giả lập danh sách tour rỗng. Bấm xem dữ liệu mẫu thấy tour Khám phá Tràng An và thoát được. Không ghi dữ liệu mẫu vào doanh nghiệp.
+Doanh nghiệp đã xác minh có quyền quản lý tour nhưng chưa có tour sẽ thấy trạng thái rỗng và liên kết tạo tour. Không hiển thị báo cáo dựng sẵn.
