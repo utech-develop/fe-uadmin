@@ -18,11 +18,20 @@ Có điểm dừng đang mở thì hiện ngay bảng điểm danh của điểm
 
 - Mở `/check-in` khi có sự kiện đang chạy → thấy đúng điểm dừng và danh sách chưa tới, cả ở màn 375px.
 
+Đã kiểm thử ngày 29/12/2026 với backend thật, tài khoản cá nhân, một sự kiện thử:
+
+- Khách chưa điểm danh nằm ở “Chưa tới” (backend trả dòng `NOT_CHECKED` cho họ, app bỏ dòng này).
+- Bấm “Có mặt” → 1/1, đếm vào “Đánh dấu tay”. Nhập mã vé sai → báo mã không thuộc sự kiện. Nhập đúng mã → đếm vào “Quét vé QR”.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Có mặt, vắng và nhập mã vé đúng → số đếm đổi ngay; mã sai → báo mã không thuộc sự kiện.
 
 ## Giới hạn và phần cần chốt
 
-- Chưa có điểm nào cần chốt riêng cho màn này.
+- Chưa thử quét bằng camera.
 
 ## Căn cứ
 

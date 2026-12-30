@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { EMPLOYEE_ROLES, EMPLOYEE_STATUSES, SCHEDULE_KINDS, WORK_MARKS } from "@/shared/api/enums";
+import { EMPLOYEE_ROLES, EMPLOYEE_STATUSES, LEAVE_KINDS, SCHEDULE_KINDS, WORK_MARKS } from "@/shared/api/enums";
 import { rules, type ValidationT } from "@/shared/utils/validation";
 
 export const STAFF_FILTER_DEFAULTS = { keyword: "", status: "", department: "" };
@@ -44,6 +44,19 @@ export function createCorrectionSchema(t: ValidationT) {
   });
 }
 export type CorrectionInput = z.infer<ReturnType<typeof createCorrectionSchema>>;
+
+export function createLeaveSchema(t: ValidationT) {
+  return z
+    .object({
+      employeeId: rules.requiredSelect(t),
+      kind: z.enum(LEAVE_KINDS),
+      fromAt: rules.requiredText(t, 16),
+      toAt: rules.requiredText(t, 16),
+      reason: rules.requiredText(t, 500),
+    })
+    .refine((value) => value.toAt > value.fromAt, { path: ["toAt"], message: t("endAfterStart") });
+}
+export type LeaveInput = z.infer<ReturnType<typeof createLeaveSchema>>;
 
 export function createPolicySchema(t: ValidationT) {
   return z

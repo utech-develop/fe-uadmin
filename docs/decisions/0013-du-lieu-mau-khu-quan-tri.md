@@ -1,5 +1,7 @@
 # 0013. Dữ liệu mẫu cho khu quản trị hệ thống khi backend chưa có API
 
+> Quyết định này đã được thay thế bởi [ADR 0018](0018-no-frontend-mock-data.md). Nội dung dưới đây ghi lại quyết định cũ.
+
 ## Bối cảnh
 
 Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin/*`. Backend thật trả 404, nên quản trị viên đăng nhập thật chỉ thấy “Màn này chưa dùng được”. Backend giả lập (`mock-api/`) có đủ phần trả lời nhưng chỉ chạy với `pnpm dev:mock` và tài khoản mẫu.
@@ -13,6 +15,7 @@ Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin
 - Mã của bản ghi mẫu bắt đầu từ 900.000.000. Yêu cầu có mã này chỉ dữ liệu mẫu trả lời, không gửi sang backend. Mã nhỏ hơn thuộc về backend, 404 giữ nguyên.
 - Doanh nghiệp thật đang chờ duyệt vẫn đứng đầu danh sách tổ chức, trước các tổ chức mẫu.
 - Thay đổi trên bản ghi mẫu nằm trong bộ nhớ, mất khi khởi động lại server.
+- Phản hồi có dữ liệu mẫu kèm header `X-Sample-Data`. Màn đọc phản hồi đó hiện dòng báo “Dữ liệu mẫu” (`SampleDataNotice`); backend tự trả lời thì dòng báo mất (bổ sung 29/12/2026).
 
 ## Hệ quả
 
@@ -22,4 +25,4 @@ Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin
 
 ## Khi nào xem lại
 
-Khi backend có đủ endpoint `admin/*`: xoá `sample-admin.server.ts` và nhánh gọi nó trong `bff.server.ts`.
+Khi backend có đủ endpoint `admin/*`: xoá `sample-admin.server.ts`, `sample-data.ts`, `SampleDataNotice` và nhánh gọi chúng trong `bff.server.ts`, `client.ts`.

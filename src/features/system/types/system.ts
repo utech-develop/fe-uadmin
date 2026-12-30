@@ -50,6 +50,15 @@ export const ACCOUNT_DEFAULTS: AccountInput = {
   ...{ fullName: "", phone: "", accountType: "PERSONAL", companyId: "", orgRole: "GUIDE", sendInvitation: true },
 };
 
+/** A message to the bell of one account. */
+export const createNoticeSchema = (t: ValidationT) =>
+  z.object({ title: rules.requiredText(t, 200), body: rules.requiredText(t, 1000) });
+export type NoticeInput = z.infer<ReturnType<typeof createNoticeSchema>>;
+export const NOTICE_DEFAULTS: NoticeInput = { title: "", body: "" };
+
+export const createEventCodeSchema = (t: ValidationT) => z.object({ code: rules.requiredText(t, 60) });
+export type EventCodeInput = z.infer<ReturnType<typeof createEventCodeSchema>>;
+
 const LIMIT = 100_000;
 
 export function createSettingsSchema(t: ValidationT, messages: { brandname: string; personalTooHigh: string }) {

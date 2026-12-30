@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { Company, Invoice, Payment } from "@/shared/api/contract";
@@ -27,7 +27,7 @@ import { Panel, PanelBody, PanelHeader } from "@/shared/ui/panel";
 import { PhoneLink } from "@/shared/ui/phone-link";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { StatusBadge } from "@/shared/ui/status-badge";
-import { formatDate, maskPhone } from "@/shared/utils/format";
+import { formatCurrency, formatDate, maskPhone } from "@/shared/utils/format";
 
 import {
   useAdminStateQuery,
@@ -35,6 +35,7 @@ import {
   useDocumentsQuery,
   useEmployeesOf,
   usePlansQuery,
+  usePublicToursOf,
   useSubscriptionOf,
   useVerificationDocuments,
   useVerificationRound,
@@ -210,6 +211,59 @@ function EventsPanel({ company }: { company: number }) {
   );
 }
 
+/** What customers can see on the public site now. */
+function ToursPanel({ company }: { company: Company }) {
+  const t = useTranslations("adminCompany");
+  const locale = useLocale();
+  const query = usePublicToursOf(company);
+  const [limit, setLimit] = useState(PAGE);
+  if (company.verifyStatus !== "VERIFIED" || query.data === null) return null;
+  return (
+    <Panel>
+      <PanelHeader title={t("tours")} count={query.data?.length} />
+      <QueryState query={query} rows={3}>
+        {(tours) =>
+          tours?.length ? (
+            <>
+              <ItemList>
+                {tours.slice(0, limit).map((tour) => (
+                  <ItemRow
+                    key={tour.id}
+                    title={tour.title}
+                    detail={[
+                      tour.categoryName,
+                      tour.departFrom && t("tourFrom", { place: tour.departFrom }),
+                      tour.nextDeparture
+                        ? t("tourNext", { date: formatDate(tour.nextDeparture) })
+                        : t("tourNoDeparture"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    trailing={
+                      tour.priceFrom === null ? null : (
+                        <span className="font-medium tabular-nums">{formatCurrency(tour.priceFrom, locale)}</span>
+                      )
+                    }
+                  />
+                ))}
+              </ItemList>
+              {tours.length > PAGE ? (
+                <LoadMore
+                  shown={Math.min(limit, tours.length)}
+                  total={tours.length}
+                  onLoadMore={() => setLimit(limit + PAGE)}
+                />
+              ) : null}
+            </>
+          ) : (
+            <EmptyState title={t("noTours")} />
+          )
+        }
+      </QueryState>
+    </Panel>
+  );
+}
+
 function BillingPanels({ company }: { company: number }) {
   const t = useTranslations("adminCompany");
   const [settling, setSettling] = useState<Payment | null>(null);
@@ -234,7 +288,7 @@ function BillingPanels({ company }: { company: number }) {
       <InvoicesPanel
         company={company}
         action={(invoice) =>
-          invoice.status === "PENDING" ? (
+          invoice.status === "DRAFT" ? (
             <Button size="sm" variant="outline" onClick={() => setIssuing(invoice)}>
               {t("issue")}
             </Button>
@@ -354,6 +408,7 @@ function CompanyBody({ company }: { company: Company }) {
         <DocumentsPanel company={company.id} linkedOnly={Boolean(sentRound)} />
         <UsagePanel company={company.id} />
         <EmployeesPanel company={company.id} />
+        <ToursPanel company={company} />
         <EventsPanel company={company.id} />
       </PageColumns>
       {canBill ? <BillingPanels company={company.id} /> : null}

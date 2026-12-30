@@ -30,6 +30,7 @@ import { formatCurrency, formatDate, formatDateTime } from "@/shared/utils/forma
 
 import { useBookings } from "../api/queries";
 import { BookingTable } from "../components/booking-table";
+import { TicketBookingButton } from "../components/ticket-booking-button";
 import { createLookupSchema, type BookingStatusChange, type LookupInput } from "../types/tours";
 
 const CLOSED = ["CANCELLED", "EXPIRED"];
@@ -52,7 +53,8 @@ function BookingCard({
   const tour = tours.data?.find((item) => item.id === booking.tourId);
   const departure = departures.data?.find((item) => item.id === booking.departureId);
   const isClosed = CLOSED.includes(booking.status);
-  const isPaid = booking.status === "PAID";
+  const isTicketed = booking.status === "TICKETED";
+  const isPaid = isTicketed || booking.status === "PAID";
   const isConfirmed = isPaid || booking.status === "CONFIRMED";
   const isWaiting = !isClosed && !isConfirmed;
   const holdEnded = isWaiting && booking.holdExpiresAt !== null && Date.parse(booking.holdExpiresAt) < now;
@@ -135,7 +137,7 @@ function BookingCard({
           ]}
         />
       </PanelBody>
-      {isClosed ? null : (
+      {isClosed || isTicketed ? null : (
         <PanelFooter className="flex flex-wrap justify-end gap-2">
           <ReasonDialog
             open={isCancelling}
@@ -172,6 +174,7 @@ function BookingCard({
               onConfirm={() => onChange("PAID")}
             />
           ) : null}
+          {isPaid ? <TicketBookingButton booking={booking} slug={tour?.slug} /> : null}
         </PanelFooter>
       )}
     </Panel>

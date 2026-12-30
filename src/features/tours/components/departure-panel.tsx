@@ -7,8 +7,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { TourDeparture } from "@/shared/api/contract";
+import type { CompanyTourDetail, TourDeparture } from "@/shared/api/contract";
 import { usePermission } from "@/shared/auth/use-permission";
+import { useDepartureGroupCodes } from "@/shared/data/events";
 import { useTourDeparturesQuery } from "@/shared/data/tours";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
 import { Badge } from "@/shared/ui/badge";
@@ -183,15 +184,18 @@ function DepartureDialog({
   );
 }
 
+/** What a group is made from: the tour and its programme. */
+type GroupSource = Pick<CompanyTourDetail, "tour" | "itinerary">;
+
 function DepartureRows({
   rows,
-  tourId,
+  detail,
   canManage,
   onEdit,
   onCancel,
 }: {
   rows: TourDeparture[];
-  tourId: number;
+  detail: GroupSource;
   canManage: boolean;
   onEdit: (row: TourDeparture) => void;
   onCancel: (row: TourDeparture) => void;
@@ -200,14 +204,17 @@ function DepartureRows({
   const tState = useTranslations("tours.departureState");
   const locale = useLocale();
   const today = todayIso();
-  const setStatus = useSetDepartureStatus(tourId);
-  const group = useDepartureGroup(tourId);
+  const setStatus = useSetDepartureStatus(detail.tour.id);
+  const canGroup = usePermission("event:create");
+  const groupCodes = useDepartureGroupCodes();
+  const group = useDepartureGroup(detail);
   const price = (value: number | null) => (value === null ? "—" : formatCurrency(value, locale));
   return rows.map((row) => {
     const [held, capacity] = [row.seatsHeld ?? 0, row.capacity ?? 0];
     const date = formatDate(row.departDate);
     const state = departureState(row, today);
     const isPast = state === "past";
+    const groupCode = groupCodes?.get(row.id);
     return (
       <TableRow key={row.id}>
         <TableCell className="font-medium whitespace-nowrap tabular-nums">{date}</TableCell>
@@ -231,17 +238,21 @@ function DepartureRows({
           <Badge variant={STATE_BADGE[state]}>{tState(state)}</Badge>
         </TableCell>
         <TableCell className="whitespace-nowrap">
-          {row.eventCode ? (
-            <TextLink href={`/events/${row.eventCode}`}>{row.eventCode}</TextLink>
-          ) : canManage && !isPast && state !== "cancelled" && held > 0 ? (
+          {groupCode ? (
+            <TextLink href={`/events/${groupCode}`}>{groupCode}</TextLink>
+          ) : groupCodes && canGroup && !isPast && state !== "cancelled" && held > 0 ? (
             <Button
               size="xs"
               variant="outline"
-              disabled={group.variables === row.id}
+              disabled={group.isPending}
               onClick={() =>
                 void group
-                  .run(row.id)
-                  .then((result) => toast.success(t("groupMade", { code: result.eventCode ?? "" })))
+                  .run(row)
+                  .then(({ group: { code }, failedStops }) =>
+                    failedStops
+                      ? toast.warning(t("groupStopsMissing", { code, count: failedStops }))
+                      : toast.success(t("groupMade", { code })),
+                  )
                   .catch(() => undefined)
               }
             >
@@ -286,7 +297,8 @@ function DepartureRows({
 }
 
 /** Dates of one tour with price and seats: add several at once, stop selling, cancel, make the group. */
-export function DeparturePanel({ tourId }: { tourId: number }) {
+export function DeparturePanel({ detail }: { detail: GroupSource }) {
+  const tourId = detail.tour.id;
   const t = useTranslations("tours");
   const canManage = usePermission("tour:manage");
   const query = useTourDeparturesQuery(tourId);
@@ -334,7 +346,7 @@ export function DeparturePanel({ tourId }: { tourId: number }) {
       </TableRow>
     </TableHeader>
   );
-  const rowProps = { tourId, canManage, onEdit: setEditing, onCancel: setCancelling };
+  const rowProps = { detail, canManage, onEdit: setEditing, onCancel: setCancelling };
 
   return (
     <Panel>

@@ -93,7 +93,7 @@ function VerifyHome({ company, draft }: { company: Company; draft: VerificationD
         <Panel className="grid overflow-hidden lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3.5 px-6 py-6">
             <h2 className="text-xl font-semibold">{t("pendingTitle", { name: company.name })}</h2>
-            <p className="text-foreground-soft">{t("pendingHint", { email: user?.email ?? "" })}</p>
+            <p className="text-foreground-soft">{t("pendingHint")}</p>
             <ol aria-label={t("pendingSteps")} className="flex flex-col">
               {steps.map((step, index) => (
                 <li key={step.title} className="relative grid grid-cols-[28px_1fr] gap-3 pb-4 last:pb-0">

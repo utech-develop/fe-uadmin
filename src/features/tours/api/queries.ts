@@ -3,7 +3,7 @@
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { isApiError } from "@/shared/api/api-error";
-import type { Booking, CompanyTourDetail, QuoteRequest } from "@/shared/api/contract";
+import type { Booking, CompanyTourDetail, QuoteRequest, TourDeparture } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
 import { eventKeys } from "@/shared/data/events";
 import { salesKeys, tourKeys } from "@/shared/data/tours";
@@ -136,9 +136,9 @@ export const useSaveGuide = () =>
     invalidate: [guideKeys.all],
   });
 
-export const useDepartureGroup = (tourId: number) =>
+export const useDepartureGroup = (detail: Pick<CompanyTourDetail, "tour" | "itinerary">) =>
   useAction({
-    mutationFn: (departureId: number) => toursApi.departureGroup(tourId, departureId),
+    mutationFn: (departure: TourDeparture) => toursApi.departureGroup(detail, departure),
     invalidate: [tourKeys.all, eventKeys.all],
   });
 
@@ -150,8 +150,20 @@ export const useBookingStatus = () =>
     invalidate: [tourKeys.all, salesKeys.bookings],
   });
 
-export const useTicketBooking = () =>
-  useAction({ mutationFn: toursApi.ticketBooking, invalidate: [tourKeys.all, salesKeys.bookings, eventKeys.all] });
+export function useTicketBooking() {
+  const queryClient = useQueryClient();
+  return useAction({
+    mutationFn: async (input: Parameters<typeof toursApi.ticketBooking>[0]) => {
+      const result = await toursApi.ticketBooking(input);
+      // Bookings looked up by code are not reloaded, so the new status is written there.
+      queryClient.setQueryData<Booking[]>(bookingsKey, (list) =>
+        list?.map((item) => (item.code === result.booking.code ? result.booking : item)),
+      );
+      return result;
+    },
+    invalidate: [tourKeys.all, salesKeys.bookings, eventKeys.all],
+  });
+}
 
 const quotationsOptions = (quoteId: number) => ({
   queryKey: [...salesKeys.quotes, quoteId, "quotations"] as const,

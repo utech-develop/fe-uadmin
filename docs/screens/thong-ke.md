@@ -21,6 +21,10 @@ Chọn khoảng thời gian. Tỉ lệ có mặt tính trên các điểm dừng
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Mở với 30 ngày qua → số liệu hiện đủ, tỉ lệ viết theo ngôn ngữ (7,4%).
+
 ## Giới hạn và phần cần chốt
 
 - Chưa thử nút xuất Excel.

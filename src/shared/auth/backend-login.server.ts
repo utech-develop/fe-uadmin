@@ -12,6 +12,7 @@ import { OWNER_PERMISSIONS, PERSONAL_PERMISSIONS, SYSTEM_PERMISSIONS, type Curre
 const account = z.object({
   id: z.number().int().positive(),
   fullName: z.string(),
+  phone: z.string().nullish(),
   /** `CUSTOMER` belongs to the public website and cannot open this app. */
   accountType: z.enum(["SUPER_ADMIN", "BUSINESS_OWNER", "INDIVIDUAL"]),
   /** Company of a `BUSINESS_OWNER`; `/verify` is a fallback when `/me` omits it (ADR 0017). */
@@ -85,6 +86,7 @@ export async function authenticateByOtp(phone: string, code: string) {
       id: String(profile.id),
       name: profile.fullName,
       email: "",
+      phone: profile.phone ?? undefined,
       orgRole: null,
     };
     return {
@@ -116,6 +118,6 @@ export async function refreshBackendSession(token: JWT, refreshToken: string): P
   return {
     ...token,
     backend: toTokens(result, startedAt),
-    user: { ...token.user, ...access, name: result.account.fullName },
+    user: { ...token.user, ...access, name: result.account.fullName, phone: result.account.phone ?? undefined },
   };
 }

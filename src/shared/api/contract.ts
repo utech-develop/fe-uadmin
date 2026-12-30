@@ -205,6 +205,19 @@ export type TourSummary = {
   status: string;
 };
 
+/** A verified company as the public site shows it. */
+export type TravelCompanyProfile = {
+  id: number;
+  slug: string;
+  name: string;
+  hotline: string | null;
+  email: string | null;
+  address: string | null;
+  logoUrl: string | null;
+  description: string | null;
+  tours: TourSummary[];
+};
+
 export type TourDeparture = {
   id: number;
   tourId: number | null;
@@ -214,8 +227,6 @@ export type TourDeparture = {
   capacity: number | null;
   seatsHeld: number | null;
   status: string;
-  /** Proposed: code of the group made from this departure. */
-  eventCode?: string | null;
 };
 
 export type TourDetail = {
@@ -310,6 +321,7 @@ export type Participant = {
   birthDate: string | null;
   gender: string | null;
   ticketCode: string | null;
+  /** NOT_SENT, SENT or RECEIVED. */
   ticketStatus: string | null;
   ticketSentAt: string | null;
 };

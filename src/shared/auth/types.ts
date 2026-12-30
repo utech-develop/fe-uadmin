@@ -91,6 +91,8 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  /** Sign-in number, when the backend sends it. */
+  phone?: string;
   accountType: AccountType;
   organization: { id: string; name: string } | null;
   orgRole: OrgRole | null;

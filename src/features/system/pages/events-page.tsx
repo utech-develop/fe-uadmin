@@ -21,6 +21,7 @@ import { TextLink } from "@/shared/ui/text-link";
 import { Toolbar } from "@/shared/ui/toolbar";
 import { matchesText } from "@/shared/utils/format";
 
+import { EventLookupDialog } from "../components/event-lookup-dialog";
 import { NotConnected } from "../components/not-connected";
 import { EVENT_FILTER_DEFAULTS, EVENT_SORT_FIELDS, EVENT_TIMINGS, eventDates } from "../types/system";
 
@@ -169,7 +170,11 @@ export function SystemEventsPage() {
   const tPages = useTranslations("pages");
   return (
     <>
-      <PageHeader title={tPages("adminEvents.title")} description={tPages("adminEvents.description")} />
+      <PageHeader
+        title={tPages("adminEvents.title")}
+        description={tPages("adminEvents.description")}
+        actions={<EventLookupDialog />}
+      />
       <EventTable />
     </>
   );

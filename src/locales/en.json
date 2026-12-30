@@ -131,7 +131,8 @@
     "unread": "Unread",
     "noNotifications": "No notifications yet.",
     "loadingNotifications": "Loading notifications…",
-    "notificationsError": "Notifications could not be loaded."
+    "notificationsError": "Notifications could not be loaded.",
+    "markAllRead": "Mark all as read"
   },
   "pages": {
     "overview": {
@@ -208,7 +209,7 @@
     },
     "adminSettings": {
       "title": "System settings",
-      "description": "Applies to every account. Each change is recorded in the activity log."
+      "description": "Applies to every account."
     },
     "tours": {
       "title": "Tours",
@@ -297,19 +298,19 @@
       "tabRegister": "Sign up",
       "metaTitle": "Sign up",
       "title": "Create an account",
-      "subtitle": "Choose an account type and verify your phone number.",
+      "subtitle": "Choose an account type and confirm with a one-time code.",
       "stepInfo": "Step 1/2 · Basics",
-      "stepCode": "Step 2/2 · Confirm your phone",
+      "stepCode": "Step 2/2 · Enter the code",
       "fullName": "Full name",
       "phone": "Phone number",
-      "phoneHint": "Receives the OTP code and is used to sign in.",
+      "phoneHint": "Used to sign in.",
       "email": "Email",
       "companyName": "Company name",
       "companyNamePlaceholder": "e.g. Blue Sea Travel",
       "laterHint": "Tax code, address and papers come later, at verification inside the app.",
       "continue": "Continue",
       "sending": "Sending the code…",
-      "sentTo": "Enter the code sent by SMS to {phone}.",
+      "sentTo": "Enter the code sent to {channel, select, EMAIL {{email}} BOTH {{phone} and {email}} other {{phone}}}.",
       "code": "OTP code",
       "sixDigits": "Enter all 6 digits of the code.",
       "validFor": "The code is valid for {seconds} seconds.",
@@ -345,6 +346,12 @@
       "phone": "Phone number",
       "changePhone": "Change number",
       "noPhone": "No phone number yet",
+      "join": "Accept a company invitation",
+      "joinHint": "Enter the code the company sent you. Your account must use the invited phone number.",
+      "joinCode": "Invitation code",
+      "joinCodeInvalid": "This is not an invitation code. Paste the whole code the company sent.",
+      "joinSubmit": "Accept invitation",
+      "joined": "Invitation accepted. The company can now schedule you and record your attendance.",
       "newPhone": "New phone number",
       "newPhoneHint": "We send a one-time code to the new number to confirm it.",
       "sendCode": "Send code",
@@ -565,7 +572,7 @@
       "CANCELLED": "Cancelled"
     },
     "bookingStatus": {
-      "PENDING": "Waiting for confirmation",
+      "REQUESTED": "Waiting for confirmation",
       "HELD": "Seats held",
       "HOLD": "Seats held",
       "CONFIRMED": "Waiting for transfer",
@@ -585,10 +592,11 @@
     },
     "paymentStatus": {
       "PENDING": "Waiting for payment",
-      "PAID": "Paid",
+      "SUCCESS": "Paid",
       "CANCELLED": "Cancelled",
       "EXPIRED": "Expired",
-      "FAILED": "Failed"
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded"
     },
     "paymentKind": {
       "PLAN": "Plan",
@@ -596,14 +604,14 @@
       "PLAN_SMS": "Plan and SMS credit"
     },
     "invoiceStatus": {
-      "PENDING": "Not issued yet",
+      "DRAFT": "Not issued yet",
       "ISSUED": "Issued",
       "CANCELLED": "Cancelled"
     },
     "ticketStatus": {
-      "ISSUED": "Ticket not sent",
-      "PENDING": "Ticket not sent",
-      "SENT": "Ticket sent"
+      "NOT_SENT": "Ticket not sent",
+      "SENT": "Ticket sent",
+      "RECEIVED": "Ticket received"
     },
     "attendanceSource": {
       "APP": "App",
@@ -911,7 +919,7 @@
     "statsEmptyHint": "Choose a longer period.",
     "statEvents": "Events run",
     "overStops": "{count, plural, one {Over # stop} other {Over # stops}}",
-    "lateShare": "{rate}% of arrivals",
+    "lateShare": "{rate} of arrivals",
     "workload": "Workload",
     "workloadHint": "Tasks given to each person.",
     "taskCount": "{count, plural, one {# task} other {# tasks}}",
@@ -1201,7 +1209,8 @@
     "codeHint": "Your own code, optional. Example: XT-HL3N.",
     "hiddenEdit": "A hidden tour cannot be edited",
     "hiddenEditHint": "Show the tour on the portal again, then edit it.",
-    "backToTour": "Back to the tour"
+    "backToTour": "Back to the tour",
+    "groupStopsMissing": "Group {code} was made without {count, plural, one {# stop} other {# stops}}. Open the group to add what is missing."
   },
   "bookings": {
     "code": "Booking code",
@@ -1244,6 +1253,7 @@
     "expireHint": "The seats are released because the customer did not complete in time.",
     "changed_CONFIRMED": "Booking {code} confirmed.",
     "changed_PAID": "Payment recorded for {code}.",
+    "changed_TICKETED": "{code} joined the group.",
     "changed_CANCELLED": "Booking {code} cancelled.",
     "changed_EXPIRED": "Hold of {code} ended."
   },
@@ -1255,6 +1265,7 @@
     "searchLabel": "Search published tours"
   },
   "guides": {
+    "noCategories": "There is no guide topic yet, so an article cannot be saved. Topics have to be added on the server first.",
     "create": "New article",
     "edit": "Edit article",
     "published": "Published articles",
@@ -1334,7 +1345,8 @@
     "inviteSubmit": "Create invitation",
     "invited": "{name} invited.",
     "change": "Change role or status",
-    "activateHint": "This person has not activated their account. Saving changes the status to Working.",
+    "notAcceptedHint": "This person has not accepted the invitation, so nothing can change yet. If the code expired, invite the same phone number again to get a new one.",
+    "leftHint": "This person left, so nothing can change. To take them back, invite the same phone number.",
     "statusHint_ON_LEAVE": "On leave: no new assignments, the account is kept.",
     "statusHint_LOCKED": "Locked: they cannot sign in until you unlock them.",
     "statusHint_LEFT": "Left: they cannot sign in, the timesheet is kept.",
@@ -1349,7 +1361,7 @@
     "importDuplicateCode": "Code {code} is already used",
     "importDuplicatePhone": "Duplicate phone number",
     "codesTitle": "{count, plural, one {# invitation created} other {# invitations created}}",
-    "codesHint": "Send each person their code so they can activate their account. Codes are shown only once.",
+    "codesHint": "Send each person their code. They sign in to a personal account with the invited phone number, open their profile and enter it. Codes are shown only once and last 7 days.",
     "copyCode": "Copy the code for {name}",
     "inviteCode": "Invitation code",
     "codesDownload": "Download list",
@@ -1418,7 +1430,21 @@
     "rejected": "Request of {name} rejected.",
     "noPending": "No pending requests",
     "noRequests": "No requests yet",
-    "noRequestsHint": "Staff send leave, late and overtime requests from the mobile app.",
+    "noRequestsHint": "Create a request for somebody who asks for leave, comes late or works overtime.",
+    "createRequest": "New request",
+    "createRequestHint": "A request made for somebody still waits for approval.",
+    "requestCreated": "Request created for {name}.",
+    "requestKind": "Kind",
+    "chooseEmployee": "Choose a person",
+    "fromAt": "From",
+    "toAt": "To",
+    "working": "At work",
+    "clockIn": "Clock in",
+    "clockOut": "Clock out",
+    "clockInFor": "Clock in {name}",
+    "clockOutFor": "Clock out {name}",
+    "clockedIn": "{name} clocked in.",
+    "clockedOut": "{name} clocked out.",
     "policyTitle": "Attendance policy",
     "policyHint": "Applies to all staff; used to work out marks and lateness.",
     "policyLeave": "The policy is not saved. Leaving will discard your changes.",
@@ -1579,7 +1605,7 @@
     "buySmsHint": "Added to your balance once paid.",
     "smsPacks": "Suggested amounts",
     "smsQuantity": "Messages",
-    "smsInvalid": "Enter 1 to {max} messages.",
+    "smsInvalid": "Enter 1 to {max, number} messages.",
     "buy": "Buy",
     "confirmOrder": "Confirm order",
     "method": "Payment method",
@@ -1706,7 +1732,12 @@
     "files": "Submitted documents",
     "noFiles": "The submission has no documents.",
     "docNumber": "No. {number}",
-    "openFile": "Open {name}"
+    "openFile": "Open {name}",
+    "tours": "Tours on the public site",
+    "noTours": "No published tours",
+    "tourFrom": "Departs from {place}",
+    "tourNext": "Next departure {date}",
+    "tourNoDeparture": "No departures yet"
   },
   "sales": {
     "title": "Seat holds",
@@ -1729,7 +1760,7 @@
     "searchLabel": "Search holds",
     "searchPlaceholder": "Code, name or phone number",
     "view": {
-      "PENDING": "To confirm",
+      "REQUESTED": "To confirm",
       "CONFIRMED": "Waiting for transfer",
       "PAID": "Paid",
       "TICKETED": "In a group",
@@ -1745,7 +1776,8 @@
     "markPaid": "Money received",
     "paid": "Recorded {amount} from {name}.",
     "assign": "Put into group",
-    "ticketed": "{guests} guests joined group {group} and got their QR tickets.",
+    "ticketed": "{guests} guests joined group {group}.",
+    "ticketedPartly": "Joined group {group}, but {guests} guests and {stops} stops are missing. Open the group to add them.",
     "cancel": "Cancel hold",
     "cancelTitle": "Cancel hold {code}?",
     "cancelHint": "{guests} seats go back to this departure.",
@@ -1761,10 +1793,10 @@
     "bookingTitle": "Hold {code}",
     "progress": "Progress",
     "step": {
-      "PENDING": "Customer sent the request",
+      "REQUESTED": "Customer sent the request",
       "CONFIRMED": "Company confirmed, seats held 24 hours",
       "PAID": "Customer transferred the money",
-      "TICKETED": "Put into a group, QR tickets sent"
+      "TICKETED": "Put into a group"
     },
     "stepDone": "done",
     "close": "Close",
@@ -1801,7 +1833,7 @@
     "emptyFiltered": "No requests match",
     "compose": "Send a quote",
     "composeAgain": "Quote version {no}",
-    "composeHint": "The customer gets the quote by text and email, with the deposit transfer details.",
+    "composeHint": "The quote is saved, but no message goes to the customer yet. Call or text them afterwards, with the deposit transfer details.",
     "pricing": "Pricing",
     "pricingPerPerson": "Per guest",
     "pricingPerPersonHint": "Adult and child prices times the guests.",
@@ -2068,7 +2100,7 @@
     "unlockPortal": "Publish tours on the Unou travel portal and take holds",
     "unlockProfile": "Show the company profile on tickets and messages",
     "pendingTitle": "Ovenote is checking the application of {name}",
-    "pendingHint": "Usually within 1 working day. You get an SMS and an email at {email} with the result.",
+    "pendingHint": "Usually within 1 working day. The result appears on this page.",
     "pendingSteps": "Review progress",
     "sentTitle": "Application sent",
     "reviewTitle": "Ovenote checks it",
@@ -2224,6 +2256,12 @@
     "failed": "Could not copy link",
     "seats": "{count} seats available",
     "pendingCount": "{count} pending"
+  },
+  "sampleData": {
+    "title": "Sample data",
+    "page": "The server does not provide the data for this screen yet. Everything on this page is only a preview, not real data.",
+    "organizations": "The server has no list of organisations yet, so most of these are samples for preview. Real companies waiting for review, if any, are also in the list. The detail page of a sample organisation shows this notice too.",
+    "events": "The server has no list of events yet, so this list is only a preview. “Find by code” reads real events."
   },
   "system": {
     "notConnected": "This screen is not available yet",
@@ -2389,6 +2427,28 @@
       "submit": "Save settings",
       "saved": "System settings saved.",
       "missing": "{count, plural, one {# setting has never been saved and shows a suggested value} other {# settings have never been saved and show suggested values}}. Save settings to store them."
+    },
+    "notify": {
+      "open": "Send notification",
+      "title": "Send a notification to {name}",
+      "hint": "It appears under the bell in the receiver’s app. No SMS or email is sent.",
+      "subject": "Title",
+      "body": "Message",
+      "submit": "Send",
+      "sent": "Notification sent to {name}."
+    },
+    "eventLookup": {
+      "open": "Find by code",
+      "hint": "Enter the exact code to see any event, even one missing from the list.",
+      "code": "Event code",
+      "submit": "Find",
+      "notFound": "No event has this code.",
+      "kind": "Type",
+      "owner": "Belongs to",
+      "companyNumber": "Company no. {id}",
+      "accountNumber": "Account no. {id}",
+      "phone": "Phone",
+      "ownerOf": "the owner of event {code}"
     }
   }
 }

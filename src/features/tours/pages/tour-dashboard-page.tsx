@@ -16,6 +16,7 @@ import { useState, type ReactNode } from "react";
 
 import { useCompanyQuery, isVerified } from "@/shared/data/company";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
+import { useDepartureGroupCodes } from "@/shared/data/events";
 import { useCompanyBookingsQuery, useCompanyToursQuery, useDeparturesOf, useQuotesQuery } from "@/shared/data/tours";
 import { useNow } from "@/shared/hooks/use-now";
 import { Link } from "@/shared/i18n/navigation";
@@ -112,6 +113,7 @@ function TourDashboard() {
   const bookingsQuery = useCompanyBookingsQuery();
   const quotes = useQuotesQuery();
   const departures = useDeparturesOf((tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
+  const groupCodes = useDepartureGroupCodes();
   const [range, setRange] = useState<DashboardRange>(30);
   const [metric, setMetric] = useState<DashboardMetric>("revenue");
   const [showTable, setShowTable] = useState(false);
@@ -139,9 +141,11 @@ function TourDashboard() {
   const dueToday = bookings.filter(
     (item) => item.status === "CONFIRMED" && item.holdExpiresAt && dayKey(item.holdExpiresAt) === today,
   );
-  const noGroup = next30.filter(
-    (item) => (item.departDate ?? "") <= addDays(today, 7) && (item.seatsHeld ?? 0) > 0 && !item.eventCode,
-  );
+  const noGroup = groupCodes
+    ? next30.filter(
+        (item) => (item.departDate ?? "") <= addDays(today, 7) && (item.seatsHeld ?? 0) > 0 && !groupCodes.has(item.id),
+      )
+    : [];
   const thin = next30.filter(
     (item) =>
       (item.departDate ?? "") <= addDays(today, 14) && item.capacity && (item.seatsHeld ?? 0) / item.capacity < 0.4,
@@ -481,6 +485,7 @@ function TourDashboard() {
               {next30.slice(0, 10).map((item) => {
                 const [held, capacity] = [item.seatsHeld ?? 0, item.capacity ?? 0];
                 const state = departureState(item, today);
+                const eventCode = groupCodes?.get(item.id);
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium whitespace-nowrap tabular-nums">
@@ -511,8 +516,8 @@ function TourDashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {item.eventCode ? (
-                        <TextLink href={`/events/${item.eventCode}`}>{item.eventCode}</TextLink>
+                      {eventCode ? (
+                        <TextLink href={`/events/${eventCode}`}>{eventCode}</TextLink>
                       ) : (
                         <span className="text-muted-foreground">{t("noGroup")}</span>
                       )}

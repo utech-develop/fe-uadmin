@@ -15,8 +15,11 @@ type SignupFailure = {
   /** The backend's own Vietnamese text, when it sent one. */
   message?: string;
 };
+/** Where the code went. */
+export type SignupChannel = "SMS" | "EMAIL" | "BOTH";
 export type SignupStart =
-  { ok: true; signupId: number; expiresInSeconds: number; developmentCode?: string } | SignupFailure;
+  | { ok: true; signupId: number; expiresInSeconds: number; channel: SignupChannel; developmentCode?: string }
+  | SignupFailure;
 export type SignupFinish = { ok: true } | SignupFailure;
 
 // The form already shows the messages; here only the verdict matters.
@@ -24,8 +27,15 @@ const inputSchema = createSignupSchema((key) => key);
 const startedSchema = z.object({
   signupId: z.number().int().positive(),
   otpExpiresInSeconds: z.number().int().positive(),
+  // Missing from backends before 29/12/2026, which only sent SMS.
+  otpChannels: z.array(z.string()).nullish(),
   developmentCode: z.string().nullish(),
 });
+
+function toChannel(channels: string[]): SignupChannel {
+  if (!channels.includes("EMAIL")) return "SMS";
+  return channels.includes("SMS") ? "BOTH" : "EMAIL";
+}
 
 function toFailure(error: unknown): SignupFailure {
   if (!isApiError(error)) return { ok: false, code: "FAILED" };
@@ -35,7 +45,7 @@ function toFailure(error: unknown): SignupFailure {
   return { ok: false, code: "FAILED", message };
 }
 
-/** Step 1: keeps the details in the backend and sends the phone code. No account exists yet. */
+/** Step 1: keeps the details in the backend and sends the code by email, SMS or both. No account exists yet. */
 export async function startSignupAction(input: SignupInput): Promise<SignupStart> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "INVALID" };
@@ -59,6 +69,7 @@ export async function startSignupAction(input: SignupInput): Promise<SignupStart
       ok: true,
       signupId: started.signupId,
       expiresInSeconds: started.otpExpiresInSeconds,
+      channel: toChannel(started.otpChannels ?? []),
       developmentCode: developmentCode(started.developmentCode),
     };
   } catch (error) {

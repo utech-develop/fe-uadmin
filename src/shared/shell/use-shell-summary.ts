@@ -109,7 +109,7 @@ export function useShellSummary(): ShellSummary {
       ).length,
       attendance: pendingRequests.length,
       organizations: companies.data?.length ?? 0,
-      bookings: (bookings.data ?? []).filter((booking) => booking.status === "PENDING").length,
+      bookings: (bookings.data ?? []).filter((booking) => booking.status === "REQUESTED").length,
       quotes: (quotes.data ?? []).filter((quote) => quote.status === "NEW").length,
     },
     activities: activities.sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ACTIVITIES),

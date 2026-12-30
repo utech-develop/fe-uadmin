@@ -16,46 +16,46 @@
 | POST   | `/auth/admin/session/refresh` | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 | POST   | `/auth/admin/verify`          | [Đã ghép](../../src/shared/auth/backend-login.server.ts) |
 
-### travel-admin (35/36)
+### travel-admin (36/36)
 
-| Method | Đường dẫn                                                              | Tình trạng / chỗ gọi                                   |
-| ------ | ---------------------------------------------------------------------- | ------------------------------------------------------ |
-| PATCH  | `/bookings/{code}/status`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| GET    | `/events`                                                              | [Đã ghép](../../src/shared/data/events.ts)             |
-| POST   | `/events`                                                              | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{code}`                                                       | Chưa ghép                                              |
-| GET    | `/events/{eventId}/members`                                            | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/events/{eventId}/members`                                            | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/participants`                                       | [Đã ghép](../../src/shared/data/events.ts)             |
-| POST   | `/events/{eventId}/participants`                                       | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/events/{eventId}/participants/{participantId}/ticket-sent`           | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/phases`                                             | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/events/{eventId}/phases`                                             | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/reminders`                                          | [Đã ghép](../../src/shared/data/events.ts)             |
-| POST   | `/events/{eventId}/reminders`                                          | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| PATCH  | `/events/{eventId}/reminders/{reminderId}/cancel`                      | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/stops`                                              | [Đã ghép](../../src/shared/data/events.ts)             |
-| POST   | `/events/{eventId}/stops`                                              | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/stops/{stopId}/attendance`                          | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/events/{eventId}/stops/{stopId}/attendance`                          | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| GET    | `/events/{eventId}/stops/{stopId}/attendance/stats`                    | [Đã ghép](../../src/shared/data/events.ts)             |
-| GET    | `/events/{eventId}/tasks`                                              | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/events/{eventId}/tasks`                                              | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| PATCH  | `/events/{eventId}/tasks/{taskId}/status`                              | [Đã ghép](../../src/features/events/api/events-api.ts) |
-| POST   | `/guides/admin`                                                        | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| PUT    | `/guides/admin/{id}`                                                   | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| POST   | `/tours/companies/{companyId}`                                         | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| PUT    | `/tours/{tourId}/companies/{companyId}`                                | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| PUT    | `/tours/{tourId}/content`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| GET    | `/tours/{tourId}/departures`                                           | [Đã ghép](../../src/shared/data/tours.ts)              |
-| POST   | `/tours/{tourId}/departures`                                           | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| PUT    | `/tours/{tourId}/departures/{departureId}`                             | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| PATCH  | `/tours/{tourId}/departures/{departureId}/status`                      | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| GET    | `/tours/companies/{companyId}`                                         | [Đã ghép](../../src/shared/data/tours.ts)              |
-| GET    | `/tours/companies/{companyId}/{slug}`                                  | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| POST   | `/tours/{tourId}/companies/{companyId}/departures/{departureId}/event` | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
-| GET    | `/bookings/companies/{companyId}`                                      | [Đã ghép](../../src/shared/data/tours.ts)              |
-| POST   | `/bookings/{code}/ticket`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)   |
+| Method | Đường dẫn                                                              | Tình trạng / chỗ gọi                                                   |
+| ------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| PATCH  | `/bookings/{code}/status`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| GET    | `/events`                                                              | [Đã ghép](../../src/shared/data/events.ts)                             |
+| POST   | `/events`                                                              | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{code}`                                                       | [Đã ghép](../../src/features/system/api/system-api.ts) (quản trị viên) |
+| GET    | `/events/{eventId}/members`                                            | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/events/{eventId}/members`                                            | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/participants`                                       | [Đã ghép](../../src/shared/data/events.ts)                             |
+| POST   | `/events/{eventId}/participants`                                       | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/events/{eventId}/participants/{participantId}/ticket-sent`           | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/phases`                                             | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/events/{eventId}/phases`                                             | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/reminders`                                          | [Đã ghép](../../src/shared/data/events.ts)                             |
+| POST   | `/events/{eventId}/reminders`                                          | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| PATCH  | `/events/{eventId}/reminders/{reminderId}/cancel`                      | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/stops`                                              | [Đã ghép](../../src/shared/data/events.ts)                             |
+| POST   | `/events/{eventId}/stops`                                              | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/stops/{stopId}/attendance`                          | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/events/{eventId}/stops/{stopId}/attendance`                          | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| GET    | `/events/{eventId}/stops/{stopId}/attendance/stats`                    | [Đã ghép](../../src/shared/data/events.ts)                             |
+| GET    | `/events/{eventId}/tasks`                                              | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/events/{eventId}/tasks`                                              | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| PATCH  | `/events/{eventId}/tasks/{taskId}/status`                              | [Đã ghép](../../src/features/events/api/events-api.ts)                 |
+| POST   | `/guides/admin`                                                        | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| PUT    | `/guides/admin/{id}`                                                   | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| POST   | `/tours/companies/{companyId}`                                         | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| PUT    | `/tours/{tourId}/companies/{companyId}`                                | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| PUT    | `/tours/{tourId}/content`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| GET    | `/tours/{tourId}/departures`                                           | [Đã ghép](../../src/shared/data/tours.ts)                              |
+| POST   | `/tours/{tourId}/departures`                                           | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| PUT    | `/tours/{tourId}/departures/{departureId}`                             | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| PATCH  | `/tours/{tourId}/departures/{departureId}/status`                      | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| GET    | `/tours/companies/{companyId}`                                         | [Đã ghép](../../src/shared/data/tours.ts)                              |
+| GET    | `/tours/companies/{companyId}/{slug}`                                  | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| POST   | `/tours/{tourId}/companies/{companyId}/departures/{departureId}/event` | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
+| GET    | `/bookings/companies/{companyId}`                                      | [Đã ghép](../../src/shared/data/tours.ts)                              |
+| POST   | `/bookings/{code}/ticket`                                              | [Đã ghép](../../src/features/tours/api/tours-api.ts)                   |
 
 ### organization-admin (34/34)
 

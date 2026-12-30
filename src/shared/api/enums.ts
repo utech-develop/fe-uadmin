@@ -12,7 +12,7 @@ export const REMINDER_CHANNELS = ["APP", "SMS"] as const;
 export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
 
 export const DEPARTURE_STATUSES = ["OPEN", "CLOSED", "CANCELLED"] as const;
-export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "CANCELLED", "EXPIRED"] as const;
+export const BOOKING_STATUSES = ["CONFIRMED", "PAID", "TICKETED", "CANCELLED", "EXPIRED"] as const;
 /** What a company does, picked at sign-up. Travel agencies must send their travel licence. */
 export const ORG_TYPES = ["TRAVEL_DOMESTIC", "TRAVEL_INTL", "AGENCY", "EVENT", "OTHER"] as const;
 export const TRAVEL_ORG_TYPES: readonly string[] = ["TRAVEL_DOMESTIC", "TRAVEL_INTL"];
@@ -33,6 +33,7 @@ export const EMPLOYEE_ROLES = ["MANAGER", "OPERATOR", "GUIDE"] as const;
 export const EMPLOYEE_STATUSES = ["ACTIVE", "ON_LEAVE", "LOCKED", "LEFT"] as const;
 /** X full day, H half day, M late, T on tour, P approved leave, V absent without leave. */
 export const WORK_MARKS = ["X", "H", "M", "T", "P", "V"] as const;
+export const LEAVE_KINDS = ["LEAVE", "LATE", "EARLY", "OVERTIME", "REMOTE", "CORRECTION"] as const;
 export const SCHEDULE_KINDS = ["EVENT", "SHIFT", "BUSY"] as const;
 export const DOCUMENT_KINDS = ["BUSINESS_REG", "TRAVEL_LICENSE", "REP_ID", "OTHER"] as const;
 export const PAYMENT_METHODS = ["VIETQR", "CARD"] as const;

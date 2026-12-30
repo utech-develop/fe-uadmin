@@ -19,12 +19,15 @@ Lọc theo chủ đề, tìm theo tên. Bài có ảnh bìa, tóm tắt, nội d
 - Tạo bài nháp, thiếu trường bắt buộc → báo lỗi.
 - Đổi tên bài đang đăng → lưu được, đường dẫn không đổi.
 
+Đã kiểm thử ngày 29/12/2026 trên Chrome với backend thật, chưa có chủ đề nào: mở “Viết bài” → hiện cảnh báo chưa có chủ đề, nút “Lưu” bị khoá.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
 ## Giới hạn và phần cần chốt
 
 - Bài nháp và bài ẩn không xem lại được vì backend chỉ trả bài đang đăng. Trang có ghi chú.
 - Gợi ý tour cuối bài thuộc cổng fe-ucms.
+- Backend thật chưa có chủ đề và chưa có API tạo chủ đề, nên chưa lưu được bài nào.
 
 ## Căn cứ
 

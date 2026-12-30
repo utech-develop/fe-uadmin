@@ -16,10 +16,15 @@ export type BffRule = {
   user?: KnownPermission;
   /** Needed by system administrators. Omitted: they may not call it. */
   admin?: KnownPermission;
-  /** Body field that receives the caller's backend user id, whatever the browser sent. */
+  /**
+   * Body field that receives the caller's backend user id, whatever the browser sent.
+   * `approverId` receives the id of the owner in the staff list instead.
+   */
   actorBody?: "actorUserId" | "checkedBy" | "approverId";
   /** Query parameter that receives the caller's backend user id. */
   actorQuery?: "actorUserId";
+  /** `:company` is any company's id, for calls the backend checks by itself (an invitation token). */
+  anyCompany?: true;
   /** `events`: list and create are limited to the caller. `booking`: the booking must be the company's. */
   scope?: "events" | "booking";
   /** Adds X-Settlement-Key from the server environment. */
@@ -90,18 +95,13 @@ export const BFF_RULES: readonly BffRule[] = [
   // Proposed endpoints; backend support is tracked in docs/api/backend-contract.md.
   { method: "GET", path: "tours/companies/:company", user: "tour:read" },
   { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
-  {
-    method: "POST",
-    path: "tours/:id/companies/:company/departures/:departure/event",
-    user: "tour:manage",
-    actorBody,
-  },
   { method: "GET", path: "bookings/companies/:company", user: "booking:manage" },
-  { method: "POST", path: "bookings/:code/ticket", user: "booking:manage", scope: "booking", actorBody },
 
   // Events
   { method: "GET", path: "events", user: "event:read", scope: "events" },
   { method: "POST", path: "events", user: "event:create", scope: "events" },
+  // By code, for administrators only.
+  { method: "GET", path: "events/:code", admin: "system.event:read" },
   { method: "GET", path: "events/:event/stops", user: "event:read" },
   { method: "POST", path: "events/:event/stops", user: "event:update", actorBody },
   { method: "GET", path: "events/:event/stops/:stop/attendance", user: "event:read" },
@@ -151,11 +151,27 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "companies/:company/verification/submit", user: "organization:manage" },
   { method: "POST", path: "companies/:company/verification/documents", user: "organization:manage", multipart: true },
 
+  { method: "GET", path: "travel-companies/:slug", admin: "system.organization:read" },
+
   // System. Every account type may read its overview, so that permission stands for "signed in".
   // Keep actor identity server-owned while the backend contract is completed.
   {
     method: "GET",
     path: "system/notifications",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
+  {
+    method: "GET",
+    path: "system/notifications/unread-count",
+    user: "overview:read",
+    admin: "system.overview:read",
+    actorQuery,
+  },
+  {
+    method: "POST",
+    path: "system/notifications/read-all",
     user: "overview:read",
     admin: "system.overview:read",
     actorQuery,
@@ -167,6 +183,7 @@ export const BFF_RULES: readonly BffRule[] = [
     admin: "system.overview:read",
     actorQuery,
   },
+  { method: "POST", path: "system/admin/notifications", admin: "system.account:manage" },
   { method: "GET", path: "system/admin/settings", admin: "system.setting:manage" },
   { method: "PUT", path: "system/admin/settings/:key", admin: "system.setting:manage" },
   { method: "GET", path: "system/admin/roles", admin: "system.setting:manage" },
@@ -209,6 +226,16 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "PATCH", path: "companies/:company/employees/:employee", user: "staff:manage" },
   { method: "GET", path: "companies/:company/employees/:employee/tasks", user: "staff:read" },
   { method: "PUT", path: "companies/:company/employees/:employee/attendance", user: "attendance:manage" },
+  { method: "POST", path: "companies/:company/employees/:employee/clock", user: "attendance:manage" },
+  { method: "POST", path: "companies/:company/employees/:employee/requests", user: "attendance:manage" },
+  // The caller is not in the company yet: the backend matches the token with the account's phone number.
+  {
+    method: "POST",
+    path: "companies/:company/invitations/accept",
+    user: "overview:read",
+    actorBody,
+    anyCompany: true,
+  },
   { method: "GET", path: "companies/:company/attendance", user: "attendance:read" },
   { method: "GET", path: "companies/:company/attendance/today", user: "attendance:read" },
   { method: "GET", path: "companies/:company/requests", user: "attendance:read" },

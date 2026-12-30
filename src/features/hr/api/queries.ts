@@ -7,7 +7,7 @@ import type { Schedule } from "@/shared/api/contract";
 import { companyKeys } from "@/shared/data/company";
 import { useAction } from "@/shared/hooks/use-action";
 
-import type { AssignmentInput, CorrectionInput, EmployeeInput, PolicyInput } from "../types/hr";
+import type { AssignmentInput, CorrectionInput, EmployeeInput, LeaveInput, PolicyInput } from "../types/hr";
 import { hrApi } from "./hr-api";
 
 const hrKeys = {
@@ -66,6 +66,14 @@ export const useCorrectAttendance = () =>
       hrApi.correct(employeeId, values),
     invalidate: [hrKeys.attendance],
   });
+export const useClock = () =>
+  useAction({
+    mutationFn: ({ employeeId, action }: { employeeId: number; action: "IN" | "OUT" }) =>
+      hrApi.clock(employeeId, action),
+    invalidate: [hrKeys.attendance],
+  });
+export const useCreateRequest = () =>
+  useAction({ mutationFn: (values: LeaveInput) => hrApi.createRequest(values), invalidate: [companyKeys.requests] });
 export const useReviewRequest = () =>
   useAction({
     mutationFn: ({ id, approved, note }: { id: number; approved: boolean; note: string }) =>

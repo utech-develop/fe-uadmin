@@ -42,7 +42,9 @@ async function request<T>(method: string, path: string, options: { query?: ApiQu
     response = await send();
   }
   const data: unknown = await response.json().catch(() => null);
-  if (response.ok) return data as T;
+  if (response.ok) {
+    return data as T;
+  }
   if (response.status === 401) redirectToLogin();
   const error = (data ?? {}) as ErrorBody;
   throw new ApiError({

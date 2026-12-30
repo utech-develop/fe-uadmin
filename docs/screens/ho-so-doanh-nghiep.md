@@ -22,6 +22,11 @@ Thông tin ở đây cũng hiện trên trang đơn vị lữ hành của cổng
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Hotline sai → báo lỗi tại ô; đúng → lưu được.
+- Giấy tờ thiếu liên kết hoặc dùng `http` → báo lỗi; `https` → “Đã gửi giấy tờ để duyệt”.
+
 ## Giới hạn và phần cần chốt
 
 - Logo và giấy tờ là liên kết `https`, chưa tải tệp lên được.

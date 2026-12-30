@@ -359,7 +359,7 @@ function TourHeader({ detail }: { detail: CompanyTourDetail }) {
           {
             href: `${base}/bookings`,
             label: t("tabBookings"),
-            count: bookings.data?.filter((item) => item.tourId === tour.id && item.status === "PENDING").length,
+            count: bookings.data?.filter((item) => item.tourId === tour.id && item.status === "REQUESTED").length,
           },
         ]
       : []),
@@ -410,7 +410,7 @@ export function TourDetailPage({ slug, tab = "info" }: { slug: string; tab?: Tou
         <>
           <TourHeader detail={detail} />
           {tab === "departures" && sellsSeats(detail.tour) ? (
-            <DeparturePanel tourId={detail.tour.id} />
+            <DeparturePanel detail={detail} />
           ) : tab === "bookings" && sellsSeats(detail.tour) ? (
             <BookingTable tourId={detail.tour.id} />
           ) : tab === "quotes" && takesQuotes(detail.tour) ? (

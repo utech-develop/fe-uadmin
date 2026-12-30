@@ -4,6 +4,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/shared/api/client";
 import type { AttendanceStats, EventReminder, EventStop, Participant, TravelEvent } from "@/shared/api/contract";
+import { usePermission } from "@/shared/auth/use-permission";
 
 export const eventKeys = {
   all: ["events"] as const,
@@ -15,6 +16,22 @@ export const eventKeys = {
 /** Events of the caller's company, or of the person for a personal account. */
 export function useEventsQuery(enabled = true) {
   return useQuery({ queryKey: eventKeys.list, queryFn: () => api.get<TravelEvent[]>("events"), enabled });
+}
+
+/**
+ * Code of the group (event) made from a departure, by departure id; undefined
+ * until the events are read. A cancelled group no longer counts.
+ */
+export function useDepartureGroupCodes(): ReadonlyMap<number, string> | undefined {
+  const events = useEventsQuery(usePermission("event:read"));
+  return (
+    events.data &&
+    new Map(
+      events.data.flatMap(({ departureId, status, code }) =>
+        departureId !== null && status !== "CANCELLED" ? [[departureId, code] as const] : [],
+      ),
+    )
+  );
 }
 
 export const stopsOptions = (eventId: number) => ({

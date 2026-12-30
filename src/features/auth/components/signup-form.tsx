@@ -14,19 +14,19 @@ import { Button } from "@/shared/ui/button";
 import { Callout } from "@/shared/ui/callout";
 import { FieldGroup } from "@/shared/ui/field";
 import { CheckboxField, SelectField, TextField } from "@/shared/ui/form/form-fields";
-import { maskPhone } from "@/shared/utils/format";
+import { maskEmail, maskPhone } from "@/shared/utils/format";
 
-import { finishSignupAction, startSignupAction } from "../api/signup-actions";
+import { finishSignupAction, startSignupAction, type SignupChannel } from "../api/signup-actions";
 import { createSignupSchema, ORG_TYPES, type SignupInput } from "../types/schemas";
 import { keepPhone, readPhone } from "./kept-phone";
 
 const OTP_TOAST_ID = "signup-development-otp";
 
-type Challenge = { signupId: number; phone: string; expiresAt: number };
+type Challenge = { signupId: number; phone: string; email: string; channel: SignupChannel; expiresAt: number };
 
 const ERRORS = { INVALID: "invalid", DUPLICATE: "duplicate", FAILED: "failed" } as const;
 
-/** Sign-up: basics, then the phone code. A company is verified later, inside the app. */
+/** Sign-up: basics, then the code sent by email or SMS. A company is verified later, inside the app. */
 export function SignupForm() {
   const t = useTranslations("auth.signup");
   const tv = useTranslations("validation");
@@ -79,6 +79,8 @@ export function SignupForm() {
       setChallenge({
         signupId: result.signupId,
         phone: values.phone,
+        email: values.email,
+        channel: result.channel,
         expiresAt: Date.now() + result.expiresInSeconds * 1000,
       });
       if (result.developmentCode)
@@ -114,7 +116,11 @@ export function SignupForm() {
         <form onSubmit={codeForm.handleSubmit(confirm)} noValidate>
           <FieldGroup>
             <p role="status" className="text-sm text-foreground-soft">
-              {t("sentTo", { phone: maskPhone(challenge.phone) })}
+              {t("sentTo", {
+                channel: challenge.channel,
+                phone: maskPhone(challenge.phone),
+                email: maskEmail(challenge.email),
+              })}
             </p>
             <TextField
               autoFocus

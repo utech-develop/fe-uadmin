@@ -10,6 +10,8 @@ Tra, lọc và thêm tài khoản trên toàn hệ thống.
 
 Lọc theo loại (cá nhân, thành viên tổ chức, quản trị) hoặc trạng thái (đã khoá, chờ kích hoạt), tìm theo tên, số điện thoại, tổ chức. Bộ lọc, sắp xếp, trang nằm trên URL. Số điện thoại trong danh sách được che. Hộp thoại “Thêm tài khoản” chọn loại; thành viên tổ chức phải chọn tổ chức chưa bị khoá và vai trò. Thêm xong mở [chi tiết tài khoản](chi-tiet-tai-khoan.md).
 
+Khi server trả dữ liệu mẫu, dưới tiêu đề có dòng báo “Dữ liệu mẫu”.
+
 ## Nghiệm thu
 
 [SYS-4.3-03](../requirements/unou-system-features.md#sys-4.3-03)
@@ -27,6 +29,8 @@ Lọc theo loại (cá nhân, thành viên tổ chức, quản trị) hoặc tr�
 - Thêm tài khoản cá nhân, bỏ chọn gửi SMS → mở trang chi tiết, trạng thái “Chờ kích hoạt”.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật: mở danh sách → có dòng báo “Dữ liệu mẫu”.
 
 ## Giới hạn và phần cần chốt
 

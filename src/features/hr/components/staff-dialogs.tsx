@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import type { Employee } from "@/shared/api/contract";
 import { EMPLOYEE_ROLES, EMPLOYEE_STATUSES, isOneOf } from "@/shared/api/enums";
-import { settingsOf, useEmployeesQuery, useSettingsQuery } from "@/shared/data/company";
+import { settingsOf, useCompanyQuery, useEmployeesQuery, useSettingsQuery } from "@/shared/data/company";
 import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
 import { useFormSubmit } from "@/shared/hooks/use-form-submit";
@@ -29,6 +29,7 @@ import { FormDialog } from "@/shared/ui/form/form-dialog";
 import { SearchSelectField, SelectField, TextField } from "@/shared/ui/form/form-fields";
 import { ImportDialog, type ImportRow } from "@/shared/ui/form/import-dialog";
 import { maskPhone } from "@/shared/utils/format";
+import { toInviteCode } from "@/shared/utils/invite-code";
 import { buildXlsx, downloadXlsx } from "@/shared/utils/xlsx";
 
 import { useChangeEmployee, useImportEmployees, useInviteEmployee } from "../api/queries";
@@ -72,10 +73,19 @@ export function InviteDialog({
   const tv = useTranslations("validation");
   const tCommon = useTranslations("common");
   const { roles, departments, positions } = useSelectOptions();
+  const employees = useEmployeesQuery();
   const invite = useInviteEmployee();
   const schema = useMemo(() => createInviteSchema(tv), [tv]);
   const form = useForm<InviteInput>({ resolver: zodResolver(schema), defaultValues: INVITE_DEFAULTS });
   const onSubmit = useFormSubmit(form, async (values) => {
+    const staff = employees.data ?? [];
+    const known = staff.find((item) => item.phone === values.phone);
+    // The backend renews the invitation of somebody who has not accepted yet or who left.
+    const isPhoneTaken = known !== undefined && known.status !== "INVITED" && known.status !== "LEFT";
+    const isCodeTaken = staff.some((item) => item.code === values.code && item !== known);
+    if (isPhoneTaken) form.setError("phone", { message: t("importDuplicatePhone") }, { shouldFocus: true });
+    if (isCodeTaken) form.setError("code", { message: t("importDuplicateCode", { code: values.code }) });
+    if (isPhoneTaken || isCodeTaken) return;
     const { token } = await invite.mutate(values);
     onOpenChange(false);
     if (token) onInvited([{ name: values.fullName, token }]);
@@ -147,6 +157,8 @@ export function EmployeeDialog({
       positionId: String(employee.positionId ?? ""),
     },
   });
+  // The backend changes neither somebody who has not accepted yet nor somebody who left.
+  const isFixed = employee.status === "INVITED" || employee.status === "LEFT";
   const status = useWatch({ control: form.control, name: "status" });
   const onSubmit = useFormSubmit(form, async (values) => {
     await change.mutate({ id: employee.id, values });
@@ -162,6 +174,7 @@ export function EmployeeDialog({
       description={employee.fullName}
       submitLabel={tCommon("save")}
       isPending={change.isPending}
+      submitDisabled={isFixed}
       onSubmit={onSubmit}
     >
       <FieldGroup>
@@ -189,11 +202,9 @@ export function EmployeeDialog({
             options={positions}
           />
         </div>
-        {status === "ACTIVE" ? (
-          employee.status === "INVITED" ? (
-            <Callout tone="warning">{t("activateHint")}</Callout>
-          ) : null
-        ) : (
+        {isFixed ? (
+          <Callout tone="warning">{t(employee.status === "LEFT" ? "leftHint" : "notAcceptedHint")}</Callout>
+        ) : status === "ACTIVE" ? null : (
           <Callout tone={status === "ON_LEAVE" ? "info" : "warning"}>{t(`statusHint_${status}`)}</Callout>
         )}
       </FieldGroup>
@@ -270,9 +281,13 @@ export function StaffImportDialog({
 }
 
 /** Shown once after inviting: the codes cannot be read again later. */
-export function InvitationCodesDialog({ people, onClose }: { people: Invited[]; onClose: () => void }) {
+export function InvitationCodesDialog({ people: invited, onClose }: { people: Invited[]; onClose: () => void }) {
   const t = useTranslations("staff");
   const tCommon = useTranslations("common");
+  const { data: company } = useCompanyQuery();
+  const people = company
+    ? invited.map((person) => ({ name: person.name, token: toInviteCode(company.id, person.token) }))
+    : [];
   return (
     <Dialog open={people.length > 0} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>

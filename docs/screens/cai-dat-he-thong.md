@@ -25,10 +25,15 @@ Bốn nhóm: gửi SMS, đăng nhập bằng OTP, hạn mức cá nhân và tổ
 
 Đã kiểm thử ngày 27/12/2026 trên Claude in Chrome tại `localhost:3001` bằng backend thật: mở trang → đọc được cài đặt, báo 13 cài đặt chưa từng được lưu và hiện giá trị gợi ý. Chưa thử lưu, vì sẽ ghi vào cơ sở dữ liệu dùng chung.
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001` bằng backend thật: bấm “Lưu cài đặt” với 13 giá trị gợi ý → 13 lệnh `PUT` trả 200; tải lại trang thấy đủ 13 giá trị như đã gửi, không còn thông báo chưa từng lưu.
+
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật, không lưu: nhập thời hạn mã 99 phút rồi lưu → báo lỗi tại ô và “Còn 1 chỗ cần sửa”, giá trị trên server vẫn là 5.
 
 ## Giới hạn và phần cần chốt
 
+- Backend chưa ghi lần lưu cài đặt vào nhật ký (đã đối chiếu mã nguồn `e56df4f`).
 - Backend lưu các giá trị nhưng phần gửi SMS, OTP và hạn mức chưa đọc chúng. Trang có ghi rõ.
 - Tên các `key` do app đặt, cần backend xác nhận.
 - Giới hạn giá trị (mã OTP tối đa 15 phút, brandname 3–11 ký tự) là giả định, cần backend chốt.

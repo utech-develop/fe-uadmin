@@ -76,6 +76,7 @@ Lỗi 409 khi đăng ký `INDIVIDUAL` (ràng buộc cũ của bảng `sys_signup
 | Xoá danh mục cấu hình, giấy tờ                        | Không có nút tương ứng                                                   |
 | Tải logo, ảnh bìa cẩm nang                            | Dán liên kết `https`                                                     |
 | Gửi vé cho khách                                      | Chỉ ghi nhận đã gửi; người dùng tự gửi mã vé                             |
+| Gửi lời nhắc tới người tham gia                       | Lưu và huỷ được; backend chưa có tiến trình gửi                          |
 | Đơn giá SMS                                           | Giá hiện sau khi tạo đơn                                                 |
 
 ## API đã bổ sung cho quản lý tour

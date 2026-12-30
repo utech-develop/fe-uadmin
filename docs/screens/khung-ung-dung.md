@@ -10,7 +10,7 @@ Chỉ thấy mục menu phù hợp và có thể đăng xuất về màn đăng 
 
 Mọi trang trong `(app)` dùng `AppLayout`. `Sidebar`, `Topbar` và menu tài khoản bao quanh nội dung. `accountType` chọn khu vực. `visibleNav` lọc mục và tab con theo quyền.
 
-`useShellSummary` ghép badge, danh sách “Cần chú ý” và thẻ đang điểm danh từ dữ liệu các màn. Chuông có ở mọi loại tài khoản: phần “Cần chú ý” (lời nhắc đã gửi, đơn từ và hồ sơ chờ duyệt) và phần “Thông báo” gồm thông báo trong app của người dùng, đọc lại mỗi phút. Mở một thông báo thì đánh dấu đã đọc. Thu gọn menu lưu trong cookie `uadmin_sidebar`. Menu tài khoản có đổi ngôn ngữ, hồ sơ, Gói và thanh toán (quyền billing:read), đổi mật khẩu, đăng xuất. Khi dùng thử, Xác minh doanh nghiệp nằm ngay sau Tổng quan.
+`useShellSummary` ghép badge, danh sách “Cần chú ý” và thẻ đang điểm danh từ dữ liệu các màn. Chuông có ở mọi loại tài khoản: phần “Cần chú ý” (lời nhắc đã gửi, đơn từ và hồ sơ chờ duyệt) và phần “Thông báo” gồm thông báo trong app của người dùng, đọc lại mỗi phút. Số trên chuông là tổng số chưa đọc do backend đếm. Mở một thông báo thì đánh dấu đã đọc; “Đánh dấu đã đọc tất cả” chỉ hiện khi còn thông báo chưa đọc. Thu gọn menu lưu trong cookie `uadmin_sidebar`. Menu tài khoản có đổi ngôn ngữ, hồ sơ, Gói và thanh toán (quyền billing:read), đổi mật khẩu, đăng xuất. Khi dùng thử, Xác minh doanh nghiệp nằm ngay sau Tổng quan.
 
 ## Nghiệm thu
 
@@ -23,6 +23,8 @@ Tài khoản `admin` → vào `/` → chuyển `/admin` và thấy nhãn Quản 
 Đã kiểm thử ngày 17/12/2026 với backend giả lập: quản trị viên, chủ doanh nghiệp, hướng dẫn viên và cá nhân nhận đúng menu; hướng dẫn viên mở `/organization/billing` bị chuyển đến trang thiếu quyền; chuông hiện đúng việc của tài khoản.
 
 Đã kiểm thử ngày 27/12/2026 trên Claude in Chrome bằng backend thật, tài khoản quản trị: mở chuông → “Chưa có thông báo nào”.
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome bằng backend thật, tài khoản cá nhân: `unread-count` trả 0, chuông không có số và không có nút đọc tất cả. Chưa kiểm thử nút “Đánh dấu đã đọc tất cả” trên giao diện vì tài khoản chưa có thông báo.
 
 Kịch bản theo yêu cầu sản phẩm:
 

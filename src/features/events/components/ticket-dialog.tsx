@@ -18,6 +18,7 @@ import {
 import { QrCode } from "@/shared/ui/qr-code";
 
 import { eventPeriod } from "./event-format";
+import { hasTicket } from "../types/events";
 
 /** One person's ticket, to show on screen or photograph. */
 export function TicketDialog({
@@ -62,7 +63,7 @@ export function TicketDialog({
             <CopyIcon aria-hidden="true" />
             {t("copyCode")}
           </Button>
-          {participant && onSent && participant.ticketStatus !== "SENT" ? (
+          {participant && onSent && !hasTicket(participant) ? (
             <Button disabled={isPending} onClick={() => onSent(participant)}>
               {t("markTicketSent")}
             </Button>

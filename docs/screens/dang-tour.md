@@ -18,9 +18,15 @@ Chọn ghép đoàn, tour riêng hoặc cả hai. Nhập mã tour, điểm đón
 
 Đã kiểm thử ngày 21/12/2026 trên Edge với backend giả lập. Mở tour Hà Nội, thêm ngày, nhập điểm đón, mô tả ngắn và chọn mẫu huỷ. Lưu rồi mở lại trang sửa thấy đúng điểm đón và mô tả.
 
-Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập, chưa thử trên giao diện: tạo tour, tải 3 ảnh, lưu nội dung → thành công; nội dung không có ảnh hoặc tour riêng thiếu số khách tối thiểu bị từ chối.
+Đã chạy thử ngày 27/12/2026 bằng lệnh gọi thẳng backend giả lập: tạo tour, tải 3 ảnh, lưu nội dung → thành công; nội dung không có ảnh hoặc tour riêng thiếu số khách tối thiểu bị từ chối.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Lưu trống → báo lỗi từng ô. Tải 3 ảnh PNG, thêm ngày và hoạt động, chọn mẫu chính sách huỷ → lưu nháp, mở trang chi tiết đủ nội dung.
+- Chọn mẫu chính sách huỷ hoặc để đường dẫn tự tạo từ tên → lỗi ở ô đó hết ngay.
+- Mở lại trang sửa của tour vừa tạo → còn đủ mã, mô tả, chính sách; thêm điểm đón → lưu được.
 
 ## Giới hạn và phần cần chốt
 

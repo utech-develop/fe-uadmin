@@ -90,8 +90,11 @@ export const eventsApi = {
   markTicketSent: (eventId: number, participantId: number) =>
     api.post<Participant>(`events/${eventId}/participants/${participantId}/ticket-sent`),
 
-  attendance: (eventId: number, stopId: number) =>
-    api.get<Attendance[]>(`events/${eventId}/stops/${stopId}/attendance`),
+  /** Only the people already checked. The backend also lists everybody else, as `NOT_CHECKED` rows without an id. */
+  attendance: async (eventId: number, stopId: number) =>
+    (await api.get<Attendance[]>(`events/${eventId}/stops/${stopId}/attendance`)).filter(
+      (row) => row.status !== "NOT_CHECKED",
+    ),
   mark: (eventId: number, stopId: number, participantId: number, status: AttendanceStatus) =>
     api.post<Attendance>(`events/${eventId}/stops/${stopId}/attendance`, { participantId, status, method: "MANUAL" }),
   scanTicket: (eventId: number, stopId: number, ticketCode: string) =>

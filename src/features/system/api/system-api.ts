@@ -10,12 +10,21 @@ import type {
   SystemRole,
   SystemOverview,
   SystemSetting,
+  TravelEvent,
 } from "@/shared/api/contract";
 
-import type { AccountInput } from "../types/system";
+import type { AccountInput, NoticeInput } from "../types/system";
 
 export type SettingChange = Omit<SystemSetting, "id">;
 export type AccountStatusInput = { status: "ACTIVE" | "LOCKED"; reason?: string };
+/** Account and category selected by the administrator before composing the message. */
+export type NotificationTarget = Pick<AppNotification, "category"> & {
+  userId: number;
+  companyId?: number | null;
+  linkUrl?: string;
+  refType?: string;
+  refId?: number;
+};
 
 /** All but the settings are proposed endpoints; backend support is tracked in docs/api/backend-contract.md. */
 export const systemApi = {
@@ -40,6 +49,8 @@ export const systemApi = {
   permissions: () => api.get<SystemPermissionInfo[]>("system/admin/permissions"),
   sendNotification: (input: SendSystemNotificationInput) =>
     api.post<AppNotification>("system/admin/notifications", input),
+  notify: (body: NotificationTarget & NoticeInput) => api.post<AppNotification>("system/admin/notifications", body),
+  eventByCode: (code: string) => api.get<TravelEvent>(`events/${encodeURIComponent(code)}`),
 
   settings: () => api.get<SystemSetting[]>("system/admin/settings"),
   /** One request per setting. Saving again after a failure half way is safe: each request replaces its setting. */

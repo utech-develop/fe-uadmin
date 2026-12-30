@@ -131,7 +131,8 @@
     "unread": "Chưa đọc",
     "noNotifications": "Chưa có thông báo nào.",
     "loadingNotifications": "Đang tải thông báo…",
-    "notificationsError": "Chưa tải được thông báo."
+    "notificationsError": "Chưa tải được thông báo.",
+    "markAllRead": "Đánh dấu đã đọc tất cả"
   },
   "pages": {
     "overview": {
@@ -208,7 +209,7 @@
     },
     "adminSettings": {
       "title": "Cài đặt hệ thống",
-      "description": "Áp dụng cho mọi tài khoản. Mỗi lần lưu được ghi vào nhật ký."
+      "description": "Áp dụng cho mọi tài khoản."
     },
     "tours": {
       "title": "Quản lý Tour",
@@ -297,19 +298,19 @@
       "tabRegister": "Đăng ký",
       "metaTitle": "Đăng ký",
       "title": "Tạo tài khoản",
-      "subtitle": "Chọn loại tài khoản và xác nhận số điện thoại bằng OTP.",
+      "subtitle": "Chọn loại tài khoản và xác nhận bằng mã OTP.",
       "stepInfo": "Bước 1/2 · Thông tin cơ bản",
-      "stepCode": "Bước 2/2 · Xác nhận số điện thoại",
+      "stepCode": "Bước 2/2 · Nhập mã xác nhận",
       "fullName": "Họ và tên",
       "phone": "Số điện thoại",
-      "phoneHint": "Nhận mã OTP và dùng để đăng nhập.",
+      "phoneHint": "Dùng để đăng nhập.",
       "email": "Email",
       "companyName": "Tên doanh nghiệp",
       "companyNamePlaceholder": "VD: Công ty Du lịch Biển Xanh",
       "laterHint": "Mã số thuế, địa chỉ và giấy tờ điền sau, ở bước xác minh trong trang quản trị.",
       "continue": "Tiếp tục",
       "sending": "Đang gửi mã…",
-      "sentTo": "Nhập mã SMS đã gửi tới {phone}.",
+      "sentTo": "Nhập mã đã gửi tới {channel, select, EMAIL {email {email}} BOTH {{phone} và email {email}} other {số {phone}}}.",
       "code": "Mã OTP",
       "sixDigits": "Nhập đủ 6 chữ số của mã OTP.",
       "validFor": "Mã còn hiệu lực {seconds} giây.",
@@ -345,6 +346,12 @@
       "phone": "Số điện thoại",
       "changePhone": "Đổi số",
       "noPhone": "Chưa có số điện thoại",
+      "join": "Nhận lời mời của doanh nghiệp",
+      "joinHint": "Nhập mã doanh nghiệp gửi cho bạn. Số điện thoại của tài khoản phải trùng số được mời.",
+      "joinCode": "Mã mời",
+      "joinCodeInvalid": "Mã mời chưa đúng. Hãy dán nguyên mã doanh nghiệp đã gửi.",
+      "joinSubmit": "Nhận lời mời",
+      "joined": "Đã nhận lời mời. Doanh nghiệp có thể xếp lịch và chấm công cho bạn.",
       "newPhone": "Số điện thoại mới",
       "newPhoneHint": "Chúng tôi gửi mã OTP tới số mới để xác nhận.",
       "sendCode": "Gửi mã xác nhận",
@@ -565,7 +572,7 @@
       "CANCELLED": "Đã huỷ"
     },
     "bookingStatus": {
-      "PENDING": "Chờ xác nhận",
+      "REQUESTED": "Chờ xác nhận",
       "HELD": "Đang giữ chỗ",
       "HOLD": "Đang giữ chỗ",
       "CONFIRMED": "Chờ chuyển khoản",
@@ -585,10 +592,11 @@
     },
     "paymentStatus": {
       "PENDING": "Chờ thanh toán",
-      "PAID": "Đã thanh toán",
+      "SUCCESS": "Đã thanh toán",
       "CANCELLED": "Đã huỷ",
       "EXPIRED": "Hết hạn",
-      "FAILED": "Không thành công"
+      "FAILED": "Không thành công",
+      "REFUNDED": "Đã hoàn tiền"
     },
     "paymentKind": {
       "PLAN": "Gói dịch vụ",
@@ -596,14 +604,14 @@
       "PLAN_SMS": "Gói dịch vụ và SMS"
     },
     "invoiceStatus": {
-      "PENDING": "Chờ xuất",
+      "DRAFT": "Chờ xuất",
       "ISSUED": "Đã xuất",
       "CANCELLED": "Đã huỷ"
     },
     "ticketStatus": {
-      "ISSUED": "Chưa gửi vé",
-      "PENDING": "Chưa gửi vé",
-      "SENT": "Đã gửi vé"
+      "NOT_SENT": "Chưa gửi vé",
+      "SENT": "Đã gửi vé",
+      "RECEIVED": "Đã nhận vé"
     },
     "attendanceSource": {
       "APP": "Chấm trên ứng dụng",
@@ -911,7 +919,7 @@
     "statsEmptyHint": "Chọn khoảng thời gian dài hơn.",
     "statEvents": "Sự kiện đã chạy",
     "overStops": "{count, plural, other {Qua # điểm dừng}}",
-    "lateShare": "{rate}% số lượt có mặt",
+    "lateShare": "{rate} số lượt có mặt",
     "workload": "Khối lượng việc",
     "workloadHint": "Việc được giao theo từng người.",
     "taskCount": "{count, plural, other {# việc}}",
@@ -1201,7 +1209,8 @@
     "codeHint": "Mã nội bộ của doanh nghiệp, không bắt buộc. Ví dụ: XT-HL3N.",
     "hiddenEdit": "Tour đang tạm ẩn nên chưa sửa được",
     "hiddenEditHint": "Hiện lại tour trên cổng rồi sửa.",
-    "backToTour": "Về trang tour"
+    "backToTour": "Về trang tour",
+    "groupStopsMissing": "Đã tạo đoàn {code} nhưng thiếu {count} điểm dừng. Mở đoàn để thêm lại."
   },
   "bookings": {
     "code": "Mã đặt chỗ",
@@ -1244,6 +1253,7 @@
     "expireHint": "Chỗ được trả lại vì khách không hoàn tất trong hạn.",
     "changed_CONFIRMED": "Đã xác nhận đặt chỗ {code}.",
     "changed_PAID": "Đã ghi nhận thanh toán cho {code}.",
+    "changed_TICKETED": "Đã xếp {code} vào đoàn.",
     "changed_CANCELLED": "Đã huỷ đặt chỗ {code}.",
     "changed_EXPIRED": "Đã kết thúc giữ chỗ {code}."
   },
@@ -1255,6 +1265,7 @@
     "searchLabel": "Tìm tour đang đăng"
   },
   "guides": {
+    "noCategories": "Hệ thống chưa có chủ đề cẩm nang nào nên chưa lưu được bài. Cần thêm chủ đề ở phía máy chủ trước.",
     "create": "Viết bài",
     "edit": "Sửa bài",
     "published": "Bài đang đăng",
@@ -1334,7 +1345,8 @@
     "inviteSubmit": "Tạo lời mời",
     "invited": "Đã mời {name}.",
     "change": "Đổi quyền, trạng thái",
-    "activateHint": "Nhân viên này chưa kích hoạt tài khoản. Lưu lại sẽ chuyển sang trạng thái Đang làm.",
+    "notAcceptedHint": "Người này chưa nhận lời mời nên chưa đổi được. Khi mã đã hết hạn, mời lại bằng cùng số điện thoại để có mã mới.",
+    "leftHint": "Người này đã nghỉ việc nên không đổi được. Để nhận lại, mời bằng cùng số điện thoại.",
     "statusHint_ON_LEAVE": "Tạm nghỉ: không được phân công mới, tài khoản vẫn giữ.",
     "statusHint_LOCKED": "Khoá: không đăng nhập được cho tới khi mở lại.",
     "statusHint_LEFT": "Đã nghỉ việc: không đăng nhập được, dữ liệu công vẫn giữ.",
@@ -1349,7 +1361,7 @@
     "importDuplicateCode": "Mã {code} đã có",
     "importDuplicatePhone": "Trùng số điện thoại",
     "codesTitle": "{count, plural, other {Đã tạo # lời mời}}",
-    "codesHint": "Gửi mã cho từng người để họ kích hoạt tài khoản. Mã chỉ hiện một lần.",
+    "codesHint": "Gửi mã cho từng người. Họ đăng nhập bằng tài khoản cá nhân có đúng số điện thoại được mời, mở Hồ sơ cá nhân rồi nhập mã. Mã chỉ hiện một lần và có hạn 7 ngày.",
     "copyCode": "Chép mã mời của {name}",
     "inviteCode": "Mã mời",
     "codesDownload": "Tải danh sách",
@@ -1418,7 +1430,21 @@
     "rejected": "Đã từ chối đơn của {name}.",
     "noPending": "Không có đơn nào chờ duyệt",
     "noRequests": "Chưa có đơn nào",
-    "noRequestsHint": "Nhân viên gửi đơn nghỉ, đi muộn, làm thêm giờ từ ứng dụng di động.",
+    "noRequestsHint": "Tạo đơn thay cho nhân viên khi họ xin nghỉ, đi muộn hoặc làm thêm giờ.",
+    "createRequest": "Tạo đơn",
+    "createRequestHint": "Đơn tạo thay nhân viên vẫn vào mục chờ duyệt.",
+    "requestCreated": "Đã tạo đơn cho {name}.",
+    "requestKind": "Loại đơn",
+    "chooseEmployee": "Chọn nhân viên",
+    "fromAt": "Từ lúc",
+    "toAt": "Đến lúc",
+    "working": "Đang làm",
+    "clockIn": "Chấm vào",
+    "clockOut": "Chấm ra",
+    "clockInFor": "Chấm vào cho {name}",
+    "clockOutFor": "Chấm ra cho {name}",
+    "clockedIn": "Đã chấm vào cho {name}.",
+    "clockedOut": "Đã chấm ra cho {name}.",
     "policyTitle": "Quy định chấm công",
     "policyHint": "Áp dụng cho mọi nhân viên, dùng để tính công và đi muộn.",
     "policyLeave": "Quy định chưa được lưu. Rời trang sẽ mất thay đổi.",
@@ -1579,7 +1605,7 @@
     "buySmsHint": "Cộng vào số tin còn lại sau khi thanh toán.",
     "smsPacks": "Số lượng gợi ý",
     "smsQuantity": "Số tin",
-    "smsInvalid": "Nhập số tin từ 1 đến {max}.",
+    "smsInvalid": "Nhập số tin từ 1 đến {max, number}.",
     "buy": "Mua",
     "confirmOrder": "Xác nhận đơn hàng",
     "method": "Cách thanh toán",
@@ -1706,7 +1732,12 @@
     "files": "Giấy tờ đã nộp",
     "noFiles": "Hồ sơ không có giấy tờ nào.",
     "docNumber": "Số {number}",
-    "openFile": "Mở {name}"
+    "openFile": "Mở {name}",
+    "tours": "Tour đang đăng trên cổng",
+    "noTours": "Chưa có tour nào đang đăng",
+    "tourFrom": "Khởi hành từ {place}",
+    "tourNext": "Chuyến gần nhất {date}",
+    "tourNoDeparture": "Chưa có ngày khởi hành"
   },
   "sales": {
     "title": "Danh sách giữ chỗ",
@@ -1729,7 +1760,7 @@
     "searchLabel": "Tìm giữ chỗ",
     "searchPlaceholder": "Mã, tên hoặc số điện thoại",
     "view": {
-      "PENDING": "Chờ xác nhận",
+      "REQUESTED": "Chờ xác nhận",
       "CONFIRMED": "Chờ chuyển khoản",
       "PAID": "Đã thanh toán",
       "TICKETED": "Đã xếp đoàn",
@@ -1745,7 +1776,8 @@
     "markPaid": "Đã nhận tiền",
     "paid": "Đã ghi nhận {amount} từ {name}.",
     "assign": "Xếp vào đoàn",
-    "ticketed": "Đã xếp {guests} khách vào đoàn {group} và gửi vé QR.",
+    "ticketed": "Đã xếp {guests} khách vào đoàn {group}.",
+    "ticketedPartly": "Đã xếp vào đoàn {group} nhưng còn thiếu {guests} khách, {stops} điểm dừng. Mở đoàn để thêm lại.",
     "cancel": "Huỷ giữ chỗ",
     "cancelTitle": "Huỷ giữ chỗ {code}?",
     "cancelHint": "{guests} chỗ sẽ được trả lại cho ngày đi này.",
@@ -1761,10 +1793,10 @@
     "bookingTitle": "Giữ chỗ {code}",
     "progress": "Tiến trình",
     "step": {
-      "PENDING": "Khách gửi yêu cầu",
+      "REQUESTED": "Khách gửi yêu cầu",
       "CONFIRMED": "Doanh nghiệp xác nhận, giữ chỗ 24 giờ",
       "PAID": "Khách chuyển khoản",
-      "TICKETED": "Xếp vào đoàn, gửi vé QR"
+      "TICKETED": "Xếp vào đoàn"
     },
     "stepDone": "đã xong",
     "close": "Đóng",
@@ -1801,7 +1833,7 @@
     "emptyFiltered": "Không có yêu cầu nào khớp",
     "compose": "Gửi báo giá",
     "composeAgain": "Báo giá lần {no}",
-    "composeHint": "Khách nhận báo giá qua tin nhắn và email, kèm thông tin chuyển khoản tiền cọc.",
+    "composeHint": "Hệ thống lưu báo giá nhưng chưa tự gửi tin cho khách. Gửi xong, hãy gọi hoặc nhắn cho khách kèm thông tin chuyển khoản tiền cọc.",
     "pricing": "Cách tính giá",
     "pricingPerPerson": "Theo từng khách",
     "pricingPerPersonHint": "Giá người lớn và trẻ em nhân số khách.",
@@ -2068,7 +2100,7 @@
     "unlockPortal": "Đăng tour lên cổng du lịch Unou để nhận khách giữ chỗ",
     "unlockProfile": "Hồ sơ doanh nghiệp hiện trên vé và tin nhắn",
     "pendingTitle": "Ovenote đang kiểm tra hồ sơ của {name}",
-    "pendingHint": "Thường xong trong 1 ngày làm việc. Bạn nhận SMS và email {email} khi có kết quả.",
+    "pendingHint": "Thường xong trong 1 ngày làm việc. Kết quả hiện ngay trên trang này.",
     "pendingSteps": "Tiến độ duyệt hồ sơ",
     "sentTitle": "Đã gửi hồ sơ",
     "reviewTitle": "Ovenote kiểm tra",
@@ -2224,6 +2256,12 @@
     "failed": "Không thể sao chép link",
     "seats": "{count} chỗ trống",
     "pendingCount": "{count} đang chờ duyệt"
+  },
+  "sampleData": {
+    "title": "Dữ liệu mẫu",
+    "page": "Máy chủ chưa cung cấp dữ liệu cho màn này. Nội dung và số liệu trên trang chỉ để xem thử, không phải dữ liệu thật.",
+    "organizations": "Máy chủ chưa có danh sách tổ chức nên phần lớn danh sách là tổ chức mẫu để xem thử. Doanh nghiệp thật đang chờ duyệt, nếu có, cũng nằm trong danh sách. Trang chi tiết của tổ chức mẫu cũng có dòng báo này.",
+    "events": "Máy chủ chưa có danh sách sự kiện nên danh sách này chỉ để xem thử. Riêng “Tra theo mã” đọc sự kiện thật."
   },
   "system": {
     "notConnected": "Màn này chưa dùng được",
@@ -2389,6 +2427,28 @@
       "submit": "Lưu cài đặt",
       "saved": "Đã lưu cài đặt hệ thống.",
       "missing": "{count} cài đặt chưa từng được lưu, đang hiện giá trị gợi ý. Bấm Lưu cài đặt để ghi lại."
+    },
+    "notify": {
+      "open": "Gửi thông báo",
+      "title": "Gửi thông báo tới {name}",
+      "hint": "Thông báo hiện ở chuông trong ứng dụng của người nhận. Không gửi SMS hay email.",
+      "subject": "Tiêu đề",
+      "body": "Nội dung",
+      "submit": "Gửi",
+      "sent": "Đã gửi thông báo tới {name}."
+    },
+    "eventLookup": {
+      "open": "Tra theo mã",
+      "hint": "Nhập đúng mã để xem một sự kiện bất kỳ, kể cả khi danh sách chưa có.",
+      "code": "Mã sự kiện",
+      "submit": "Tra cứu",
+      "notFound": "Không có sự kiện nào mang mã này.",
+      "kind": "Loại",
+      "owner": "Thuộc về",
+      "companyNumber": "Doanh nghiệp số {id}",
+      "accountNumber": "Tài khoản số {id}",
+      "phone": "Số điện thoại",
+      "ownerOf": "chủ sự kiện {code}"
     }
   }
 }

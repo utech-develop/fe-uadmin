@@ -8,7 +8,9 @@ Duyệt giấy tờ, khoá hoặc mở, đổi hạn mức SMS, xem gói, nhân 
 
 ## Luồng sử dụng
 
-Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. “Giấy tờ đã nộp” liệt kê tệp của lần gửi mới nhất, mở ở tab mới; “Hồ sơ doanh nghiệp đã gửi” hiện thông tin doanh nghiệp đã điền. Doanh nghiệp chưa gửi hồ sơ theo mẫu mới thì trang chỉ có khung “Giấy tờ” với các liên kết. Từ chối và khoá phải nêu lý do. Tổ chức đang khoá có khung cảnh báo kèm lý do. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
+Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. “Giấy tờ đã nộp” liệt kê tệp của lần gửi mới nhất, mở ở tab mới; “Hồ sơ doanh nghiệp đã gửi” hiện thông tin doanh nghiệp đã điền. Doanh nghiệp chưa gửi hồ sơ theo mẫu mới thì trang chỉ có khung “Giấy tờ” với các liên kết. Từ chối và khoá phải nêu lý do. Tổ chức đang khoá có khung cảnh báo kèm lý do. Doanh nghiệp đã xác minh có khung “Tour đang đăng trên cổng” với giá từ và chuyến gần nhất, đọc từ trang công khai của doanh nghiệp; không có trang thì khung ẩn đi. Ghi nhận thanh toán và xuất hoá đơn cần `system.billing:manage` và khoá đối soát ở server.
+
+Tổ chức mẫu có dòng báo “Dữ liệu mẫu” dưới tiêu đề; doanh nghiệp thật không có.
 
 ## Nghiệm thu
 
@@ -42,6 +44,15 @@ Thanh duyệt nằm trên cùng khi hồ sơ đang chờ. “Giấy tờ đã n�
 Chưa kiểm thử duyệt một hồ sơ thật: backend chưa có hồ sơ nào được gửi và chưa cấu hình kho tệp.
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật, trên tổ chức mẫu: mở giấy tờ, xác minh, khoá (thiếu lý do thì báo lỗi), mở khoá, đổi hạn mức SMS từ 2.000 lên 3.000 → trạng thái và số liệu đổi ngay, nhật ký có đủ 4 dòng.
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome tại `localhost:3001`, đăng nhập quản trị viên bằng backend thật: mở tổ chức mẫu → có dòng báo “Dữ liệu mẫu”. Chưa đối chiếu trên doanh nghiệp thật vì backend chưa có.
+
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Hồ sơ của `newcompany`: từ chối thiếu lý do → báo lỗi; có lý do → “Bị từ chối”; lần gửi thứ 2 → xác minh.
+- Xác nhận nhận tiền thiếu mã giao dịch → báo lỗi; có mã → đơn “Đã thanh toán”. Nhập hoá đơn: liên kết `http` → báo lỗi; điền đủ → “Đã xuất”.
 
 ## Giới hạn và phần cần chốt
 

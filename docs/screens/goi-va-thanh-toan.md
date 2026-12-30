@@ -24,6 +24,12 @@ Tạo đơn xong thì thanh toán bằng VietQR hoặc thẻ. Trang tự kiểm 
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Số tin bằng 0 → báo lỗi, nút Mua bị khoá.
+- Mua 1.000 SMS, đơn được ghi nhận thanh toán trong lúc hộp thoại đang mở → báo đã nhận tiền; đóng lại thấy SMS còn 4.180 và hoá đơn mới, không cần tải lại trang.
+- Đặt gói Doanh nghiệp Plus, quản trị viên xác nhận nhận tiền → tổ chức chuyển sang gói mới.
+
 ## Giới hạn và phần cần chốt
 
 - **Chưa thanh toán thật.**

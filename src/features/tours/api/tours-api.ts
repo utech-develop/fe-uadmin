@@ -1,7 +1,7 @@
 import { api } from "@/shared/api/client";
+import { ApiError } from "@/shared/api/api-error";
 import type {
   Booking,
-  CompanyBooking,
   CompanyTourDetail,
   Destination,
   GuideArticle,
@@ -16,6 +16,8 @@ import type {
 } from "@/shared/api/contract";
 import type { DepartureStatus } from "@/shared/api/enums";
 import { toCompanyTour, tourImageSrc } from "@/shared/data/tours";
+import { addDays, formatDate, toOffsetDateTime } from "@/shared/utils/format";
+import { runBatch } from "@/shared/utils/run-batch";
 
 import {
   isContentReady,
@@ -135,9 +137,35 @@ export const toursApi = {
     const { id } = await api.upload<StoredFile>("companies/me/tour-images", file);
     return { fileId: id, url: api.fileUrl(`companies/me/tour-images/${id}`), alt: "" };
   },
-  /** Makes the group (event) of a departure, with the tour's programme as its stops. */
-  departureGroup: (tourId: number, departureId: number) =>
-    api.post<TourDeparture>(`tours/${tourId}/companies/me/departures/${departureId}/event`),
+  /**
+   * Makes the group (event) of a departure, then its stops from the tour's
+   * programme, one call each. A stop that fails does not undo the group.
+   */
+  async departureGroup({ tour, itinerary }: Pick<CompanyTourDetail, "tour" | "itinerary">, departure: TourDeparture) {
+    const date = departure.departDate ?? "";
+    const stops = itinerary.flatMap((day, index) =>
+      day.stops.map((stop) => ({
+        name: stop.title,
+        at: toOffsetDateTime(`${addDays(date, index)}T${(stop.atTime || "07:00").slice(0, 5)}`),
+      })),
+    );
+    const group = await api.post<TravelEvent>("events", {
+      name: `${tour.title} – ${formatDate(date).slice(0, 5)}`,
+      kind: "TOUR",
+      departureId: departure.id,
+      startAt: stops[0]?.at ?? toOffsetDateTime(`${date}T07:00`),
+      endAt: toOffsetDateTime(`${addDays(date, Math.max((tour.durationDays ?? 1) - 1, 0))}T23:59`),
+      meetingPoint: tour.pickup ?? null,
+    });
+    const failed = await runBatch(
+      stops.map((stop, index) => ({ ...stop, sortOrder: index + 1 })),
+      ({ name, at, sortOrder }) =>
+        api.post(`events/${group.id}/stops`, { name, sortOrder, gatherAt: at, startAt: at, requiresCheckin: true }),
+      undefined,
+      1,
+    );
+    return { group, failedStops: failed.length };
+  },
 
   /**
    * Creates or updates, then sends the content, then the new departures one by
@@ -178,11 +206,40 @@ export const toursApi = {
       { phone: booking.contactPhone ?? "" },
     ),
 
-  /** Paid booking → its guests join the departure's group and get their QR tickets. */
-  ticketBooking: (booking: Booking) =>
-    api.post<CompanyBooking>(
-      `bookings/${encodeURIComponent(booking.code)}/ticket?phone=${encodeURIComponent(booking.contactPhone ?? "")}`,
-    ),
+  /**
+   * Paid booking → its guests join the departure's group, made now if there is
+   * none. The status changes before the guests are added: the backend refuses
+   * a second change, so trying again cannot add the same guests twice.
+   */
+  async ticketBooking({ booking, slug }: { booking: Booking; slug?: string | null }) {
+    const events = await api.get<TravelEvent[]>("events");
+    let group = events.find((event) => event.departureId === booking.departureId && event.status !== "CANCELLED");
+    let failedStops = 0;
+    if (!group) {
+      const departures = await api.get<TourDeparture[]>(`tours/${booking.tourId}/departures`);
+      const departure = departures.find((item) => item.id === booking.departureId);
+      if (!slug || !departure) throw new ApiError({ status: 404, code: "NOT_FOUND", message: "Tour not found" });
+      const made = await toursApi.departureGroup(await toursApi.companyDetail(slug), departure);
+      ({ group, failedStops } = made);
+    }
+    const eventId = group.id;
+    const updated = await toursApi.setBookingStatus(booking, "TICKETED", "");
+    const guests = Array.from({ length: (booking.adults ?? 0) + (booking.children ?? 0) }, (_, index) => index);
+    const name = booking.contactName ?? booking.code;
+    const failed = await runBatch(
+      guests,
+      (index) =>
+        api.post(`events/${eventId}/participants`, {
+          // Only the person who booked is known; the others are named on the group's guest list.
+          fullName: index ? `${name.slice(0, 100)} (khách ${index + 1})` : name,
+          phone: index ? null : booking.contactPhone,
+          email: index ? null : booking.contactEmail,
+        }),
+      undefined,
+      1,
+    );
+    return { booking: updated, group, guests: guests.length, failedGuests: failed.length, failedStops };
+  },
 
   /** Every version sent for one request, oldest first. */
   quotations: (quoteId: number) => api.get<Quotation[]>(`quote-requests/${quoteId}/quotations`),

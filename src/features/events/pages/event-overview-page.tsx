@@ -33,6 +33,7 @@ import { useEvent } from "../components/event-layout";
 import { MissingPanel } from "../components/missing-panel";
 import { StopProgress } from "../components/stop-progress";
 import { isTaskLate } from "../components/task-row";
+import { hasTicket } from "../types/events";
 
 type Todo = { id: string; tone: IconTone; icon: ReactNode; title: string; href: string };
 
@@ -62,7 +63,7 @@ export function EventOverviewPage() {
 
   const noId = people.filter((person) => !person.idNumber).length;
   const noPhone = people.filter((person) => !person.phone).length;
-  const unsent = people.filter((person) => person.ticketStatus !== "SENT").length;
+  const unsent = people.filter((person) => !hasTicket(person)).length;
   const isOpen = timing !== "done" && timing !== "cancelled";
   const isLoaded = Boolean(stopsQuery.data && participants.data && tasks.data);
   const todo: Todo[] = [

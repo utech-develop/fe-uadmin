@@ -23,6 +23,10 @@ Khi lưu, app tạo sự kiện trước rồi thêm điểm dừng và từng n
 
 Phiên thiếu quyền nhập URL trực tiếp → chuyển đến [trang thiếu quyền](thieu-quyen.md).
 
+Đã kiểm thử ngày 29/12/2026 trên Claude in Chrome, bản build chạy với backend giả lập:
+
+- Để trống bước 1 → báo lỗi. Chọn tour và ngày đi → điền sẵn tên, giờ; thêm điểm dừng, thêm một người, chọn người phụ trách → tạo được sự kiện.
+
 ## Giới hạn và phần cần chốt
 
 - “Lưu nháp” ở các bước giữa tạo luôn sự kiện với phần đã nhập để bổ sung sau. Backend chưa cho sửa thông tin chung, nên hãy kiểm tra tên và thời gian trước khi lưu.

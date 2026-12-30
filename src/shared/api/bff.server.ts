@@ -8,11 +8,12 @@ import { getServerEnv } from "@/shared/config/env.server";
 import { ApiError, isApiError } from "./api-error";
 import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
-import type { Booking, QuoteRequest, TravelEvent } from "./contract";
+import type { Booking, Employee, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
 
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const NO_STORE = { "Cache-Control": "no-store" };
 /** Text ids are slugs and codes; everything else is a number. */
 const TEXT_PARAMS = new Set(["slug", "code", "kind", "key"]);
 
@@ -98,6 +99,25 @@ async function findOwnBooking(
   return booking;
 }
 
+/** `approverId` is an employee id; the owner account's employee row is created at signup. */
+async function ownerEmployeeId(identity: BackendIdentity, headers: Record<string, string>): Promise<number> {
+  if (!identity.companyId) throw refuse(422, "NO_OWNER", "The company has no owner in its staff list");
+  const size = 100;
+  for (let page = 0; page < 50; page += 1) {
+    const query = new URLSearchParams({ page: String(page), size: String(size) });
+    const staff = await backendRequest<Employee[]>({
+      method: "GET",
+      path: `companies/${identity.companyId}/employees`,
+      query,
+      headers,
+    });
+    const owner = staff.find((item) => item.accessRole === "OWNER");
+    if (owner) return owner.id;
+    if (staff.length < size) break;
+  }
+  throw refuse(422, "NO_OWNER", "The company has no owner in its staff list");
+}
+
 function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentUser, identity: BackendIdentity) {
   return rule.path
     .split("/")
@@ -105,7 +125,7 @@ function buildPath(rule: BffRule, params: Record<string, string>, user: CurrentU
       if (!part.startsWith(":")) return part;
       const name = part.slice(1);
       const value = params[name];
-      if (name === "company" && user.accountType !== "admin") {
+      if (name === "company" && user.accountType !== "admin" && !rule.anyCompany) {
         if (value !== "me" || !identity.companyId) throw notFound();
         return String(identity.companyId);
       }
@@ -171,7 +191,10 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   if (rule.multipart) form = await readUpload(request);
   else if (request.method !== "GET" && request.method !== "DELETE" && !rule.actorQuery) {
     body = await readJsonBody(request);
-    if (rule.actorBody) body[rule.actorBody] = identity.userId;
+    if (rule.actorBody) {
+      body[rule.actorBody] =
+        rule.actorBody === "approverId" ? await ownerEmployeeId(identity, headers) : identity.userId;
+    }
     if (rule.scope === "events") {
       body.ownerUserId = identity.userId;
       body.companyId = identity.companyId;
@@ -196,16 +219,15 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
  * and who acts for which company comes from the session cookie, never from the request.
  */
 export async function handleBffRequest(request: Request, segments: string[]): Promise<Response> {
-  const headers = { "Cache-Control": "no-store" };
   try {
     const result = await forward(request, segments);
-    return result instanceof Response ? result : Response.json(result ?? null, { headers });
+    return result instanceof Response ? result : Response.json(result ?? null, { headers: NO_STORE });
   } catch (error) {
     if (isApiError(error)) {
       const { status, code, message, fieldErrors, hasServerMessage } = error;
-      return Response.json({ code, message, fieldErrors, hasServerMessage }, { status, headers });
+      return Response.json({ code, message, fieldErrors, hasServerMessage }, { status, headers: NO_STORE });
     }
     console.error("BFF request failed", request.method, segments[0], error instanceof Error ? error.name : "unknown");
-    return Response.json({ code: "INTERNAL", message: "Internal error" }, { status: 500, headers });
+    return Response.json({ code: "INTERNAL", message: "Internal error" }, { status: 500, headers: NO_STORE });
   }
 }
