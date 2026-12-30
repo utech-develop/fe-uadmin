@@ -55,7 +55,6 @@ const actorQuery = "actorUserId";
 export const BFF_RULES: readonly BffRule[] = [
   { method: "GET", path: "sales/me", user: "sale:read", actorQuery },
   { method: "POST", path: "sales/me/join", user: "sale:read", actorBody },
-  { method: "POST", path: "sales/me/demo-approval", user: "sale:read", actorBody },
   // Catalogue reads shared by several screens.
   { method: "GET", path: "tours", user: "tour:read", admin: "system.tour:review" },
   { method: "GET", path: "tours/categories", user: "tour:read", admin: "system.tour:review" },
@@ -93,7 +92,7 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "quote-requests/:quote/status", user: "booking:manage", actorQuery },
   { method: "POST", path: "quote-requests/:quote/event", user: "booking:manage", actorQuery },
 
-  // Proposed: only the mock backend answers these yet (docs/api/backend-contract.md).
+  // Proposed endpoints; backend support is tracked in docs/api/backend-contract.md.
   { method: "GET", path: "tours/companies/:company", user: "tour:read" },
   { method: "GET", path: "tours/companies/:company/:slug", user: "tour:read" },
   { method: "GET", path: "bookings/companies/:company", user: "booking:manage" },
@@ -155,7 +154,7 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "GET", path: "travel-companies/:slug", admin: "system.organization:read" },
 
   // System. Every account type may read its overview, so that permission stands for "signed in".
-  // The real backend takes the reader from the token; the actor is for the mock one, which has no token.
+  // Keep actor identity server-owned while the backend contract is completed.
   {
     method: "GET",
     path: "system/notifications",
@@ -187,8 +186,11 @@ export const BFF_RULES: readonly BffRule[] = [
   { method: "POST", path: "system/admin/notifications", admin: "system.account:manage" },
   { method: "GET", path: "system/admin/settings", admin: "system.setting:manage" },
   { method: "PUT", path: "system/admin/settings/:key", admin: "system.setting:manage" },
+  { method: "GET", path: "system/admin/roles", admin: "system.setting:manage" },
+  { method: "GET", path: "system/admin/permissions", admin: "system.setting:manage" },
+  { method: "POST", path: "system/admin/notifications", admin: "system.notification:send" },
 
-  // Proposed: system administration; only the mock backend answers these yet.
+  // Proposed system administration endpoints; backend support is tracked in docs/api/backend-contract.md.
   { method: "GET", path: "admin/overview", admin: "system.overview:read" },
   { method: "GET", path: "admin/organizations", admin: "system.organization:read" },
   { method: "GET", path: "admin/organizations/:id", admin: "system.organization:read" },

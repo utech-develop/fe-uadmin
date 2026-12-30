@@ -4,12 +4,9 @@ Feature `auth` là ví dụ cho luồng chạy trên server. Các feature `event
 
 Với Claude Code, dùng skill `/add-feature <tên> <mô tả>`.
 
-## Theo dấu một thay đổi thật: đặt lại mật khẩu
+## Tích hợp API
 
-1. Tra [yêu cầu](requirements/unou-system-features.md), [độ phủ](requirements/fe-coverage.md) và [màn đặt lại mật khẩu](screens/dat-lai-mat-khau.md). Đọc ADR [0001](decisions/0001-next-auth-v4.md), [0005](decisions/0005-feature-boundaries.md) và [0007](decisions/0007-mock-data.md).
-2. Route `src/app/[locale]/(auth)/reset-password/page.tsx` lấy metadata, import từ `src/features/auth/index.ts`. Trang trong `pages/auth-pages.tsx` bọc form đọc query trong Suspense. Kiểm tra đường vào cho khách trong `src/shared/auth/paths.ts`.
-3. Sửa validation trong `src/features/auth/types/schemas.ts`, hiển thị trong `components/reset-password-form.tsx` của feature. Hook trong `api/auth-api.ts` chuyển lỗi Server Action thành `ApiError`. Action xác thực token trước khi ghi. Đồng bộ thông báo vi/en và trạng thái chờ, lỗi, thành công.
-4. Thử thiếu token, token không hợp lệ, hai mật khẩu khác nhau, thành công rồi dùng lại token. Đối chiếu thông báo, việc giữ dữ liệu khi lỗi và lối về đăng nhập ở cả hai locale.
+Chỉ hoàn thiện giao diện nghiệp vụ sau khi hợp đồng backend được xác nhận. Endpoint mới cần kiểu dữ liệu, quy tắc BFF và ghi chú trong [hợp đồng backend](api/backend-contract.md); FE không dùng dữ liệu giả để thay endpoint chưa có.
 
 ## Trước khi viết
 
@@ -60,7 +57,7 @@ export const useSaveSetting = () =>
 - `useAction` làm mới dữ liệu theo `invalidate`. Form gọi `mutate`; nút bấm và `ConfirmDialog` gọi `run`, hàm này tự hiện toast.
 - `api.getAll` đọc hết các trang, vì backend không trả tổng số. Lọc và sắp xếp khi đó làm ở trình duyệt bằng `matchesText` và `paginate`.
 - Backend không có API nhập hàng loạt thì dùng `runBatch`.
-- Endpoint mới cần có trong `mock-api/` để thử được bằng `pnpm dev:mock`. Quy tắc nào tự đoán thì ghi vào [hợp đồng backend](api/backend-contract.md).
+- Endpoint mới phải theo hợp đồng backend; nếu backend chưa hỗ trợ, ghi rõ trong [hợp đồng backend](api/backend-contract.md).
 
 ## 3. Form
 
@@ -113,7 +110,7 @@ export default function Page() {
 Route mới (không có sẵn trong menu) cần thêm:
 
 - một dòng trong `ROUTE_RULES` (`src/shared/auth/access.ts`). Bỏ qua bước này thì ai đăng nhập cũng mở được trang;
-- quyền mới trong `KnownPermission` (`src/shared/auth/types.ts`) và trong tài khoản mẫu (`src/mock-data/users.server.ts`);
+- quyền mới trong `KnownPermission` (`src/shared/auth/types.ts`) và quyền backend cấp cho loại tài khoản tương ứng;
 - một mục trong `src/layouts/app/navigation.ts` và khoá `nav.*` nếu trang có trên menu.
 
 ## 6. Chuỗi hiển thị
@@ -126,6 +123,6 @@ Thêm namespace của feature vào **cả** `src/locales/vi.json` và `en.json`,
 pnpm lint && pnpm typecheck
 ```
 
-Chạy `pnpm dev:mock`, mở trang ở cả `/` và `/en`, ở màn rộng và màn 375px, thử thao tác chính, rồi thử bằng tài khoản không có quyền. Xem log server: thiếu chuỗi dịch chỉ báo `MISSING_MESSAGE` ở đó. Cập nhật trạng thái trong [danh mục màn hình](screens/README.md).
+Chạy `pnpm dev`, mở trang ở cả `/` và `/en`, ở màn rộng và màn 375px, thử thao tác chính, rồi thử bằng tài khoản không có quyền. Xem log server: thiếu chuỗi dịch chỉ báo `MISSING_MESSAGE` ở đó. Cập nhật trạng thái trong [danh mục màn hình](screens/README.md).
 
 Cùng thay đổi, cập nhật đặc tả màn, mục lục màn và dòng độ phủ liên quan. Khi sửa component chung, tra các màn sử dụng. Khi thay quyết định kiến trúc, lập ADR kế tiếp. Nếu yêu cầu thay đổi, cập nhật cả danh mục có mã và bản Word xuất từ đó, giữ bản Word gốc để đối chiếu.

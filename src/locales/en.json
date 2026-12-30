@@ -279,9 +279,7 @@
       "resend": "Resend code",
       "resendAfter": "Resend in {seconds}s",
       "changePhone": "Change phone number",
-      "demoPhone": "Demo phone number: {phone}",
       "demoCode": "Simulated OTP: {code}",
-      "demoAccounts": "Demo accounts by role",
       "phone": "Phone number",
       "username": "Username",
       "password": "Password",
@@ -291,40 +289,8 @@
       "invalid": "Incorrect sign-in details.",
       "unavailable": "Sign-in is unavailable right now. Please try again later.",
       "sessionExpired": "Your session has expired. Please sign in again.",
-      "mockHint": "Demo: sign in as {usernames}. Shared password: {password}",
       "unknownPhone": "This number has no company or individual account yet.",
       "registerPhone": "Sign up with this number"
-    },
-    "forgot": {
-      "title": "Forgot password",
-      "metaTitle": "Forgot password",
-      "subtitle": "Enter the email you registered with and we will send a reset link.",
-      "email": "Email",
-      "submit": "Send link",
-      "sent": "If this email is registered, a reset link will arrive in a few minutes.",
-      "backToLogin": "Back to sign in"
-    },
-    "reset": {
-      "title": "Reset password",
-      "metaTitle": "Reset password",
-      "subtitle": "Choose a new password for your account.",
-      "password": "New password",
-      "confirmPassword": "Repeat new password",
-      "submit": "Reset password",
-      "success": "Your password has been reset. Please sign in with the new password.",
-      "missingToken": "This link is not valid. Please open the link from the email again.",
-      "invalidToken": "The reset link is invalid or has expired."
-    },
-    "changePassword": {
-      "title": "Change password",
-      "metaTitle": "Change password",
-      "subtitle": "Use the new password the next time you sign in.",
-      "currentPassword": "Current password",
-      "newPassword": "New password",
-      "confirmPassword": "Repeat new password",
-      "submit": "Change password",
-      "success": "Your password has been changed.",
-      "wrongCurrent": "The current password is incorrect."
     },
     "signup": {
       "tabsLabel": "Sign in or sign up",
@@ -2095,12 +2061,7 @@
     "upcomingEmpty": "No departures in the next 30 days.",
     "loadingDepartures": "Loading departures…",
     "empty": "No tours yet",
-    "emptyHint": "Create your first tour or preview reports with sample data.",
-    "sample": "Preview sample data",
-    "sampleNote": "Sample data appears only here and is never saved to your company.",
-    "exitSample": "Exit preview",
-    "sampleOne": "Discover Trang An",
-    "sampleTwo": "Ha Long Bay in two days"
+    "emptyHint": "Create your first tour to start selling."
   },
   "verification": {
     "loading": "Loading the verification",

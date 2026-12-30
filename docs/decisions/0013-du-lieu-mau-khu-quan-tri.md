@@ -1,5 +1,7 @@
 # 0013. Dữ liệu mẫu cho khu quản trị hệ thống khi backend chưa có API
 
+> Quyết định này đã được thay thế bởi [ADR 0018](0018-no-frontend-mock-data.md). Nội dung dưới đây ghi lại quyết định cũ.
+
 ## Bối cảnh
 
 Các màn của vai trò Quản trị hệ thống dùng API đề xuất `admin/*`. Backend thật trả 404, nên quản trị viên đăng nhập thật chỉ thấy “Màn này chưa dùng được”. Backend giả lập (`mock-api/`) có đủ phần trả lời nhưng chỉ chạy với `pnpm dev:mock` và tài khoản mẫu.

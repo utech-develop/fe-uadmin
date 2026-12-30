@@ -15,6 +15,9 @@ export const useAccountsQuery = () => useQuery({ queryKey: systemKeys.accounts, 
 export const useAccountQuery = (id: number) =>
   useQuery({ queryKey: systemKeys.account(id), queryFn: () => systemApi.account(id) });
 export const useAuditLogQuery = () => useQuery({ queryKey: systemKeys.auditLog, queryFn: systemApi.auditLog });
+export const useSystemRolesQuery = () => useQuery({ queryKey: [...systemKeys.all, "roles"], queryFn: systemApi.roles });
+export const useSystemPermissionsQuery = () =>
+  useQuery({ queryKey: [...systemKeys.all, "permissions"], queryFn: systemApi.permissions });
 export const useSystemSettingsQuery = () => useQuery({ queryKey: systemKeys.settings, queryFn: systemApi.settings });
 
 export const useAddAccount = () =>
@@ -31,3 +34,4 @@ export const useSendNotification = () =>
 export const useFindEvent = () => useAction({ invalidate: [], mutationFn: systemApi.eventByCode });
 export const useSaveSettings = () =>
   useAction({ invalidate, mutationFn: (settings: SettingChange[]) => systemApi.saveSettings(settings) });
+export const useSendSystemNotification = () => useAction({ invalidate, mutationFn: systemApi.sendNotification });

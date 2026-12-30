@@ -23,7 +23,7 @@ export const QUOTE_PRICE_MODES = ["PER_PAX", "TOTAL"] as const;
 export const GUIDE_STATUSES = ["DRAFT", "PUBLISHED", "HIDDEN"] as const;
 export const INCLUSION_KINDS = ["INCLUDED", "EXCLUDED"] as const;
 
-/** Proposed (mock backend only): system administration. */
+/** Proposed system administration account types. */
 export const SYSTEM_ACCOUNT_TYPES = ["PERSONAL", "ORG", "ADMIN"] as const;
 export const AUDIT_KINDS = ["ACCOUNT", "AUTH", "SETTING", "NOTIFICATION", "DATA", "SYSTEM"] as const;
 export const SMS_PROVIDERS = ["VIETTEL", "VNPT", "ESMS"] as const;

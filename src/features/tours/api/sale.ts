@@ -9,6 +9,5 @@ export function useSaleOverview() {
     mutationFn: (invite: string) => api.post("sales/me/join", { invite }),
     invalidate: [queryKey],
   });
-  const approve = useAction({ mutationFn: () => api.post("sales/me/demo-approval"), invalidate: [queryKey] });
-  return { query, join, approve };
+  return { query, join };
 }

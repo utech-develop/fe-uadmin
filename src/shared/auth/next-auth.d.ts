@@ -17,7 +17,7 @@ declare module "next-auth/jwt" {
   /** Encrypted into the httpOnly session cookie. Never sent to the client as JSON. */
   interface JWT {
     provider: "credentials";
-    authMode: "backend" | "mock";
+    authMode: "backend";
     backend?: { accessToken: string; refreshToken?: string; expiresAt: number };
     user: CurrentUser;
   }

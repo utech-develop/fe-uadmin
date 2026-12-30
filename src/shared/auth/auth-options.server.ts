@@ -7,29 +7,16 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { backendRequest } from "@/shared/api/backend.server";
 import { ADMIN_AUTH_PATHS } from "@/shared/api/bff-rules";
 import type { UserProfile } from "@/shared/api/contract";
-import { backendIdentity } from "@/shared/api/identity.server";
-import { mockUserStore, type MockUser } from "@/mock-data/users.server";
-import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
+import { getServerEnv } from "@/shared/config/env.server";
 import { authCookies, SESSION_MAX_AGE } from "@/shared/config/session-cookie";
 
 import { authenticateByOtp } from "./backend-login.server";
 import { LOGIN_PATH, safeCallbackUrl } from "./paths";
 import { isActiveSession } from "./permissions";
-import type { CurrentUser } from "./types";
-
-function toCurrentUser(user: MockUser): CurrentUser {
-  const { id, name, email, accountType, organization, orgRole, permissions } = user;
-  return { canChangePassword: true, id, name, email, accountType, organization, orgRole, permissions };
-}
-
-function findMockUser(username: string, password: string): CurrentUser | null {
-  const user = mockUserStore.users.find((item) => item.username === username && item.password === password);
-  return user ? toCurrentUser(user) : null;
-}
 
 /** The name after the user edited the profile, read from the backend and never from the browser. */
 async function readProfileName({ user, backend }: JWT): Promise<string> {
-  const userId = backend ? user.id : backendIdentity(user)?.userId;
+  const userId = backend ? user.id : null;
   if (!userId) return user.name;
   try {
     const profile = await backendRequest<UserProfile>({
@@ -63,14 +50,10 @@ export function getAuthOptions(): NextAuthOptions {
         credentials: {
           phone: { type: "tel" },
           code: { type: "text" },
-          username: { type: "text" },
-          password: { type: "password" },
         },
         async authorize(credentials) {
           if (credentials?.phone && credentials.code) return authenticateByOtp(credentials.phone, credentials.code);
-          if (!usesMockAuth() || !credentials?.username || !credentials.password) return null;
-          const user = findMockUser(credentials.username, credentials.password);
-          return user ? { id: user.id, currentUser: user } : null;
+          return null;
         },
       }),
     ],
@@ -97,13 +80,13 @@ export function getAuthOptions(): NextAuthOptions {
         if (account?.provider === "credentials" && user?.currentUser) {
           return {
             provider: "credentials",
-            authMode: usesMockAuth() ? "mock" : "backend",
+            authMode: "backend",
             backend: user.backend,
             user: user.currentUser,
             sub: user.id,
           };
         }
-        if (!isActiveSession(token, usesMockAuth())) throw new Error("AccessDenied");
+        if (!isActiveSession(token)) throw new Error("AccessDenied");
         if (trigger === "update") {
           return { ...token, user: { ...token.user, name: await readProfileName(token) } };
         }

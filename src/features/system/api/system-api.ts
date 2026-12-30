@@ -2,9 +2,12 @@ import { api } from "@/shared/api/client";
 import type {
   AdminAccount,
   AdminAccountDetail,
-  AppNotification,
   AuditEntry,
+  AppNotification,
   IdResponse,
+  SendSystemNotificationInput,
+  SystemPermissionInfo,
+  SystemRole,
   SystemOverview,
   SystemSetting,
   TravelEvent,
@@ -14,8 +17,7 @@ import type { AccountInput, NoticeInput } from "../types/system";
 
 export type SettingChange = Omit<SystemSetting, "id">;
 export type AccountStatusInput = { status: "ACTIVE" | "LOCKED"; reason?: string };
-
-/** Who gets a message, and what it is about. */
+/** Account and category selected by the administrator before composing the message. */
 export type NotificationTarget = Pick<AppNotification, "category"> & {
   userId: number;
   companyId?: number | null;
@@ -24,7 +26,7 @@ export type NotificationTarget = Pick<AppNotification, "category"> & {
   refId?: number;
 };
 
-/** The `admin/*` endpoints are proposals: only the mock backend answers them yet (docs/api/backend-contract.md). */
+/** All but the settings are proposed endpoints; backend support is tracked in docs/api/backend-contract.md. */
 export const systemApi = {
   overview: () => api.get<SystemOverview>("admin/overview"),
 
@@ -41,11 +43,14 @@ export const systemApi = {
     api.patch<IdResponse>(`admin/accounts/${id}/type`, { accountType }),
   resendInvitation: (id: number) => api.post<IdResponse>(`admin/accounts/${id}/invitation`),
 
-  notify: (body: NotificationTarget & NoticeInput) => api.post<AppNotification>("system/admin/notifications", body),
-  /** Any event of the backend, by its exact code. */
-  eventByCode: (code: string) => api.get<TravelEvent>(`events/${encodeURIComponent(code)}`),
-
   auditLog: () => api.getAll<AuditEntry>("admin/audit-log"),
+
+  roles: () => api.get<SystemRole[]>("system/admin/roles"),
+  permissions: () => api.get<SystemPermissionInfo[]>("system/admin/permissions"),
+  sendNotification: (input: SendSystemNotificationInput) =>
+    api.post<AppNotification>("system/admin/notifications", input),
+  notify: (body: NotificationTarget & NoticeInput) => api.post<AppNotification>("system/admin/notifications", body),
+  eventByCode: (code: string) => api.get<TravelEvent>(`events/${encodeURIComponent(code)}`),
 
   settings: () => api.get<SystemSetting[]>("system/admin/settings"),
   /** One request per setting. Saving again after a failure half way is safe: each request replaces its setting. */

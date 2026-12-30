@@ -5,7 +5,6 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/client";
 import type {
-  Company,
   CompanyBooking,
   CompanyTour,
   Destination,
@@ -132,14 +131,8 @@ export function tourImageSrc(url: string | null) {
 }
 
 async function readCompanyTours(): Promise<CompanyTour[]> {
-  try {
-    const rows = await api.get<CompanyTour[]>("tours/companies/me");
-    return rows.map((row) => ({ ...row, coverImage: tourImageSrc(row.coverImage) }));
-  } catch (error) {
-    if (!isMissing(error)) throw error;
-    const [catalogue, company] = await Promise.all([readCatalogue(), api.get<Company>("companies/me")]);
-    return catalogue.filter((tour) => tour.companyId === company.id).map(toCompanyTour);
-  }
+  const rows = await api.get<CompanyTour[]>("tours/companies/me");
+  return rows.map((row) => ({ ...row, coverImage: tourImageSrc(row.coverImage) }));
 }
 
 /** Company screens only: personal accounts have no company to read. */
@@ -148,7 +141,7 @@ function useForCompany(permission: KnownPermission) {
   return useCurrentUser().user?.accountType === "org" && isAllowed;
 }
 
-/** Every tour of the caller's company. Falls back to its published tours where the backend has no such list. */
+/** Every tour of the caller's company, including drafts and hidden tours. */
 export function useCompanyToursQuery() {
   const enabled = useForCompany("tour:read");
   return useQuery({ queryKey: tourKeys.company, queryFn: readCompanyTours, enabled });

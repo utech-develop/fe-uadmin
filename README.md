@@ -2,7 +2,7 @@
 
 App quản trị của Ovenote: doanh nghiệp, tổ chức và cá nhân quản lý sự kiện, điểm danh, thông báo, nhân sự; quản trị viên hệ thống quản lý tổ chức và tài khoản. Website công khai nằm ở repo fe-ucms.
 
-Đã dựng và nối API cho hai nhóm tính năng **Du lịch và sự kiện** và **Doanh nghiệp**. Hồ sơ cá nhân và phần quản trị hệ thống đã dựng bằng API đề xuất, hiện chỉ chạy với backend giả lập; riêng phần quản trị hệ thống hiện dữ liệu mẫu ở dev và staging khi backend chưa có API ([ADR 0013](docs/decisions/0013-du-lieu-mau-khu-quan-tri.md)), xem [danh mục màn hình](docs/screens/README.md).
+FE gọi backend thật qua BFF. Các màn hình có thể báo chưa khả dụng khi API backend tương ứng chưa được triển khai; FE không thay bằng dữ liệu mẫu.
 
 ## Tra cứu tài liệu
 
@@ -13,44 +13,26 @@ App quản trị của Ovenote: doanh nghiệp, tổ chức và cá nhân quản
 
 ## Chạy ở máy
 
-Cần Node 24 trở lên (khuyến nghị bản trong `.nvmrc`) và pnpm 12.30.1 (nếu máy đã cài Corepack, chạy `corepack enable`).
+Cần Node 24 trở lên và pnpm 12.30.1.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # rồi điền NEXTAUTH_SECRET theo hướng dẫn trong file
-pnpm dev:mock                # có sẵn dữ liệu, không cần backend
+cp .env.example .env.local   # rồi điền NEXTAUTH_SECRET và API_BASE_URL
+pnpm dev
 ```
 
-`pnpm dev` đăng nhập và đăng ký bằng số điện thoại và OTP 6 chữ số qua SMS qua `API_BASE_URL`. `pnpm dev:mock` dùng tài khoản mẫu với backend local.
-
-Mở <http://localhost:3001>. Cổng 3001 để chạy song song với fe-ucms (3000). Bộ component: <http://localhost:3001/ui-kit>.
-
-### Tài khoản mẫu
-
-Mở `/register` để tạo tài khoản doanh nghiệp hoặc cá nhân, rồi đăng nhập bằng số vừa đăng ký. Tài khoản `newcompany` dùng để kiểm tra menu trước khi xác minh.
-
-Để thử đăng nhập bằng OTP trong `pnpm dev:mock`, nhập `0900000001` (quản trị), `0900000101` (doanh nghiệp) hoặc `0900000601` (cá nhân); bước xác minh hiển thị toast chứa mã mô phỏng, mã có hiệu lực 120 giây. Để thử các vai trò bên dưới, mở **Tài khoản mẫu theo vai trò**. Mật khẩu chung là `MOCK_PASSWORD` trong `src/mock-data/users.server.ts`; trang đăng nhập cũng hiện sẵn khi chạy chế độ mẫu.
-
-| Tên đăng nhập | Loại tài khoản               | Thấy gì                                                          |
-| ------------- | ---------------------------- | ---------------------------------------------------------------- |
-| `owner`       | Doanh nghiệp, chủ tài khoản  | Toàn bộ khu vực làm việc                                         |
-| `manager`     | Doanh nghiệp, quản lý        | Như `owner`                                                      |
-| `operator`    | Doanh nghiệp, điều hành      | Như trên, không quản lý nhân sự và doanh nghiệp                  |
-| `guide`       | Doanh nghiệp, hướng dẫn viên | Không tạo sự kiện; không xem thống kê, tour, đặt chỗ, thanh toán |
-| `personal`    | Cá nhân                      | Tổng quan, sự kiện, điểm danh, thông báo                         |
-| `admin`       | Quản trị hệ thống            | Khu vực `/admin`                                                 |
+Mở <http://localhost:3001>. Đăng nhập bằng tài khoản thật do backend cấp.
 
 ## Lệnh
 
-| Lệnh             | Việc                                                          |
-| ---------------- | ------------------------------------------------------------- |
-| `pnpm dev`       | Chạy dev ở cổng 3001                                          |
-| `pnpm dev:mock`  | Chạy dev kèm backend giả lập (cổng 4010), dữ liệu mất khi tắt |
-| `pnpm build`     | Build production                                              |
-| `pnpm start`     | Chạy bản build ở cổng 3001                                    |
-| `pnpm lint`      | ESLint, gồm quy tắc ranh giới thư mục                         |
-| `pnpm typecheck` | Sinh kiểu route rồi kiểm tra TypeScript                       |
-| `pnpm format`    | Prettier (`format:check` chỉ kiểm tra)                        |
+| Lệnh             | Việc                                    |
+| ---------------- | --------------------------------------- |
+| `pnpm dev`       | Chạy dev ở cổng 3001                    |
+| `pnpm build`     | Build production                        |
+| `pnpm start`     | Chạy bản build ở cổng 3001              |
+| `pnpm lint`      | ESLint, gồm quy tắc ranh giới thư mục   |
+| `pnpm typecheck` | Sinh kiểu route rồi kiểm tra TypeScript |
+| `pnpm format`    | Prettier (`format:check` chỉ kiểm tra)  |
 
 Giống fe-ucms, dự án không có unit test và E2E. Kiểm tra bằng lint, typecheck, build và thử trên trình duyệt.
 
@@ -67,9 +49,7 @@ src/
   layouts/    khung trang, menu, thanh đầu trang
   shared/     ui, hooks, utils, config, i18n, api, auth
   locales/    vi.json, en.json
-  mock-data/  tài khoản đăng nhập mẫu
   proxy.ts    CSP, chặn route theo quyền, ngôn ngữ
-mock-api/   backend giả lập cho `pnpm dev:mock`, kèm dữ liệu mẫu cho khu quản trị ở dev và staging (ADR 0013)
 docs/
   adding-a-feature.md   dựng một màn hình, có code mẫu
   screens/README.md     prototype → route → quyền → component
@@ -87,17 +67,14 @@ Kiểm tra bằng Zod khi khởi động (`src/shared/config/env.server.ts`). T�
 | `APP_ENV`                      | Tùy chọn, mặc định `dev`                            | Chọn dev/staging/production trong cấu hình xác thực, màn đăng nhập và UI kit    | `staging`                                      |
 | `NEXTAUTH_SECRET`              | Có, từ 32 ký tự                                     | next-auth ký/mã hóa phiên, proxy và server đọc phiên                            | Sinh khóa riêng bằng lệnh trong `.env.example` |
 | `NEXTAUTH_URL`                 | Nên đặt khi tự triển khai, schema cho phép bỏ qua   | Origin của next-auth, chọn cookie secure trong `session-cookie.ts`              | `http://localhost:3001`                        |
-| `AUTH_MODE`                    | Mặc định `backend`                                  | `dev:mock` đặt `mock` cho backend loopback. Production luôn dùng backend.       | `backend`                                      |
 | `API_BASE_URL`                 | Có, để các màn nghiệp vụ chạy                       | Địa chỉ backend, dùng trong `src/shared/api/backend.server.ts`                  | `https://api.example.com/api/v1`               |
-| `BACKEND_USER_IDS`             | Tùy chọn                                            | Id trong backend của từng tài khoản mẫu                                         | `admin:1,owner:2`                              |
-| `BACKEND_COMPANY_ID`           | Tùy chọn                                            | Id doanh nghiệp của các tài khoản mẫu                                           | `1`                                            |
 | `BACKEND_SETTLEMENT_KEY`       | Khi quản trị viên ghi nhận thanh toán, xuất hoá đơn | Gửi kèm ở header `X-Settlement-Key`. Là bí mật                                  | Lấy từ bên quản lý backend                     |
 | `NODE_ENV`                     | Framework đặt                                       | Chọn chính sách CSP theo môi trường trong `csp.ts`                              | `development`                                  |
 | `NEXT_RUNTIME`                 | Framework đặt                                       | Chọn runtime Node khi kiểm tra cấu hình trong `src/instrumentation.ts`          | `nodejs`                                       |
 | `VERCEL`, `VERCEL_URL`         | Nền tảng đặt trên Vercel                            | Dấu hiệu nền tảng cho cookie secure, hostname cho next-auth khi thiếu URL riêng | `1`, `example.vercel.app`                      |
 | `ENABLE_EXPERIMENTAL_COREPACK` | Theo hướng dẫn triển khai Vercel                    | Chọn package manager ở bước build                                               | `1`                                            |
 
-NextAuth giữ Bearer token trong cookie phiên mã hoá. BFF dùng token và id do backend xác nhận. Quên, đặt lại và đổi mật khẩu chỉ có trong chế độ mẫu. Xem [ADR 0011](docs/decisions/0011-admin-otp.md).
+NextAuth giữ Bearer token trong cookie phiên mã hoá. BFF dùng token và định danh do backend xác nhận. Xem [ADR 0011](docs/decisions/0011-admin-otp.md).
 
 ## Triển khai
 

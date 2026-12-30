@@ -4,7 +4,7 @@ import { decode, encode, type JWT } from "next-auth/jwt";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
+import { getServerEnv } from "@/shared/config/env.server";
 import { SESSION_MAX_AGE, sessionCookieName, sessionCookieOptions } from "@/shared/config/session-cookie";
 
 import { isActiveSession, isKnownSession } from "./permissions";
@@ -42,13 +42,13 @@ export async function sessionCookie(token: JWT) {
 /** Reads the session cookie in Server Components and Server Actions. The proxy has already renewed it. */
 async function getSessionToken(): Promise<JWT | null> {
   const token = await decodeSessionCookie();
-  return isActiveSession(token, usesMockAuth()) ? token : null;
+  return isActiveSession(token) ? token : null;
 }
 
 /** Who the cookie belongs to, even while the tokens in it wait to be renewed. For display only, never to allow anything. */
 export async function getSessionProfile(): Promise<CurrentUser | null> {
   const token = await decodeSessionCookie();
-  return isKnownSession(token, usesMockAuth()) ? token.user : null;
+  return isKnownSession(token) ? token.user : null;
 }
 
 /**

@@ -389,8 +389,7 @@ export type Booking = {
 };
 
 /*
- * Proposed shapes, answered only by the mock backend until the real one has
- * them (docs/api/backend-contract.md, "API đề xuất").
+ * Proposed shapes for backend endpoints listed in docs/api/backend-contract.md.
  */
 
 /** A tour of the caller's company in any status, with how it is sold. */
@@ -546,8 +545,8 @@ export type IdResponse = { id: number };
 export type TourPage = { items: TourSummary[]; page: number; size: number; totalItems: number; totalPages: number };
 
 /*
- * System administration and the caller's own profile. Proposed: only the mock
- * backend answers these (`admin/*`, `users/me`; docs/api/backend-contract.md).
+ * System administration and the caller's own profile. Backend support is listed
+ * in docs/api/backend-contract.md (`admin/*`, `users/me`).
  */
 
 /** A company as administrators manage it. Its own profile stays in `Company`. */
@@ -639,6 +638,34 @@ export type SystemSetting = {
   isPublic: boolean;
 };
 
+export type SystemRole = {
+  id: number;
+  code: string;
+  name: string;
+  scope: string;
+  builtin: boolean;
+  sortOrder: number;
+};
+
+export type SystemPermissionInfo = {
+  id: number;
+  code: string;
+  name: string;
+  module: string;
+  sortOrder: number;
+};
+
+export type SendSystemNotificationInput = {
+  userId: number;
+  companyId?: number | null;
+  category: AppNotification["category"];
+  title?: string | null;
+  body: string;
+  linkUrl?: string | null;
+  refType?: string | null;
+  refId?: number | null;
+};
+
 /** A message to one account. The list holds every channel; the bell shows those of the app. */
 export type AppNotification = {
   id: number;
@@ -662,5 +689,5 @@ export type UserProfile = {
   createdAt: string | null;
 };
 
-/** `developmentCode` comes from the mock backend only, in place of the SMS. */
+/** The backend may return a development OTP when no SMS gateway is configured. */
 export type PhoneChallenge = { expiresInSeconds: number; developmentCode?: string | null };

@@ -84,7 +84,7 @@ export async function backendRequest<T = unknown>(request: BackendRequest): Prom
 }
 
 export type BackendFile = {
-  /** A stream from the backend, or the bytes of a sample file. */
+  /** A stream of bytes returned by the backend. */
   file: ReadableStream<Uint8Array<ArrayBuffer>> | Uint8Array<ArrayBuffer>;
   type: string;
   /** `Content-Disposition` as the backend wrote it, with the file name. */

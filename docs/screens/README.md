@@ -1,16 +1,15 @@
 # Danh mục màn hình
 
-Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` để mở bản tiếng Anh. **Đã nối API** nghĩa là màn gọi backend qua BFF; phần còn giới hạn ghi trong đặc tả. **API đề xuất** nghĩa là màn chạy trọn với backend giả lập; backend thật chưa có API nên màn báo chưa dùng được. Riêng khu quản trị hệ thống hiện dữ liệu mẫu ở dev và staging ([ADR 0013](../decisions/0013-du-lieu-mau-khu-quan-tri.md)). [Yêu cầu hệ thống](../requirements/unou-system-features.md) · [Độ phủ FE](../requirements/fe-coverage.md).
+Route trong bảng dùng tiếng Việt mặc định. Thêm tiền tố `/en` để mở bản tiếng Anh. **Đã nối API** nghĩa là màn gọi backend qua BFF; phần còn giới hạn ghi trong đặc tả. **API đề xuất** nghĩa là backend chưa có hợp đồng hoàn chỉnh; FE chuyển tiếp lỗi backend và không dựng dữ liệu thay thế. [Yêu cầu hệ thống](../requirements/unou-system-features.md) · [Độ phủ FE](../requirements/fe-coverage.md).
 
 ## Truy cập và mật khẩu
 
-| Màn và đặc tả                           | Route                      | Tác nhân hoặc quyền | Yêu cầu liên quan                   | Hiện trạng   |
-| --------------------------------------- | -------------------------- | ------------------- | ----------------------------------- | ------------ |
-| [Đăng nhập](dang-nhap.md)               | `/login`                   | Khách               | FE-AUTH-001, SYS-4.1-01, SYS-4.1-02 | Đã nối API   |
-| [Đăng ký](dang-ky.md)                   | `/register`                | Khách               | SYS-4.1-03, ORG-3.1-02              | Đã nối API   |
-| [Quên mật khẩu](quen-mat-khau.md)       | `/forgot-password`         | Khách               | FE-AUTH-002                         | Xác thực mẫu |
-| [Đặt lại mật khẩu](dat-lai-mat-khau.md) | `/reset-password`          | Khách có token      | FE-AUTH-003                         | Xác thực mẫu |
-| [Đổi mật khẩu](doi-mat-khau.md)         | `/account/change-password` | Đã đăng nhập        | FE-AUTH-004                         | Xác thực mẫu |
+| Màn và đặc tả                           | Route              | Tác nhân hoặc quyền | Yêu cầu liên quan                   | Hiện trạng   |
+| --------------------------------------- | ------------------ | ------------------- | ----------------------------------- | ------------ |
+| [Đăng nhập](dang-nhap.md)               | `/login`           | Khách               | FE-AUTH-001, SYS-4.1-01, SYS-4.1-02 | Đã nối API   |
+| [Đăng ký](dang-ky.md)                   | `/register`        | Khách               | SYS-4.1-03, ORG-3.1-02              | Đã nối API   |
+| [Quên mật khẩu](quen-mat-khau.md)       | `/forgot-password` | Khách               | FE-AUTH-002                         | Xác thực mẫu |
+| [Đặt lại mật khẩu](dat-lai-mat-khau.md) | `/reset-password`  | Khách có token      | FE-AUTH-003                         | Xác thực mẫu |
 
 ## Điều hướng và phản hồi
 
@@ -171,7 +170,7 @@ Các quyền ở dòng chưa có route là dự kiến. Khi bổ sung trang ho�
 
 ### Ghi chú
 
-1. Quản trị dùng số điện thoại và OTP 6 chữ số qua SMS. Các thao tác phục hồi mật khẩu chỉ có trong chế độ mẫu.
+1. Quản trị dùng số điện thoại và OTP 6 chữ số qua SMS. Các thao tác phục hồi mật khẩu đang chờ API backend.
 2. Chưa tách thành component dùng chung vì mới một hoặc hai màn cần: biểu đồ cột, ô bảng công theo ngày, ô nhập OTP. Làm trong feature, chuyển xuống `src/shared/ui` khi có nơi thứ hai dùng thật.
 3. Đăng ký doanh nghiệp và sale dùng backend giả lập.
 4. Menu khoá đến khi dùng thử hoặc xác minh thành công. Backend phải kiểm tra quyền riêng.

@@ -10,7 +10,6 @@ import boundaries from "eslint-plugin-boundaries";
  * - features/* may use their own files and shared; never another feature
  * - layouts/   may use shared
  * - shared/    may use only shared
- * - mock-data/ sample data used while there is no backend; imports nothing from the app
  */
 const architecture = {
   files: ["src/**/*.{ts,tsx}"],
@@ -23,7 +22,6 @@ const architecture = {
       { type: "layouts", pattern: "src/layouts" },
       { type: "shared", pattern: "src/shared" },
       { type: "locales", pattern: "src/locales" },
-      { type: "mock-data", pattern: "src/mock-data" },
     ],
     "boundaries/files": [
       // Next.js entry files that live directly in src/ behave like app/.
@@ -36,7 +34,7 @@ const architecture = {
       {
         default: "disallow",
         message:
-          "{{ from.element.types.[0] }} {{ from.element.captured.feature }} must not import {{ to.element.types.[0] }} {{ to.element.captured.feature }}. Features talk only to shared/ and mock-data/; see docs/adding-a-feature.md.",
+          "{{ from.element.types.[0] }} {{ from.element.captured.feature }} must not import {{ to.element.types.[0] }} {{ to.element.captured.feature }}. Features talk only to shared/; see docs/adding-a-feature.md.",
         policies: [
           // Packages and Node built-ins are not governed here.
           { allow: { to: { module: { origin: ["external", "core"] } } } },
@@ -44,14 +42,14 @@ const architecture = {
             from: { element: { type: "app" } },
             allow: [
               { to: { element: { type: "feature", fileInternalPath: "index.ts" } } },
-              { to: { element: { types: ["layouts", "shared", "locales", "mock-data"] } } },
+              { to: { element: { types: ["layouts", "shared", "locales"] } } },
             ],
           },
           {
             from: { element: { type: "feature" } },
             allow: [
               { to: { element: { type: "feature", captured: { feature: "{{ from.element.captured.feature }}" } } } },
-              { to: { element: { types: ["shared", "locales", "mock-data"] } } },
+              { to: { element: { types: ["shared", "locales"] } } },
             ],
           },
           {
@@ -64,9 +62,8 @@ const architecture = {
           },
           {
             from: { element: { type: "shared" } },
-            allow: { to: { element: { types: ["shared", "locales", "mock-data"] } } },
+            allow: { to: { element: { types: ["shared", "locales"] } } },
           },
-          { from: { element: { type: "mock-data" } }, allow: { to: { element: { type: "mock-data" } } } },
         ],
       },
     ],

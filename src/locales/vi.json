@@ -279,9 +279,7 @@
       "resend": "Gửi lại mã",
       "resendAfter": "Gửi lại sau {seconds}s",
       "changePhone": "Đổi số điện thoại",
-      "demoPhone": "Số thử OTP trong bản demo: {phone}",
       "demoCode": "Mã OTP mô phỏng: {code}",
-      "demoAccounts": "Tài khoản mẫu theo vai trò",
       "phone": "Số điện thoại",
       "username": "Tên đăng nhập",
       "password": "Mật khẩu",
@@ -291,40 +289,8 @@
       "invalid": "Thông tin đăng nhập không đúng.",
       "unavailable": "Hệ thống đăng nhập đang gián đoạn. Vui lòng thử lại sau.",
       "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-      "mockHint": "Bản demo: đăng nhập bằng {usernames}. Mật khẩu chung: {password}",
       "unknownPhone": "Số này chưa có tài khoản doanh nghiệp hoặc cá nhân.",
       "registerPhone": "Đăng ký bằng số này"
-    },
-    "forgot": {
-      "title": "Quên mật khẩu",
-      "metaTitle": "Quên mật khẩu",
-      "subtitle": "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
-      "email": "Email",
-      "submit": "Gửi liên kết",
-      "sent": "Nếu email này đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.",
-      "backToLogin": "Quay lại đăng nhập"
-    },
-    "reset": {
-      "title": "Đặt lại mật khẩu",
-      "metaTitle": "Đặt lại mật khẩu",
-      "subtitle": "Nhập mật khẩu mới cho tài khoản của bạn.",
-      "password": "Mật khẩu mới",
-      "confirmPassword": "Nhập lại mật khẩu mới",
-      "submit": "Đặt lại mật khẩu",
-      "success": "Đã đặt lại mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới.",
-      "missingToken": "Liên kết không hợp lệ. Vui lòng mở lại liên kết trong email.",
-      "invalidToken": "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
-    },
-    "changePassword": {
-      "title": "Đổi mật khẩu",
-      "metaTitle": "Đổi mật khẩu",
-      "subtitle": "Sau khi đổi, hãy dùng mật khẩu mới cho lần đăng nhập sau.",
-      "currentPassword": "Mật khẩu hiện tại",
-      "newPassword": "Mật khẩu mới",
-      "confirmPassword": "Nhập lại mật khẩu mới",
-      "submit": "Đổi mật khẩu",
-      "success": "Đã đổi mật khẩu.",
-      "wrongCurrent": "Mật khẩu hiện tại không đúng."
     },
     "signup": {
       "tabsLabel": "Đăng nhập hoặc đăng ký",
@@ -2095,12 +2061,7 @@
     "upcomingEmpty": "Không có ngày đi nào trong 30 ngày tới.",
     "loadingDepartures": "Đang tải lịch khởi hành…",
     "empty": "Chưa có tour nào",
-    "emptyHint": "Tạo tour đầu tiên để bắt đầu bán hoặc xem thử báo cáo với dữ liệu mẫu.",
-    "sample": "Xem với dữ liệu mẫu",
-    "sampleNote": "Dữ liệu minh hoạ chỉ hiện trên trang này và không lưu vào doanh nghiệp.",
-    "exitSample": "Thoát xem thử",
-    "sampleOne": "Khám phá Tràng An",
-    "sampleTwo": "Vịnh Hạ Long 2 ngày"
+    "emptyHint": "Tạo tour đầu tiên để bắt đầu bán."
   },
   "verification": {
     "loading": "Đang tải hồ sơ xác minh",

@@ -20,22 +20,22 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 App quản trị của Ovenote cho doanh nghiệp, tổ chức, tài khoản cá nhân và quản trị hệ thống: sự kiện, điểm danh, thông báo, nhân sự. Website công khai là repo fe-ucms. Cài đặt, biến môi trường, triển khai, giả định: `README.md`.
 
-Đã nối backend cho phần du lịch, sự kiện và doanh nghiệp. Hồ sơ cá nhân và khu quản trị hệ thống (tổng quan, tài khoản, sự kiện, nhật ký) dùng API đề xuất, hiện chỉ backend giả lập trả lời. Khi backend thật trả 404, khu quản trị hiện dữ liệu mẫu ở dev và staging (ADR 0013). Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
-`src/app`, `src/features`, `src/layouts`, `src/shared`, `src/shared/api`, `src/shared/auth`, `src/mock-data`.
+Ứng dụng dùng dữ liệu từ backend thật; API chưa hỗ trợ sẽ trả trạng thái lỗi từ backend. Các ví dụ minh hoạ chỉ nằm trong UI kit. Mỗi thư mục dưới đây có `AGENTS.md` riêng (`CLAUDE.md` cùng chỗ chỉ import lại):
+`src/app`, `src/features`, `src/layouts`, `src/shared`, `src/shared/api`, `src/shared/auth`.
 
 ## Lệnh
 
-- `pnpm dev` (cổng 3001, gọi `API_BASE_URL`), `pnpm dev:mock` (kèm backend giả lập ở cổng 4010, có sẵn dữ liệu), `pnpm build`. Tài khoản mẫu trong `README.md`.
+- `pnpm dev` (cổng 3001, gọi `API_BASE_URL`), `pnpm build`.
 - `pnpm lint` | `pnpm typecheck` | `pnpm format`
 - Xong việc khi `pnpm lint && pnpm typecheck` đều qua và đã thử lại màn hình trên Claude in Chrome. Dự án chủ ý không có unit test hay E2E.
 - Khi test chức năng, dùng Claude in Chrome (Chrome thật của người dùng), không dùng trình duyệt tích hợp hay bản sao dự án. Test trực tiếp trên app đang chạy ở <http://localhost:3001>. Nếu cần đăng nhập, dừng lại nhờ người dùng tự đăng nhập, chờ họ báo xong rồi test tiếp trên chính phiên đó.
-- Chạy app: trước hết dùng server người dùng đang chạy ở cổng 3001. Chưa có thì chạy `pnpm dev` (cấu hình `fe-uadmin` trong `.claude/launch.json`), đăng nhập bằng tài khoản thật. Chỉ chạy `pnpm dev:mock` (`fe-uadmin-mock`) khi người dùng yêu cầu: chế độ này trỏ sang backend giả lập nên tài khoản thật không đăng nhập được, và phải nói rõ là đang chạy mock. Xong việc thì dừng server mình đã bật.
+- Chạy app: trước hết dùng server người dùng đang chạy ở cổng 3001. Chưa có thì chạy `pnpm dev` (cấu hình `fe-uadmin` trong `.claude/launch.json`), đăng nhập bằng tài khoản thật. Xong việc thì dừng server mình đã bật.
 
 ## Quy tắc chung
 
 Quy tắc có dấu (L) do lint chặn. Gặp lỗi lint thì sửa code, không tắt rule hay thêm `eslint-disable`.
 
-- (L) Feature không import feature khác; `src/app` chỉ import feature qua `index.ts`; `shared` và `layouts` không import feature; `src/mock-data` không import gì của app.
+- (L) Feature không import feature khác; `src/app` chỉ import feature qua `index.ts`; `shared` và `layouts` không import feature.
 - (L) Không gọi `fetch` trực tiếp. Component lấy dữ liệu qua hàm trong `api/` của feature, hàm đó dùng `api` (`@/shared/api/client`). Endpoint mới phải có dòng trong `src/shared/api/bff-rules.ts` (ADR 0009).
 - (L) Không dùng `localStorage`/`sessionStorage`. Phiên chỉ nằm trong cookie httpOnly do next-auth quản lý.
 - (L) Không đọc `process.env` ngoài `src/shared/config`. Không dùng `NEXT_PUBLIC_*`.

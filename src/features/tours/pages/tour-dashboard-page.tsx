@@ -14,7 +14,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
-import { demoSales } from "../types/demo-sales";
 import { useCompanyQuery, isVerified } from "@/shared/data/company";
 import { useCurrentUser, usePermission } from "@/shared/auth/use-permission";
 import { useDepartureGroupCodes } from "@/shared/data/events";
@@ -23,7 +22,6 @@ import { useNow } from "@/shared/hooks/use-now";
 import { Link } from "@/shared/i18n/navigation";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Callout } from "@/shared/ui/callout";
 import { EmptyState, LoadingState } from "@/shared/ui/feedback/states";
 import { ItemList, ItemRow, ToneIcon, type IconTone } from "@/shared/ui/item-list";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -104,25 +102,23 @@ function Kpi({
   );
 }
 
-function TourDashboard({ demo = false }: { demo?: boolean }) {
+function TourDashboard() {
   const t = useTranslations("tourDashboard");
   const tState = useTranslations("tours.departureState");
   const locale = useLocale();
   const now = useNow();
   const today = todayIso();
   const query = useCompanyToursQuery();
-  const sample = demo ? demoSales(today, [t("sampleOne"), t("sampleTwo")]) : null;
-  const tours = sample ? { data: sample.tours, isPending: false } : query;
+  const tours = query;
   const bookingsQuery = useCompanyBookingsQuery();
   const quotes = useQuotesQuery();
-  const actual = useDeparturesOf(demo ? [] : (tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
-  const departures = sample ? { byTour: sample.byTour, isPending: false } : actual;
+  const departures = useDeparturesOf((tours.data ?? []).filter(sellsSeats).map((tour) => tour.id));
   const groupCodes = useDepartureGroupCodes();
   const [range, setRange] = useState<DashboardRange>(30);
   const [metric, setMetric] = useState<DashboardMetric>("revenue");
   const [showTable, setShowTable] = useState(false);
 
-  const bookings = sample?.bookings ?? bookingsQuery.data ?? [];
+  const bookings = bookingsQuery.data ?? [];
   const money = (value: number) => formatCurrency(value, locale);
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const current = periodStats(bookings, today, range);
@@ -138,20 +134,18 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
   const fill = fillOf(next30.filter((item) => item.status === "OPEN"));
   const steps = funnel(current.rows);
 
-  const pending = bookings.filter((item) => item.status === "REQUESTED");
+  const pending = bookings.filter((item) => item.status === "PENDING");
   const oldestPending = Math.max(0, ...pending.map((item) => hoursSince(item.createdAt ?? "", now)));
-  const newQuotes = (demo ? [] : (quotes.data ?? [])).filter((item) => item.status === "NEW");
+  const newQuotes = (quotes.data ?? []).filter((item) => item.status === "NEW");
   const oldestQuote = Math.max(0, ...newQuotes.map((item) => hoursSince(item.createdAt, now)));
   const dueToday = bookings.filter(
     (item) => item.status === "CONFIRMED" && item.holdExpiresAt && dayKey(item.holdExpiresAt) === today,
   );
-  const noGroup = next30.filter(
-    (item) =>
-      (item.departDate ?? "") <= addDays(today, 7) &&
-      (item.seatsHeld ?? 0) > 0 &&
-      groupCodes &&
-      !groupCodes.has(item.id),
-  );
+  const noGroup = groupCodes
+    ? next30.filter(
+        (item) => (item.departDate ?? "") <= addDays(today, 7) && (item.seatsHeld ?? 0) > 0 && !groupCodes.has(item.id),
+      )
+    : [];
   const thin = next30.filter(
     (item) =>
       (item.departDate ?? "") <= addDays(today, 14) && item.capacity && (item.seatsHeld ?? 0) / item.capacity < 0.4,
@@ -226,7 +220,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
       const mine = current.rows.filter((item) => item.tourId === tour.id);
       const theirs = previous.rows.filter((item) => item.tourId === tour.id);
       const won = mine.filter((item) => WON_BOOKINGS.includes(item.status));
-      const decided = mine.filter((item) => item.status !== "REQUESTED" && item.status !== "CONFIRMED").length;
+      const decided = mine.filter((item) => item.status !== "PENDING" && item.status !== "CONFIRMED").length;
       const revenue = won.reduce((sum, item) => sum + bookingTotal(item), 0);
       const prevRevenue = theirs
         .filter((item) => WON_BOOKINGS.includes(item.status))
@@ -271,7 +265,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
       ]),
     ]);
 
-  if (tours.isPending || (!demo && bookingsQuery.isPending)) return <LoadingState label={t("loading")} />;
+  if (tours.isPending || bookingsQuery.isPending) return <LoadingState label={t("loading")} />;
 
   return (
     <>
@@ -291,7 +285,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               onValueChange={(value) => setRange(Number(value) as DashboardRange)}
               options={DASHBOARD_RANGES.map((days) => ({ value: String(days), label: t("days", { count: days }) }))}
             />
-            <Button variant="outline" disabled={demo} onClick={exportReport}>
+            <Button variant="outline" onClick={exportReport}>
               <DownloadIcon aria-hidden="true" />
               {t("export")}
             </Button>
@@ -378,7 +372,7 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {todos.map((item) => (
                 <ItemRow
                   key={item.id}
-                  href={demo ? undefined : item.href}
+                  href={item.href}
                   media={<ToneIcon tone={item.tone}>{item.icon}</ToneIcon>}
                   title={item.title}
                   detail={item.detail}
@@ -445,13 +439,9 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {perTour.map((row) => (
                 <TableRow key={row.tour.id}>
                   <TableCell className="min-w-40">
-                    {demo ? (
-                      row.tour.title
-                    ) : (
-                      <TextLink href={`/tours/${row.tour.slug}`} className="line-clamp-2">
-                        {row.tour.title}
-                      </TextLink>
-                    )}
+                    <TextLink href={`/tours/${row.tour.slug}`} className="line-clamp-2">
+                      {row.tour.title}
+                    </TextLink>
                     <span className="block text-[13px] text-muted-foreground">{row.tour.code}</span>
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
@@ -495,20 +485,16 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
               {next30.slice(0, 10).map((item) => {
                 const [held, capacity] = [item.seatsHeld ?? 0, item.capacity ?? 0];
                 const state = departureState(item, today);
-                const groupCode = demo ? undefined : groupCodes?.get(item.id);
+                const eventCode = groupCodes?.get(item.id);
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium whitespace-nowrap tabular-nums">
                       {formatDate(item.departDate)}
                     </TableCell>
                     <TableCell>
-                      {demo ? (
-                        item.tour.title
-                      ) : (
-                        <TextLink href={`/tours/${item.tour.slug}/departures`} className="line-clamp-1">
-                          {item.tour.title}
-                        </TextLink>
-                      )}
+                      <TextLink href={`/tours/${item.tour.slug}/departures`} className="line-clamp-1">
+                        {item.tour.title}
+                      </TextLink>
                     </TableCell>
                     <TableCell>
                       <div className="flex min-w-28 flex-col gap-1">
@@ -530,8 +516,8 @@ function TourDashboard({ demo = false }: { demo?: boolean }) {
                       </Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {groupCode ? (
-                        <TextLink href={`/events/${groupCode}`}>{groupCode}</TextLink>
+                      {eventCode ? (
+                        <TextLink href={`/events/${eventCode}`}>{eventCode}</TextLink>
                       ) : (
                         <span className="text-muted-foreground">{t("noGroup")}</span>
                       )}
@@ -559,7 +545,6 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
   const canRead = usePermission("tour:read");
   const canSell = usePermission("booking:manage");
   const tours = useCompanyToursQuery();
-  const [demo, setDemo] = useState(false);
   const company = useCompanyQuery();
   const manage = usePermission("tour:manage");
   const create = useTranslations("tours");
@@ -569,21 +554,7 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
   if (tours.error) return fallback;
   if (!tours.data.length) {
     if (!manage || !isVerified(company.data?.verifyStatus)) return fallback;
-    return demo ? (
-      <>
-        <Callout
-          title={t("sample")}
-          action={
-            <Button variant="outline" onClick={() => setDemo(false)}>
-              {t("exitSample")}
-            </Button>
-          }
-        >
-          {t("sampleNote")}
-        </Callout>
-        <TourDashboard demo />
-      </>
-    ) : (
+    return (
       <>
         <PageHeader title={t("title")} />
         <Panel>
@@ -594,9 +565,6 @@ export function TourDashboardPage({ fallback }: { fallback: ReactNode }) {
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild>
                   <Link href="/tours/new">{create("create")}</Link>
-                </Button>
-                <Button variant="outline" onClick={() => setDemo(true)}>
-                  {t("sample")}
                 </Button>
               </div>
             }

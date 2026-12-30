@@ -1,7 +1,6 @@
 import { redirectToLogin } from "@/shared/auth/client-session";
 
 import { ApiError, type FieldErrors } from "./api-error";
-import { recordSampleData, SAMPLE_DATA_HEADER } from "./sample-data";
 
 type QueryValue = string | number | boolean | null | undefined;
 export type ApiQuery = Record<string, QueryValue>;
@@ -44,7 +43,6 @@ async function request<T>(method: string, path: string, options: { query?: ApiQu
   }
   const data: unknown = await response.json().catch(() => null);
   if (response.ok) {
-    if (method === "GET") recordSampleData(path, response.headers.has(SAMPLE_DATA_HEADER));
     return data as T;
   }
   if (response.status === 401) redirectToLogin();

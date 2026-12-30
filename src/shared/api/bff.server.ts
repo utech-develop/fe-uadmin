@@ -3,19 +3,17 @@ import "server-only";
 import { hasPermission } from "@/shared/auth/permissions";
 import { getRenewedSessionToken } from "@/shared/auth/session.server";
 import type { CurrentUser } from "@/shared/auth/types";
-import { getServerEnv, usesMockAuth } from "@/shared/config/env.server";
+import { getServerEnv } from "@/shared/config/env.server";
 
 import { ApiError, isApiError } from "./api-error";
 import { backendDownload, backendRequest, type BackendFile } from "./backend.server";
 import { matchBffRule, type BffRule } from "./bff-rules";
 import type { Booking, Employee, QuoteRequest, TravelEvent } from "./contract";
 import { backendIdentity, type BackendIdentity } from "./identity.server";
-import { isSampleRequest, mayUseSamples, withSamples } from "./sample-admin.server";
-import { SAMPLE_DATA_HEADER } from "./sample-data";
 
-const NO_STORE = { "Cache-Control": "no-store" };
 const MAX_JSON_BYTES = 512 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const NO_STORE = { "Cache-Control": "no-store" };
 /** Text ids are slugs and codes; everything else is a number. */
 const TEXT_PARAMS = new Set(["slug", "code", "kind", "key"]);
 
@@ -101,17 +99,18 @@ async function findOwnBooking(
   return booking;
 }
 
-/**
- * Requests are approved by a row of the staff list, not by an account. The
- * company's only account is its owner (ADR 0014), whose row the backend adds at
- * sign-up.
- */
+/** `approverId` is an employee id; the owner account's employee row is created at signup. */
 async function ownerEmployeeId(identity: BackendIdentity, headers: Record<string, string>): Promise<number> {
+  if (!identity.companyId) throw refuse(422, "NO_OWNER", "The company has no owner in its staff list");
   const size = 100;
   for (let page = 0; page < 50; page += 1) {
     const query = new URLSearchParams({ page: String(page), size: String(size) });
-    const path = `companies/${identity.companyId}/employees`;
-    const staff = await backendRequest<Employee[]>({ method: "GET", path, query, headers });
+    const staff = await backendRequest<Employee[]>({
+      method: "GET",
+      path: `companies/${identity.companyId}/employees`,
+      query,
+      headers,
+    });
     const owner = staff.find((item) => item.accessRole === "OWNER");
     if (owner) return owner.id;
     if (staff.length < size) break;
@@ -158,12 +157,9 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
   const match = matchBffRule(request.method, segments);
   if (!match) throw notFound();
   const { rule, params } = match;
-  if (rule.path === "sales/me/demo-approval" && !usesMockAuth()) throw notFound();
   const permission = user.accountType === "admin" ? rule.admin : rule.user;
   if (!permission || !hasPermission(user, permission)) throw refuse(403, "FORBIDDEN", "Not allowed");
-  const identity = session.backend
-    ? { userId: Number(user.id), companyId: user.organization ? Number(user.organization.id) : null }
-    : backendIdentity(user);
+  const identity = backendIdentity(user);
   const headers: Record<string, string> = session.backend
     ? { Authorization: `Bearer ${session.backend.accessToken}` }
     : {};
@@ -205,8 +201,7 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     }
   }
 
-  const useSamples = mayUseSamples(session);
-  if (rule.settlement && !(useSamples && isSampleRequest(params))) {
+  if (rule.settlement) {
     const key = getServerEnv().BACKEND_SETTLEMENT_KEY;
     if (!key) throw refuse(503, "NO_SETTLEMENT_KEY", "BACKEND_SETTLEMENT_KEY is not set");
     headers["X-Settlement-Key"] = key;
@@ -215,11 +210,8 @@ async function forward(request: Request, segments: string[]): Promise<unknown> {
     (rule.download ? backendDownload : backendRequest<unknown>)({
       ...{ method: rule.method, path, query, body, form, headers },
     });
-  const { data, isSample } = useSamples
-    ? await withSamples({ rule, path, params, query, body, user, headers }, send)
-    : { data: await send(), isSample: false };
-  if (rule.download) return fileResponse(data as BackendFile, rule.download === "cached");
-  return isSample ? Response.json(data ?? null, { headers: { ...NO_STORE, [SAMPLE_DATA_HEADER]: "1" } }) : data;
+  const result = await send();
+  return rule.download ? fileResponse(result as BackendFile, rule.download === "cached") : result;
 }
 
 /**

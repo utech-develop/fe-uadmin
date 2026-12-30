@@ -7,7 +7,6 @@ import type { AuditEntry } from "@/shared/api/contract";
 import { AUDIT_KINDS } from "@/shared/api/enums";
 import { paginate } from "@/shared/api/paginate";
 import { usePermission } from "@/shared/auth/use-permission";
-import { SampleDataNotice } from "@/shared/data/sample-data-notice";
 import { isMissingEndpoint } from "@/shared/data/system";
 import { useApiErrorMessage } from "@/shared/hooks/use-api-error-message";
 import { useEnumLabel } from "@/shared/hooks/use-enum-label";
@@ -114,7 +113,6 @@ export function AuditLogPage() {
           )
         }
       />
-      <SampleDataNotice path="admin/audit-log" />
       {isMissingEndpoint(query.error) ? (
         <NotConnected />
       ) : (
